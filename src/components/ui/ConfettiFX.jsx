@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 const CONFETTI_COLORS = [
-  '#f59e0b', '#10b981', '#0f766e', '#ec4899', '#06b6d4',
+  '#f59e0b', '#10b981', '#D72F59', '#ec4899', '#06b6d4',
   '#3b82f6', '#f43f5e', '#fbbf24', '#34d399', '#a855f7'
 ];
 

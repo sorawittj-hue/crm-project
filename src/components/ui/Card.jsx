@@ -6,15 +6,15 @@ const Card = React.forwardRef(({ className, hover = false, glow = false, glass =
     <div
       ref={ref}
       className={cn(
-        "crm-card rounded-xl border transition-colors duration-150",
-        // Light mode — crisp alabaster glass with subtle depth
-        "bg-white/90 text-slate-900 border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.04),0_2px_6px_-1px_rgba(15,23,42,0.02)] ",
-        // Dark mode — deep obsidian with top specular highlight
-        "dark:bg-[#192629]/90 dark:text-slate-100 dark:border-white/[0.08] dark:shadow-[0_8px_32px_-6px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)]",
+        "crm-card rounded-[22px] border transition-colors duration-150",
+        // Light mode — Warm Porcelain crisp white surface
+        "bg-white text-zinc-900 border-[#EAE6E1] shadow-[0_4px_20px_-6px_rgba(20,20,22,0.05)]",
+        // Dark mode — Warm obsidian
+        "dark:bg-[#17171C] dark:text-zinc-100 dark:border-white/[0.08] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]",
         // Hover
-        hover && "hover:border-teal-300/80 hover:shadow-[0_16px_36px_-6px_rgba(15,118,110,0.12),0_4px_12px_-2px_rgba(15,23,42,0.03)] dark:hover:border-teal-500/40 dark:hover:bg-[#151a2a]/95",
-        glow && "border-teal-500/30 dark:border-teal-500/40 shadow-glow-brand",
-        glass && "bg-white/75 dark:bg-white/[0.04] backdrop-blur-2xl border-white/70 dark:border-white/10",
+        hover && "hover:border-[#D72F59]/35 hover:shadow-[0_14px_30px_-10px_rgba(215,47,89,0.10)] dark:hover:border-rose-500/35",
+        glow && "border-[#D72F59]/35 dark:border-rose-500/40 shadow-[0_12px_28px_-8px_rgba(215,47,89,0.18)]",
+        glass && "bg-[#FAF9F8]/90 dark:bg-white/[0.04] backdrop-blur-xl border-[#EAE6E1] dark:border-white/10",
         className
       )}
       {...props}

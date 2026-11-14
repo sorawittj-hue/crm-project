@@ -17,28 +17,28 @@ export default function PageHeader({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        'crm-page-header relative mb-6 border-b border-slate-200 pb-5 dark:border-white/10',
+        'crm-page-header relative mb-6 border-b border-[#EAE6E1] pb-5 dark:border-white/10',
         className,
       )}
     >
       <div className="relative z-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div className="flex min-w-0 items-center gap-4">
           {Icon && (
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-200/80 bg-gradient-to-br from-teal-50 via-white to-teal-50 text-teal-700 shadow-[0_4px_14px_-2px_rgba(15,118,110,0.15)] dark:border-teal-400/20 dark:from-teal-500/20 dark:via-teal-500/10 dark:to-transparent dark:text-teal-300">
-              <Icon size={21} strokeWidth={2.2} />
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#EAE6E1] bg-[#FAF9F8] text-[#D72F59] shadow-[0_4px_14px_-4px_rgba(215,47,89,0.16)] dark:border-white/10 dark:bg-[#17171C] dark:text-rose-400">
+              <Icon size={20} strokeWidth={2.2} />
             </div>
           )}
 
           <div>
             {breadcrumb && <div className="mb-1">{breadcrumb}</div>}
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl md:text-[28px] font-semibold tracking-tight text-slate-950 dark:text-white">
+              <h1 className="text-2xl md:text-[28px] font-bold tracking-tight text-zinc-900 dark:text-white">
                 {title}
               </h1>
               {badge}
             </div>
             {description && (
-              <div className="mt-1 text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+              <div className="mt-1 text-xs md:text-sm font-medium text-zinc-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
                 {description}
               </div>
             )}
@@ -49,7 +49,7 @@ export default function PageHeader({
       </div>
 
       {children && (
-        <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200/80 dark:border-white/[0.08] pt-3 md:flex-wrap">
+        <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2 border-t border-[#EAE6E1] dark:border-white/[0.08] pt-3 md:flex-wrap">
           {children}
         </div>
       )}

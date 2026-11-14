@@ -8,7 +8,7 @@ import {
   ChevronRight, Target, TrendingUp,
   AlertCircle, Clock, CheckCircle2, CalendarClock, Briefcase,
   BarChart2, Trash2, CheckCheck, Plus, Lock,
-  Timer, Sun, Moon,
+  Timer, Sun, Moon, Zap,
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { useDeals } from '../../hooks/useDeals';
@@ -59,7 +59,7 @@ const PRIORITY_CONFIG = {
 const TYPE_SECTION = {
   deal_at_risk:        { label: 'ดีลเสี่ยงหลุด',         icon: AlertCircle,   color: 'text-rose-600 dark:text-rose-400',   bg: 'bg-rose-50/80 dark:bg-rose-950/40',   border: 'border-rose-200 dark:border-rose-900/40' },
   follow_up_overdue:   { label: 'นัดติดตาม',              icon: CalendarClock, color: 'text-amber-600 dark:text-amber-400',  bg: 'bg-amber-50/60 dark:bg-amber-950/40',  border: 'border-amber-100 dark:border-amber-900/40' },
-  deal_closing_soon:   { label: 'คาดปิดเร็วๆ นี้',       icon: Briefcase,     color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50/60 dark:bg-teal-950/40', border: 'border-teal-100 dark:border-teal-900/40' },
+  deal_closing_soon:   { label: 'คาดปิดเร็วๆ นี้',       icon: Briefcase,     color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50/60 dark:bg-rose-950/40', border: 'border-rose-100 dark:border-rose-900/40' },
   deal_closing_overdue:{ label: 'เลยกำหนดปิด',            icon: Clock,         color: 'text-rose-600 dark:text-rose-400',   bg: 'bg-rose-50/60 dark:bg-rose-950/40',   border: 'border-rose-100 dark:border-rose-900/40' },
   deal_stale:          { label: 'ดีลหยุดนิ่ง',            icon: Clock,         color: 'text-slate-500 dark:text-slate-400',  bg: 'bg-slate-50 dark:bg-slate-900/40',     border: 'border-slate-100 dark:border-slate-800' },
   monthly_goal_at_risk:{ label: 'เป้าหมายเดือนนี้',       icon: BarChart2,     color: 'text-blue-600 dark:text-blue-400',   bg: 'bg-blue-50/60 dark:bg-blue-950/40',   border: 'border-blue-100 dark:border-blue-900/40' },
@@ -110,14 +110,14 @@ function SystemStatusBanner({ deals, customers, activities, effectiveTarget, nav
         'mb-3 rounded-xl border px-3 py-2.5 transition-colors',
         legacyDataMode
           ? 'border-amber-200 bg-amber-50/90 text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-100'
-          : 'border-slate-200 bg-white/80 text-slate-900 dark:border-white/10 dark:bg-[#192629]/80 dark:text-white'
+          : 'border-slate-200 bg-white/80 text-slate-900 dark:border-white/10 dark:bg-[#17171C]/80 dark:text-white'
       )}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className={cn(
             'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-            legacyDataMode ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300' : 'bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-300'
+            legacyDataMode ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300'
           )}>
             {legacyDataMode ? <AlertCircle size={15} /> : <Target size={15} />}
           </div>
@@ -155,7 +155,7 @@ function SystemStatusBanner({ deals, customers, activities, effectiveTarget, nav
             'inline-flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-semibold transition-colors',
               legacyDataMode
                 ? 'bg-amber-600 text-white hover:bg-amber-700'
-                : 'bg-teal-600 text-white hover:bg-teal-700'
+                : 'bg-rose-600 text-white hover:bg-rose-700'
             )}
           >
             {legacyDataMode ? 'เปิดตั้งค่า' : 'เริ่มเพิ่มดีล'}
@@ -210,7 +210,7 @@ function TrialBanner({ isTrialActive, isExpired, trialDaysLeft, trialMsLeft, isG
     : 'normal';
 
   const themes = {
-    normal: { bar: 'bg-teal-600 dark:bg-teal-400', icon: 'bg-teal-100 text-teal-700 dark:bg-teal-400/10 dark:text-teal-300', badge: 'border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-400/20 dark:bg-teal-400/10 dark:text-teal-300' },
+    normal: { bar: 'bg-rose-600 dark:bg-rose-400', icon: 'bg-rose-100 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300', badge: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-300' },
     warning: { bar: 'bg-amber-500', icon: 'bg-amber-100 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300', badge: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300' },
     critical: { bar: 'bg-rose-500', icon: 'bg-rose-100 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300', badge: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-300' },
   };
@@ -221,7 +221,7 @@ function TrialBanner({ isTrialActive, isExpired, trialDaysLeft, trialMsLeft, isG
       initial={{ opacity: 0, y: -10, height: 0 }}
       animate={{ opacity: 1, y: 0, height: 'auto' }}
       exit={{ opacity: 0, y: -10, height: 0 }}
-      className="nova-trial-banner relative mb-3 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#192629]"
+      className="nova-trial-banner relative mb-3 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#17171C]"
     >
       <div aria-hidden="true" className={cn('absolute inset-y-0 left-0 w-1', theme.bar)} />
 
@@ -271,7 +271,7 @@ function TrialBanner({ isTrialActive, isExpired, trialDaysLeft, trialMsLeft, isG
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => openPaywall(isExpired ? 'trial_ended' : isGuestAccount ? 'guest_upgrade' : 'default')}
-              className="whitespace-nowrap rounded-lg bg-teal-600 px-3 py-2 text-white text-xs font-semibold transition-colors hover:bg-teal-700"
+              className="whitespace-nowrap rounded-lg bg-rose-600 px-3 py-2 text-white text-xs font-semibold transition-colors hover:bg-rose-700"
             >
               {isGuestAccount ? '✨ สมัครสมาชิก' : isExpired ? 'อัปเกรดทันที' : 'อัปเกรด Pro'}
             </button>
@@ -426,6 +426,11 @@ export default function AppLayout() {
     return Math.min(100, Math.round((wonThisMonth / effectiveTarget) * 100));
   }, [deals, effectiveTarget]);
 
+  const activeDealCount = useMemo(
+    () => (deals || []).filter((d) => d.stage !== 'won' && d.stage !== 'lost').length,
+    [deals]
+  );
+
   if (isSuspended) {
     return (
       <div className="fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-2xl flex items-center justify-center p-6 text-center select-none">
@@ -453,7 +458,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="crm-workspace flex h-[100dvh] w-full overflow-hidden bg-background text-foreground transition-colors duration-300">
+    <div className="crm-workspace porcelain-shell flex h-[100dvh] w-full overflow-hidden text-zinc-900 dark:text-zinc-100 transition-colors duration-300">
 
       {/* MOBILE BACKDROP */}
       <AnimatePresence>
@@ -462,7 +467,7 @@ export default function AppLayout() {
             key="sidebar-backdrop"
             type="button"
             aria-label="ปิดเมนู"
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-black/45 backdrop-blur-sm lg:hidden"
             initial={shouldReduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0 }}
@@ -472,227 +477,313 @@ export default function AppLayout() {
         )}
       </AnimatePresence>
 
-      {/* SIDEBAR */}
+      {/* SHAKURO DUAL-TIER SIDEBAR: Circular Icon Rail + Editorial Tree Nav */}
       <motion.aside
         ref={sidebarRef}
         inert={!isDesktop && !isSidebarOpen ? "" : undefined}
         initial={false}
         animate={{ x: isDesktop || isSidebarOpen ? 0 : '-100%', opacity: 1 }}
-        transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
         className={cn(
-          "w-56 flex flex-col flex-shrink-0 relative border-r z-30 select-none transition-all duration-300",
-          "bg-white/90 dark:bg-[#142d31]/90 backdrop-blur-2xl border-slate-200/80 dark:border-white/[0.08] shadow-[4px_0_24px_-4px_rgba(15,23,42,0.03)]",
-          !isDesktop && "fixed inset-y-0 left-0 z-50"
+          "shakuro-sidebar w-[262px] flex flex-shrink-0 relative z-30 select-none transition-all duration-300",
+          "bg-[#F4F2F0] dark:bg-[#0B0B0E]",
+          !isDesktop && "fixed inset-y-0 left-0 z-50 shadow-2xl border-r border-[#EAE6E1] dark:border-white/10"
         )}
       >
-        {/* Logo / Brand Header */}
-        <div className="h-16 flex items-center justify-between px-4 shrink-0 border-b border-slate-200 dark:border-white/[0.06] relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="relative shrink-0">
-              <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 via-teal-600 to-teal-700 flex items-center justify-center border border-white/20 shadow-[0_4px_16px_rgba(15,118,110,0.5)]">
-                <img src="/icon.svg" alt="" className="h-9 w-9 rounded-lg" />
-              </div>
+        {/* Tier 1: Leftmost Circular Icon Rail */}
+        <div className="w-[62px] flex flex-col items-center py-4 justify-between shrink-0 border-r border-[#E8E3DD]/70 dark:border-white/[0.06]">
+          <div className="flex flex-col items-center gap-4 w-full">
+            {/* Black Brand Circle */}
+            <button
+              type="button"
+              onClick={() => navigate('/command')}
+              className="w-10 h-10 rounded-full bg-[#141416] dark:bg-white text-white dark:text-[#141416] flex items-center justify-center shadow-[0_6px_16px_-4px_rgba(20,20,22,0.35)] hover:scale-105 transition-transform cursor-pointer"
+              title="Nova Pipeline"
+            >
+              <Zap size={17} className="fill-current" />
+            </button>
+
+            {/* Primary Circular Route Icons */}
+            <div className="flex flex-col items-center gap-2.5 pt-2">
+              {navItems.slice(0, 6).map((item) => {
+                const isActive = location.pathname === item.to;
+                return (
+                  <NavLink
+                    key={`rail-${item.to}`}
+                    to={item.to}
+                    onClick={() => !isDesktop && closeSidebar()}
+                    title={`${item.label} (${item.sub})`}
+                    className={cn(
+                      "w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 relative",
+                      isActive
+                        ? "bg-[#D72F59] text-white shadow-[0_6px_16px_-3px_rgba(215,47,89,0.5)] scale-105"
+                        : "bg-white dark:bg-[#17171C] text-zinc-500 dark:text-zinc-400 border border-[#EAE6E1] dark:border-white/10 hover:border-[#D72F59]/40 hover:text-zinc-900 dark:hover:text-white shadow-2xs"
+                    )}
+                  >
+                    <item.icon size={15} strokeWidth={isActive ? 2.4 : 2} />
+                  </NavLink>
+                );
+              })}
             </div>
-            <div>
+          </div>
+
+          {/* Rail Bottom: Settings + Theme Toggle */}
+          <div className="flex flex-col items-center gap-2.5">
+            <NavLink
+              to="/settings"
+              onClick={() => !isDesktop && closeSidebar()}
+              title="ตั้งค่า (Settings)"
+              className={({ isActive }) => cn(
+                "w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200",
+                isActive
+                  ? "bg-[#D72F59] text-white shadow-[0_6px_16px_-3px_rgba(215,47,89,0.5)]"
+                  : "bg-white dark:bg-[#17171C] text-zinc-500 dark:text-zinc-400 border border-[#EAE6E1] dark:border-white/10 hover:text-zinc-900 dark:hover:text-white"
+              )}
+            >
+              <Settings size={15} />
+            </NavLink>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'เปลี่ยนเป็น Light Mode' : 'เปลี่ยนเป็น Dark Mode'}
+              className="w-9 h-9 rounded-full bg-white dark:bg-[#17171C] border border-[#EAE6E1] dark:border-white/10 flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:border-[#D72F59]/40 transition-colors cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-zinc-700" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Tier 2: Editorial Tree Navigation Column */}
+        <div className="flex-1 flex flex-col min-w-0 py-4 px-3">
+          {/* Workspace Header */}
+          <div className="flex items-center justify-between px-1.5 pb-3 mb-2">
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-            <span className="font-bold text-slate-900 dark:text-white text-sm tracking-tight leading-none">Nova Pipeline</span>
+                <span className="font-bold text-zinc-900 dark:text-white text-[13px] tracking-tight truncate">
+                  Nova Pipeline
+                </span>
                 {isPro ? (
-                  <span className="text-[8px] font-black px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-black uppercase tracking-wider">
+                  <span className="text-[8px] font-black px-1.5 py-0.5 rounded-full bg-[#141416] text-white dark:bg-amber-400 dark:text-black uppercase tracking-wider shrink-0">
                     PRO
                   </span>
                 ) : (
-                  <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 dark:bg-white/10 dark:text-white/60 dark:border-white/10 uppercase">
+                  <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-white text-zinc-500 border border-[#EAE6E1] dark:bg-white/10 dark:text-white/60 dark:border-white/10 uppercase shrink-0">
                     Free
                   </span>
                 )}
               </div>
-              <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-none mt-1 tracking-[0.12em] uppercase">
-                SALES WORKSPACE
+              <p className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 leading-none mt-1 tracking-wide">
+                Sales Intelligence
               </p>
             </div>
+            {!isDesktop && (
+              <button onClick={closeSidebar} className="p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-white dark:text-white/50 dark:hover:text-white dark:hover:bg-white/10 transition-colors">
+                <X size={15} />
+              </button>
+            )}
           </div>
-          {!isDesktop && (
-            <button onClick={closeSidebar} className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-white/50 dark:hover:text-white dark:hover:bg-white/10 transition-colors">
-              <X size={16} />
-            </button>
-          )}
-        </div>
 
-        {/* พื้นที่ทำงาน */}
-        <motion.nav
-          id="sidebar-nav"
-          variants={navContainerVariants}
-          initial={false}
-          animate="visible"
-          className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto relative z-10"
-        >
-          <p className="px-3 text-[10px] font-semibold text-slate-400 dark:text-white/40 uppercase tracking-[0.12em] mb-2 mt-3">
-            พื้นที่ทำงาน
-          </p>
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.to;
-            return (
-              <motion.div
-                key={item.to}
-                variants={navItemVariants}
-                whileHover={{ x: 3 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <NavLink
-                  to={item.to}
-                  onClick={() => !isDesktop && closeSidebar()}
+          {/* Navigation Tree */}
+          <motion.nav
+            id="sidebar-nav"
+            variants={navContainerVariants}
+            initial={false}
+            animate="visible"
+            className="flex-1 overflow-y-auto space-y-4 pr-0.5"
+          >
+            {/* Primary Section */}
+            <div className="space-y-0.5">
+              <p className="px-2 text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1.5">
+                Workspace
+              </p>
+              {navItems.slice(0, 3).map((item) => {
+                const isActive = location.pathname === item.to;
+                const badgeCount =
+                  item.to === '/command' && unreadCount > 0 ? unreadCount
+                  : item.to === '/pipeline' && activeDealCount > 0 ? activeDealCount
+                  : null;
+                return (
+                  <motion.div key={item.to} variants={navItemVariants} whileHover={{ x: 2 }} whileTap={{ scale: 0.98 }}>
+                    <NavLink
+                      to={item.to}
+                      onClick={() => !isDesktop && closeSidebar()}
+                      className={cn(
+                        "group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-[13px] transition-all duration-150",
+                        isActive
+                          ? "bg-white dark:bg-[#17171C] text-[#D72F59] dark:text-rose-400 font-bold shadow-[0_2px_8px_-3px_rgba(20,20,22,0.08)] border border-[#EAE6E1] dark:border-white/10"
+                          : "text-zinc-600 dark:text-zinc-400 font-medium hover:text-zinc-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/[0.04]"
+                      )}
+                    >
+                      <span className="truncate">{item.label}</span>
+                      {badgeCount !== null && (
+                        <span className={cn(
+                          "text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none tabular-nums shrink-0",
+                          item.to === '/command'
+                            ? "bg-[#D72F59] text-white"
+                            : isActive
+                            ? "bg-[#141416] text-white dark:bg-white/15"
+                            : "bg-[#E6E1DB] dark:bg-white/10 text-zinc-700 dark:text-zinc-300"
+                        )}>
+                          {badgeCount > 99 ? '99+' : badgeCount}
+                        </span>
+                      )}
+                    </NavLink>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Tree Group: Reports & Tools */}
+            <div className="space-y-1">
+              <p className="px-2 text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                Reports & Tools
+              </p>
+              <div className="ml-2.5 pl-3 border-l border-[#DFDAD4] dark:border-white/10 space-y-0.5">
+                {navItems.slice(3).map((item) => {
+                  const isActive = location.pathname === item.to;
+                  return (
+                    <motion.div key={item.to} variants={navItemVariants} whileHover={{ x: 2 }} whileTap={{ scale: 0.98 }}>
+                      <NavLink
+                        to={item.to}
+                        onClick={() => !isDesktop && closeSidebar()}
+                        className={cn(
+                          "group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[13px] transition-all duration-150 relative",
+                          isActive
+                            ? "bg-white dark:bg-[#17171C] text-[#D72F59] dark:text-rose-400 font-bold shadow-[0_2px_8px_-3px_rgba(20,20,22,0.08)] border border-[#EAE6E1] dark:border-white/10"
+                            : "text-zinc-600 dark:text-zinc-400 font-medium hover:text-zinc-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/[0.04]"
+                        )}
+                      >
+                        <span className="truncate">{item.label}</span>
+                        {isActive && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#D72F59] shrink-0" />
+                        )}
+                      </NavLink>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.nav>
+
+          {!isGuestAccount && <OnboardingChecklist />}
+
+          {/* Monthly Target Progress Pill Card */}
+          <div className="pt-2 pb-2">
+            <div className="rounded-2xl p-3 bg-white dark:bg-[#17171C] border border-[#EAE6E1] dark:border-white/[0.08] space-y-2 shadow-[0_2px_8px_-4px_rgba(20,20,22,0.06)]">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">เป้าหมายเดือนนี้</p>
+                <span className={cn(
+                  "text-[10px] font-bold px-2 py-0.5 rounded-full leading-none",
+                  goalProgress >= 100
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    : goalProgress >= 75
+                    ? "bg-[#FFF0F3] text-[#D72F59] dark:bg-rose-500/20 dark:text-rose-300"
+                    : "bg-[#F4F2F0] text-zinc-600 dark:bg-white/10 dark:text-zinc-300"
+                )}>
+                  {hasEffectiveTarget ? `${goalProgress}%` : '—'}
+                </span>
+              </div>
+              <p className="text-xs font-extrabold tracking-tight text-zinc-900 dark:text-white tabular-nums">
+                {hasEffectiveTarget ? formatCurrency(effectiveTarget) : <span className="text-zinc-500 dark:text-white/60 font-medium text-[11px]">ตั้งเป้าหมายเพื่อดูผล</span>}
+              </p>
+              <div className="h-1.5 w-full rounded-full bg-[#EFECE8] dark:bg-white/10 overflow-hidden">
+                {hasEffectiveTarget && <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${goalProgress}%` }}
+                  transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
                   className={cn(
-                    "group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium relative transition-all duration-200",
-                    isActive
-                      ? "bg-gradient-to-r from-teal-600/20 to-teal-600/10 dark:from-teal-500/20 dark:to-teal-500/10 text-teal-700 dark:text-teal-300 border-l-2 border-teal-600 dark:border-teal-400 nav-active-glow"
-                      : "hover:bg-slate-100/70 dark:hover:bg-white/[0.06] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    'h-full rounded-full',
+                    goalProgress >= 100
+                      ? 'bg-emerald-500'
+                      : 'bg-[#D72F59]'
                   )}
-                >
-                  <div className={cn(
-                    "w-[30px] h-[30px] rounded-lg flex items-center justify-center shrink-0 transition-all duration-150",
-                    isActive
-                      ? "bg-teal-600 text-white shadow-sm shadow-teal-600/20"
-                      : "bg-slate-100 text-slate-500 group-hover:bg-slate-200/70 group-hover:text-slate-800 dark:bg-white/[0.04] dark:text-white/55 dark:group-hover:bg-white/[0.08] dark:group-hover:text-white"
-                  )}>
-                    <item.icon size={14} strokeWidth={isActive ? 2.5 : 2} />
-                  </div>
-                  <div className="flex flex-col min-w-0 flex-1">
-                    <span className={cn("leading-tight tracking-tight", isActive ? "font-bold" : "")}>{item.label}</span>
-                    <span className={cn("text-[11px] font-medium leading-none mt-1", isActive ? "text-teal-600 dark:text-teal-200/75" : "text-slate-400 group-hover:text-slate-500 dark:text-white/45 dark:group-hover:text-white/65")}>
-                      {item.sub}
-                    </span>
-                  </div>
-                  {isActive && (
-                    <div className="w-1.5 h-1.5 rounded-full bg-teal-500 dark:bg-teal-300 shrink-0" />
-                  )}
-                </NavLink>
-              </motion.div>
-            );
-          })}
-        </motion.nav>
-
-        {!isGuestAccount && <OnboardingChecklist />}
-
-        {/* Monthly Target Progress */}
-        <div className="px-3 pb-2 pt-1 relative z-10">
-              <div className="rounded-xl p-3 bg-slate-50 border border-slate-200 space-y-2 dark:bg-white/[0.04] dark:border-white/[0.08]">
-            <div className="flex items-center justify-between">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-white/50">เป้าหมายเดือนนี้</p>
-              <span className={cn(
-                "text-[9px] font-bold px-1.5 py-0.5 rounded-full border",
-                goalProgress >= 100
-                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                  : goalProgress >= 75
-                  ? "bg-teal-500/20 text-teal-300 border-teal-500/30"
-                  : "bg-slate-100 text-slate-500 border-slate-200 dark:bg-white/10 dark:text-white/50 dark:border-white/10"
-              )}>
-                {hasEffectiveTarget ? `${goalProgress}%` : '—'}
-              </span>
-            </div>
-            <p className="text-sm font-bold tracking-tight text-slate-800 dark:text-white/80 tabular-nums">
-              {hasEffectiveTarget ? formatCurrency(effectiveTarget) : <span className="text-slate-500 dark:text-white/60 font-medium text-xs">ตั้งเป้าหมายเพื่อดูความคืบหน้า</span>}
-            </p>
-            <div className="h-1 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-              {hasEffectiveTarget && <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${goalProgress}%` }}
-                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                className={cn(
-                  'h-full rounded-full',
-                  goalProgress >= 75
-                    ? 'bg-gradient-to-r from-emerald-400 to-teal-300'
-                    : 'bg-gradient-to-r from-teal-500 to-teal-400'
-                )}
-              />}
+                />}
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Sidebar Footer — User Profile */}
-        <div className="px-3 pb-3 pt-2 border-t border-slate-200 dark:border-white/[0.06] relative z-10">
-          <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer group dark:bg-white/[0.04] dark:border-white/[0.06] dark:hover:bg-white/[0.07]">
-            <div className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-500/20 text-teal-700 dark:text-teal-200 font-bold text-xs flex items-center justify-center shrink-0">
-              {displayInitial}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-slate-900 dark:text-white/90 truncate leading-tight">{displayName}</p>
-              <p className="text-[11px] text-slate-500 dark:text-white/55 truncate leading-none mt-1">{user?.email || 'sales@company.com'}</p>
-            </div>
-            <button
-              onClick={toggleTheme}
-              title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors shrink-0 dark:text-white/45 dark:hover:text-white dark:hover:bg-white/10"
+          {/* Compact User Profile Card */}
+          <div className="pt-1">
+            <div
+              onClick={() => navigate('/settings')}
+              className="flex items-center gap-2.5 p-2 rounded-2xl bg-white dark:bg-[#17171C] border border-[#EAE6E1] dark:border-white/[0.08] hover:border-[#D72F59]/35 transition-colors cursor-pointer shadow-2xs"
             >
-              {theme === 'dark' ? <Sun size={13} className="text-amber-400" /> : <Moon size={13} className="text-teal-300" />}
-            </button>
+              <div className="w-8 h-8 rounded-full bg-[#141416] dark:bg-[#D72F59] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                {displayInitial}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-zinc-900 dark:text-white truncate leading-tight">{displayName}</p>
+                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate leading-none mt-0.5">{user?.email || 'sales@company.com'}</p>
+              </div>
+            </div>
           </div>
         </div>
       </motion.aside>
 
-      {/* MAIN CONTAINER */}
-      <div className="flex-1 flex flex-col overflow-hidden bg-background">
+      {/* MAIN CONTAINER (Warm Porcelain Outer Shell + Crisp White Rounded Stage) */}
+      <div className="flex-1 flex flex-col overflow-hidden bg-[#F4F2F0] dark:bg-[#0B0B0E]">
 
         {/* TOPBAR */}
-        <header className="nova-topbar h-16 flex items-center justify-between px-4 md:px-6 z-20 shrink-0 border-b border-slate-200/70 dark:border-white/[0.08] bg-white/80 dark:bg-[#112023]/80 backdrop-blur-2xl transition-colors duration-200">
+        <header className="nova-topbar h-16 flex items-center justify-between px-4 md:px-6 z-20 shrink-0 transition-colors duration-200">
           <div className="flex items-center gap-3">
-            <span className="hidden lg:block text-sm font-semibold text-slate-800 dark:text-slate-200">{navItems.find(item => item.to === location.pathname)?.label || 'พื้นที่ทำงาน'}</span>
-            <span className="hidden lg:block text-slate-300 dark:text-slate-700">/</span>
-            <button onClick={toggleSidebar} aria-label="เปิด/ปิดเมนู" className="lg:hidden p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all">
-              <Menu size={19} />
+            <button onClick={toggleSidebar} aria-label="เปิด/ปิดเมนู" className="lg:hidden p-2 rounded-full text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white bg-white dark:bg-[#17171C] border border-[#EAE6E1] dark:border-white/10 transition-all">
+              <Menu size={18} />
             </button>
             <button
               onClick={() => setGlobalSearchOpen(true)}
-              className="hidden md:flex items-center gap-2.5 px-3.5 h-10 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] transition-colors group text-sm text-slate-600 dark:text-slate-300"
+              className="hidden sm:flex items-center justify-between gap-2.5 px-4 h-10 min-w-[230px] md:min-w-[300px] rounded-full border border-[#EAE6E1] dark:border-white/10 bg-white dark:bg-[#16161B] hover:border-[#D4CEC7] dark:hover:border-white/20 transition-all group text-xs md:text-sm text-zinc-500 dark:text-zinc-300 shadow-[0_2px_10px_-4px_rgba(20,20,22,0.06)] cursor-pointer"
             >
-              <Search size={14} className="text-slate-400 group-hover:text-teal-500" />
-              <span>ค้นหาดีล ลูกค้า รายงาน...</span>
-              <kbd className="text-[10px] px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 text-slate-400 ml-3">Ctrl K</kbd>
+              <div className="flex items-center gap-2.5">
+                <Search size={14} className="text-zinc-400 group-hover:text-[#D72F59] transition-colors" />
+                <span>ค้นหาดีล ลูกค้า รายงาน...</span>
+              </div>
+              <kbd className="text-[10px] px-2 py-0.5 bg-[#F4F2F0] dark:bg-white/10 rounded-full text-zinc-500 dark:text-zinc-400 font-mono">Ctrl K</kbd>
             </button>
           </div>
 
-          <div className="flex items-center gap-2 md:gap-3">
-            {/* Quick Add Button */}
+          <div className="flex items-center gap-2 md:gap-2.5">
+            {/* Quick Add Button (Shakuro Berry Crimson Pill) */}
             <motion.button
               whileHover={{ scale: 1.03, y: -1 }}
               whileTap={{ scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               onClick={() => openQuickAdd()}
-              className="flex items-center gap-1.5 px-4 h-10 rounded-xl font-bold text-xs md:text-sm bg-gradient-to-r from-teal-600 to-teal-600 hover:from-teal-500 hover:to-teal-500 text-white shadow-[0_4px_16px_rgba(15,118,110,0.4)] hover:shadow-[0_6px_24px_rgba(15,118,110,0.5)] transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 h-10 rounded-full font-bold text-xs md:text-sm bg-[#D72F59] hover:bg-[#BE2148] text-white shadow-[0_6px_18px_-4px_rgba(215,47,89,0.48)] transition-all cursor-pointer"
               title="สร้างดีลใหม่ (กด C)"
             >
-              <Plus size={14} />
+              <Plus size={15} strokeWidth={2.5} />
               <span className="hidden sm:inline">สร้างดีล</span>
             </motion.button>
 
-            {/* Theme Toggle Button */}
+            {/* Theme Toggle Pill */}
             <motion.button
-              whileHover={{ scale: 1.08, rotate: 12 }}
-              whileTap={{ scale: 0.92 }}
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 500, damping: 25 }}
               onClick={toggleTheme}
-              className="rounded-xl p-2 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-all duration-200 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04]"
+              className="w-10 h-10 rounded-full flex items-center justify-center hover:border-[#D72F59]/40 transition-all duration-200 text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white cursor-pointer border border-[#EAE6E1] dark:border-white/10 bg-white dark:bg-[#16161B] shadow-2xs"
               title={theme === 'dark' ? 'เปลี่ยนเป็น Light Mode' : 'เปลี่ยนเป็น Dark Mode'}
             >
-              {theme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-teal-600" />}
+              {theme === 'dark' ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-zinc-700" />}
             </motion.button>
 
-            {/* Notification Bell */}
+            {/* Notification Bell Pill */}
             <div className="relative" ref={notifRef}>
               <motion.button
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 25 }}
                 aria-label="การแจ้งเตือน"
                 onClick={() => setIsNotifOpen(v => !v)}
-                className="relative p-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04]"
+                className="relative w-10 h-10 flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:border-[#D72F59]/40 rounded-full transition-colors cursor-pointer border border-[#EAE6E1] dark:border-white/10 bg-white dark:bg-[#16161B] shadow-2xs"
               >
-                <Bell size={16} />
+                <Bell size={15} />
                 {unreadCount > 0 && (
                   <motion.span
                     key={unreadCount}
                     initial={{ scale: 1.4 }}
                     animate={{ scale: 1 }}
-                    className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-xs"
+                    className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#D72F59] text-white text-[10px] font-bold flex items-center justify-center shadow-xs"
                   >
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </motion.span>
@@ -706,22 +797,22 @@ export default function AppLayout() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={shouldReduceMotion ? undefined : { opacity: 0, y: 4, scale: 0.98 }}
                     transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute right-0 top-12 w-[380px] max-w-[90vw] bg-white dark:bg-[#192629] rounded-2xl border border-slate-200 dark:border-white/10 shadow-xl z-50 overflow-hidden"
+                    className="absolute right-0 top-12 w-[380px] max-w-[90vw] bg-white dark:bg-[#17171C] rounded-2xl border border-slate-200 dark:border-white/10 shadow-xl z-50 overflow-hidden"
                   >
                     {/* Panel header */}
                     <div className="px-4 py-3 border-b border-slate-100 dark:border-white/[0.08] flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Bell size={14} className="text-teal-600 dark:text-teal-400" />
+                        <Bell size={14} className="text-rose-600 dark:text-rose-400" />
                         <span className="text-sm font-bold text-slate-900 dark:text-white">การแจ้งเตือน</span>
                         {unreadCount > 0 && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 animate-pulse">{unreadCount} ใหม่</span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 animate-pulse">{unreadCount} ใหม่</span>
                         )}
                       </div>
                       {totalCount > 0 && (
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => markAllRead.mutate(userId)}
-                            className="flex items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-teal-600 dark:hover:text-teal-400 px-2 py-1 rounded-lg transition-all"
+                            className="flex items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 px-2 py-1 rounded-lg transition-all"
                             title="อ่านทั้งหมด"
                           >
                             <CheckCheck size={12} />
@@ -760,7 +851,7 @@ export default function AppLayout() {
                             className={cn(
                               "px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1",
                               isActive
-                                ? "bg-white dark:bg-white/10 text-teal-600 dark:text-teal-300 shadow-2xs border border-slate-200/50 dark:border-white/10"
+                                ? "bg-white dark:bg-white/10 text-rose-600 dark:text-rose-300 shadow-2xs border border-slate-200/50 dark:border-white/10"
                                 : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white"
                             )}
                           >
@@ -768,7 +859,7 @@ export default function AppLayout() {
                             {count > 0 && (
                               <span className={cn(
                                 "text-[9px] px-1 rounded-full",
-                                isActive ? "bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300" : "bg-slate-200 dark:bg-slate-800 text-slate-500"
+                                isActive ? "bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300" : "bg-slate-200 dark:bg-slate-800 text-slate-500"
                               )}>
                                 {count}
                               </span>
@@ -816,12 +907,12 @@ export default function AppLayout() {
                                           e.stopPropagation();
                                           if (!notif.is_read) markRead.mutate(notif.id);
                                         }}
-                                        className="flex-none mt-1 text-slate-400 hover:text-teal-600 transition-colors"
+                                        className="flex-none mt-1 text-slate-400 hover:text-rose-600 transition-colors"
                                       >
                                         {notif.is_read ? (
                                           <CheckCircle2 size={14} className="text-emerald-500" />
                                         ) : (
-                                          <div className="w-3.5 h-3.5 rounded-full border-2 border-slate-300 dark:border-slate-600 hover:border-teal-500" />
+                                          <div className="w-3.5 h-3.5 rounded-full border-2 border-slate-300 dark:border-slate-600 hover:border-rose-500" />
                                         )}
                                       </button>
 
@@ -871,9 +962,9 @@ export default function AppLayout() {
           </div>
         </header>
 
-        {/* MAIN CONTENT AREA */}
-        <main className="flex-1 overflow-y-auto">
-          <div className="p-4 md:p-6 lg:px-7 lg:py-5 min-h-full max-w-[1700px] mx-auto">
+        {/* MAIN CONTENT AREA (Rounded Crisp White Stage inside Porcelain Shell) */}
+        <main className="flex-1 overflow-y-auto lg:mr-4 lg:mb-4 rounded-t-[24px] lg:rounded-[28px] porcelain-stage transition-colors duration-300">
+          <div className="p-4 md:p-6 lg:px-7 lg:py-6 min-h-full max-w-[1640px] mx-auto">
             <TrialBanner
               isTrialActive={isTrialActive}
               isExpired={isExpired}
@@ -892,8 +983,8 @@ export default function AppLayout() {
             <Suspense fallback={
               <div className="flex-1 flex items-center justify-center min-h-[400px]">
                 <div className="flex flex-col items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-teal-500/10 border border-teal-500/20">
-                    <Loader2 className="animate-spin text-teal-600 dark:text-teal-400" size={22} />
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-rose-500/10 border border-rose-500/20">
+                    <Loader2 className="animate-spin text-rose-600 dark:text-rose-400" size={22} />
                   </div>
                   <p className="text-xs font-bold text-slate-400">กำลังโหลด...</p>
                 </div>
@@ -905,13 +996,13 @@ export default function AppLayout() {
             </Suspense>
           </div>
         </main>
-        <nav aria-label="เมนูหลักมือถือ" className="grid shrink-0 grid-cols-4 border-t border-slate-200 bg-white px-2 pt-1 dark:border-white/10 dark:bg-slate-950 lg:hidden" style={{ paddingBottom: 'max(4px, env(safe-area-inset-bottom))' }}>
+        <nav aria-label="เมนูหลักมือถือ" className="grid shrink-0 grid-cols-4 border-t border-[#EAE6E1] bg-white px-2 pt-1 dark:border-white/10 dark:bg-[#121216] lg:hidden" style={{ paddingBottom: 'max(4px, env(safe-area-inset-bottom))' }}>
           {navItems.slice(0, 3).map(({ to, icon: Icon, label }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => cn('flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold', isActive ? 'bg-teal-50 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300' : 'text-slate-600 dark:text-slate-300')}>
+            <NavLink key={to} to={to} className={({ isActive }) => cn('flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold', isActive ? 'bg-[#FFF0F3] text-[#D72F59] dark:bg-rose-500/15 dark:text-rose-300' : 'text-zinc-600 dark:text-zinc-300')}>
               <Icon size={18} />{label}
             </NavLink>
           ))}
-          <button type="button" onClick={toggleSidebar} aria-expanded={isSidebarOpen} className="flex min-h-12 flex-col items-center justify-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300"><Menu size={18} />เพิ่มเติม</button>
+          <button type="button" onClick={toggleSidebar} aria-expanded={isSidebarOpen} className="flex min-h-12 flex-col items-center justify-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-300"><Menu size={18} />เพิ่มเติม</button>
         </nav>
       </div>
 

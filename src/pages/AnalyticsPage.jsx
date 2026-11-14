@@ -699,7 +699,7 @@ Win Rate: ${intel.winRate || 0}%
   if (isLoading)
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-6">
-        <Loader2 className="animate-spin text-teal-600" size={40} />
+        <Loader2 className="animate-spin text-rose-600" size={40} />
         <p className="text-sm font-medium text-slate-400">
           Loading Intelligence...
         </p>
@@ -707,7 +707,7 @@ Win Rate: ${intel.winRate || 0}%
     );
 
   const memberColors = [
-    "#0d9488",
+    "#D72F59",
     "#0ea5e9",
     "#f59e0b",
     "#10b981",
@@ -718,10 +718,10 @@ Win Rate: ${intel.winRate || 0}%
   return (
     <div className="mesh-bg max-w-[1600px] mx-auto space-y-8 pb-24 px-2 sm:px-4 md:px-6 mt-4 min-h-screen relative overflow-hidden ui-enter">
       {/* Fixed Premium Ambient Glow Blobs */}
-      <div className="fixed top-0 right-0 w-[600px] h-[600px] bg-teal-500/4 rounded-full blur-[130px] pointer-events-none -z-10" />
-      <div className="fixed bottom-0 left-0 w-[500px] h-[500px] bg-teal-500/4 rounded-full blur-[130px] pointer-events-none -z-10" />
+      <div className="fixed top-0 right-0 w-[600px] h-[600px] bg-rose-500/4 rounded-full blur-[130px] pointer-events-none -z-10" />
+      <div className="fixed bottom-0 left-0 w-[500px] h-[500px] bg-rose-500/4 rounded-full blur-[130px] pointer-events-none -z-10" />
       {/* Ambient Glowing Orbs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[500px] rounded-full bg-teal-400/20 blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[500px] rounded-full bg-rose-400/20 blur-[120px] pointer-events-none" />
       <div className="absolute top-[30%] right-[-5%] w-[30%] h-[400px] rounded-full bg-blue-400/10 blur-[100px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[20%] w-[50%] h-[600px] rounded-full bg-emerald-400/10 blur-[150px] pointer-events-none" />
 
@@ -771,7 +771,7 @@ Win Rate: ${intel.winRate || 0}%
                       className={cn(
                         "px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 cursor-pointer",
                         timeRange === val
-                          ? "bg-white dark:bg-white/15 text-teal-700 dark:text-white shadow-sm ring-1 ring-slate-200/60 dark:ring-white/10"
+                          ? "bg-white dark:bg-white/15 text-rose-700 dark:text-white shadow-sm ring-1 ring-slate-200/60 dark:ring-white/10"
                           : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/10",
                       )}
                     >
@@ -816,7 +816,7 @@ Win Rate: ${intel.winRate || 0}%
 
       {/* TAB NAVIGATION */}
       <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 pb-1">
-        <div className="inline-flex gap-2 bg-white/80 dark:bg-[#192629]/80 backdrop-blur-md border border-slate-200/80 dark:border-white/10 p-1.5 rounded-2xl shadow-sm min-w-max">
+        <div className="inline-flex gap-2 bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-md border border-slate-200/80 dark:border-white/10 p-1.5 rounded-2xl shadow-sm min-w-max">
           {[
             { id: "overview", label: "ภาพรวม & AI", icon: Sparkles },
             { id: "funnel", label: "กรวยการขาย & คอขวด", icon: TrendingUp },
@@ -847,7 +847,7 @@ Win Rate: ${intel.winRate || 0}%
                 className={cn(
                   "relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap cursor-pointer",
                   isActive
-                    ? "bg-teal-100 text-teal-800 dark:bg-teal-400/15 dark:text-teal-200"
+                    ? "bg-rose-100 text-rose-800 dark:bg-rose-400/15 dark:text-rose-200"
                     : "text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-white/10 hover:text-slate-800 dark:hover:text-white hover:shadow-sm",
                 )}
               >
@@ -986,15 +986,15 @@ Win Rate: ${intel.winRate || 0}%
 
               {/* REVENUE CHART + STAGE DONUT */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <Card className="lg:col-span-2 p-7 rounded-[2rem] bg-white/80 dark:bg-[#192629]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 relative overflow-hidden group hover:shadow-[0_8px_32px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300">
+                <Card className="lg:col-span-2 p-7 rounded-[2rem] bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 relative overflow-hidden group hover:shadow-[0_8px_32px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300">
                   <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-8">
                     <div>
                       <div className="flex items-center gap-3">
                         <div
-                          className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-teal-500/20"
+                          className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                           style={{
                             background:
-                              "linear-gradient(135deg, #0f766e, #6d28d9)",
+                              "linear-gradient(135deg, #D72F59, #141416)",
                           }}
                         >
                           <Sparkles size={18} />
@@ -1021,7 +1021,7 @@ Win Rate: ${intel.winRate || 0}%
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="w-2.5 h-2.5 rounded-full bg-teal-500 shadow-sm shadow-teal-500/50" />
+                        <div className="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm shadow-rose-500/50" />
                         <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                           Weighted
                         </span>
@@ -1077,12 +1077,12 @@ Win Rate: ${intel.winRate || 0}%
                           >
                             <stop
                               offset="5%"
-                              stopColor="#0d9488"
+                              stopColor="#D72F59"
                               stopOpacity={0.4}
                             />
                             <stop
                               offset="95%"
-                              stopColor="#0d9488"
+                              stopColor="#D72F59"
                               stopOpacity={0}
                             />
                           </linearGradient>
@@ -1152,7 +1152,7 @@ Win Rate: ${intel.winRate || 0}%
                           type="monotone"
                           dataKey="weighted"
                           name="Weighted Forecast"
-                          stroke="#0d9488"
+                          stroke="#D72F59"
                           strokeWidth={3}
                           fill="url(#colorWeightedAnalytics)"
                           isAnimationActive={false}
@@ -1161,12 +1161,12 @@ Win Rate: ${intel.winRate || 0}%
                           type="monotone"
                           dataKey="weighted"
                           name="Weighted Forecast Line"
-                          stroke="#0d9488"
+                          stroke="#D72F59"
                           strokeWidth={4}
                           filter="url(#glow-chart)"
                           dot={{
                             r: 4,
-                            fill: "#0d9488",
+                            fill: "#D72F59",
                             strokeWidth: 2,
                             stroke: "#fff",
                           }}
@@ -1174,7 +1174,7 @@ Win Rate: ${intel.winRate || 0}%
                             r: 7,
                             strokeWidth: 0,
                             fill: "#fff",
-                            stroke: "#0d9488",
+                            stroke: "#D72F59",
                           }}
                           isAnimationActive={false}
                         />
@@ -1194,14 +1194,14 @@ Win Rate: ${intel.winRate || 0}%
                   </div>
                 </Card>
 
-                <Card className="lg:col-span-1 p-7 rounded-[2rem] bg-white/80 dark:bg-[#192629]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 flex flex-col items-center group hover:shadow-[0_8px_32px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300">
+                <Card className="lg:col-span-1 p-7 rounded-[2rem] bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 flex flex-col items-center group hover:shadow-[0_8px_32px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300">
                   <div className="w-full mb-6">
                     <div className="flex items-center gap-3">
                       <div
-                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-teal-500/20"
+                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #0f766e, #6d28d9)",
+                            "linear-gradient(135deg, #D72F59, #141416)",
                         }}
                       >
                         <Sparkles size={18} />
@@ -1274,15 +1274,15 @@ Win Rate: ${intel.winRate || 0}%
               </div>
 
               {/* AI ANALYTICS CONSULTANT */}
-              <div className="bg-gradient-to-br from-slate-950 via-teal-950 to-slate-950 rounded-[2.5rem] p-8 border border-white/10 shadow-[0_20px_60px_-15px_rgba(79,70,229,0.4)] relative overflow-hidden group">
+              <div className="bg-gradient-to-br from-slate-950 via-[#23151B] to-slate-950 rounded-[2.5rem] p-8 border border-white/10 shadow-[0_20px_60px_-15px_rgba(215, 47, 89,0.4)] relative overflow-hidden group">
                 <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
                   <Sparkles size={160} />
                 </div>
-                <div className="absolute -top-40 -left-40 w-80 h-80 bg-teal-500/20 blur-[100px] rounded-full group-hover:bg-teal-500/30 transition-all duration-700 pointer-events-none" />
-                <div className="absolute -bottom-40 -right-40 w-80 h-80 bg-teal-500/20 blur-[100px] rounded-full group-hover:bg-teal-500/30 transition-all duration-700 pointer-events-none" />
+                <div className="absolute -top-40 -left-40 w-80 h-80 bg-rose-500/20 blur-[100px] rounded-full group-hover:bg-rose-500/30 transition-all duration-700 pointer-events-none" />
+                <div className="absolute -bottom-40 -right-40 w-80 h-80 bg-rose-500/20 blur-[100px] rounded-full group-hover:bg-rose-500/30 transition-all duration-700 pointer-events-none" />
 
                 <div className="flex items-center gap-3.5 mb-5 relative z-10">
-                  <div className="w-11 h-11 rounded-2xl bg-teal-500/20 flex items-center justify-center border border-teal-500/30 text-teal-300">
+                  <div className="w-11 h-11 rounded-2xl bg-rose-500/20 flex items-center justify-center border border-rose-500/30 text-rose-300">
                     <Sparkles size={20} className="animate-pulse" />
                   </div>
                   <div>
@@ -1336,7 +1336,7 @@ Win Rate: ${intel.winRate || 0}%
                         className={cn(
                           "flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-all duration-300 shadow-sm",
                           isActive
-                            ? "bg-teal-600 text-white border-teal-500 shadow-teal-500/25"
+                            ? "bg-rose-600 text-white border-rose-500 shadow-rose-500/25"
                             : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:border-white/20",
                         )}
                       >
@@ -1357,9 +1357,9 @@ Win Rate: ${intel.winRate || 0}%
                       transition={{ duration: 0.25 }}
                       className="overflow-hidden relative z-10"
                     >
-                      <div className="relative bg-white/5 border border-white/10 rounded-2xl p-5 mt-2 text-xs leading-relaxed text-slate-200 backdrop-blur-sm overflow-hidden before:absolute before:inset-0 before:rounded-2xl before:p-[1px] before:bg-gradient-to-r before:from-teal-500/0 before:via-teal-400/40 before:to-teal-500/0 before:animate-[shimmer_3s_ease-in-out_infinite] before:pointer-events-none">
+                      <div className="relative bg-white/5 border border-white/10 rounded-2xl p-5 mt-2 text-xs leading-relaxed text-slate-200 backdrop-blur-sm overflow-hidden before:absolute before:inset-0 before:rounded-2xl before:p-[1px] before:bg-gradient-to-r before:from-rose-500/0 before:via-rose-400/40 before:to-rose-500/0 before:animate-[shimmer_3s_ease-in-out_infinite] before:pointer-events-none">
                         {aiConsultantLoading ? (
-                          <div className="flex items-center gap-2 text-teal-400">
+                          <div className="flex items-center gap-2 text-rose-400">
                             <Loader2 size={16} className="animate-spin" />
                             <span>AI กำลังวิเคราะห์ข้อมูล...</span>
                           </div>
@@ -1394,7 +1394,7 @@ Win Rate: ${intel.winRate || 0}%
                           <div className="flex gap-2 mt-4 flex-wrap">
                             <button
                               onClick={() => navigate("/tools")}
-                              className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-black transition-all shadow-md shadow-teal-500/20 flex items-center gap-1.5 border-0 cursor-pointer animate-[fadeIn_0.5s_ease]"
+                              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black transition-all shadow-md shadow-rose-500/20 flex items-center gap-1.5 border-0 cursor-pointer animate-[fadeIn_0.5s_ease]"
                             >
                               <Sparkles size={12} /> ไปหน้าเครื่องมือ AI
                               เพื่อเขียนอีเมลแก้คอขวด
@@ -1408,13 +1408,13 @@ Win Rate: ${intel.winRate || 0}%
               </div>
 
               {/* FORECAST ACCURACY DASHBOARD */}
-              <Card className="p-8 rounded-[2.5rem] bg-white/80 dark:bg-[#192629]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 relative overflow-hidden group hover:shadow-[0_8px_32px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300 mt-8">
+              <Card className="p-8 rounded-[2.5rem] bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 relative overflow-hidden group hover:shadow-[0_8px_32px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300 mt-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
                   <div className="flex items-center gap-4">
                     <div
-                      className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-teal-500/20"
+                      className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                       style={{
-                        background: "linear-gradient(135deg, #0f766e, #6d28d9)",
+                        background: "linear-gradient(135deg, #D72F59, #141416)",
                       }}
                     >
                       <Target size={18} strokeWidth={2.5} />
@@ -1493,7 +1493,7 @@ Win Rate: ${intel.winRate || 0}%
                           yAxisId="left"
                           dataKey="actual"
                           name="Actual"
-                          fill="#0f766e"
+                          fill="#D72F59"
                           radius={[4, 4, 0, 0]}
                           barSize={30}
                           isAnimationActive={false}
@@ -1564,13 +1564,13 @@ Win Rate: ${intel.winRate || 0}%
 
           {/* TAB 2: FUNNEL */}
           {activeTab === "funnel" && (
-            <Card className="p-8 rounded-[2.5rem] bg-white/80 dark:bg-[#192629]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 space-y-10 hover:shadow-[0_8px_32px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300">
+            <Card className="p-8 rounded-[2.5rem] bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 space-y-10 hover:shadow-[0_8px_32px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-teal-500/20"
+                    className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                     style={{
-                      background: "linear-gradient(135deg, #0f766e, #6d28d9)",
+                      background: "linear-gradient(135deg, #D72F59, #141416)",
                     }}
                   >
                     <TrendingUp size={18} strokeWidth={2.5} />
@@ -1671,9 +1671,9 @@ Win Rate: ${intel.winRate || 0}%
                 <div className="col-span-1 bg-slate-50/50 dark:bg-white/[0.03] rounded-3xl p-6 border border-slate-200/60 dark:border-white/[0.06]">
                   <div className="flex items-center gap-2.5 mb-6">
                     <div
-                      className="w-7 h-7 rounded-xl flex items-center justify-center text-white shadow-sm shadow-teal-500/20"
+                      className="w-7 h-7 rounded-xl flex items-center justify-center text-white shadow-sm shadow-rose-500/20"
                       style={{
-                        background: "linear-gradient(135deg, #0f766e, #6d28d9)",
+                        background: "linear-gradient(135deg, #D72F59, #141416)",
                       }}
                     >
                       <Clock size={13} strokeWidth={2.5} />
@@ -1686,7 +1686,7 @@ Win Rate: ${intel.winRate || 0}%
                     {analytics?.velocityData.map((v) => (
                       <div
                         key={v.name}
-                        className="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 shadow-sm hover:shadow-[0_4px_16px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300"
+                        className="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 shadow-sm hover:shadow-[0_4px_16px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300"
                       >
                         <div>
                           <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
@@ -1872,13 +1872,13 @@ Win Rate: ${intel.winRate || 0}%
           {activeTab === "performance" && (
             <div className="space-y-8">
               {/* Monthly contribution chart */}
-              <Card className="p-7 rounded-[2rem] bg-white/80 dark:bg-[#192629]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 group hover:shadow-[0_8px_32px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300">
+              <Card className="p-7 rounded-[2rem] bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 group hover:shadow-[0_8px_32px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300">
                 <div className="mb-6">
                   <div className="flex items-center gap-3">
                     <div
-                      className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-teal-500/20"
+                      className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                       style={{
-                        background: "linear-gradient(135deg, #0f766e, #6d28d9)",
+                        background: "linear-gradient(135deg, #D72F59, #141416)",
                       }}
                     >
                       <Sparkles size={18} />
@@ -1973,14 +1973,14 @@ Win Rate: ${intel.winRate || 0}%
                       transition={{ delay: i * 0.1 }}
                       onClick={() => setSelectedRep(m)}
                       className={cn(
-                        "p-6 rounded-3xl border shadow-sm hover:shadow-xl transition-all duration-350 relative overflow-hidden group cursor-pointer hover:ring-2 hover:ring-teal-400/50",
+                        "p-6 rounded-3xl border shadow-sm hover:shadow-xl transition-all duration-350 relative overflow-hidden group cursor-pointer hover:ring-2 hover:ring-rose-400/50",
                         i === 0
-                          ? "bg-gradient-to-b from-amber-50/80 to-white dark:from-amber-950/30 dark:to-[#192629] border-amber-300 dark:border-amber-700/50 ring-2 ring-amber-400/10 shadow-amber-500/5"
+                          ? "bg-gradient-to-b from-amber-50/80 to-white dark:from-amber-950/30 dark:to-[#17171C] border-amber-300 dark:border-amber-700/50 ring-2 ring-amber-400/10 shadow-amber-500/5"
                           : i === 1
-                            ? "bg-gradient-to-b from-slate-50/80 to-white dark:from-slate-900/40 dark:to-[#192629] border-slate-200/80 dark:border-white/10"
+                            ? "bg-gradient-to-b from-slate-50/80 to-white dark:from-slate-900/40 dark:to-[#17171C] border-slate-200/80 dark:border-white/10"
                             : i === 2
-                              ? "bg-gradient-to-b from-orange-50/30 to-white dark:from-orange-950/20 dark:to-[#192629] border-orange-200/60 dark:border-orange-800/40"
-                              : "bg-white dark:bg-[#192629]/80 border-slate-200/80 dark:border-white/10",
+                              ? "bg-gradient-to-b from-orange-50/30 to-white dark:from-orange-950/20 dark:to-[#17171C] border-orange-200/60 dark:border-orange-800/40"
+                              : "bg-white dark:bg-[#17171C]/80 border-slate-200/80 dark:border-white/10",
                       )}
                     >
                       {i === 0 && (
@@ -2013,13 +2013,13 @@ Win Rate: ${intel.winRate || 0}%
                             "p-0.5 rounded-2xl shadow-md",
                             i === 0
                               ? "bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-500"
-                              : "bg-gradient-to-br from-teal-400 to-teal-500",
+                              : "bg-gradient-to-br from-rose-400 to-rose-500",
                           )}
                         >
                           <div
                             className={cn(
                               "w-14 h-14 rounded-xl flex items-center justify-center text-white font-black text-xl border-2 border-white dark:border-white/20",
-                              m.color?.split(" ")[0] || "bg-teal-600",
+                              m.color?.split(" ")[0] || "bg-rose-600",
                             )}
                           >
                             {m.name.charAt(0)}
@@ -2142,14 +2142,14 @@ Win Rate: ${intel.winRate || 0}%
             <div className="space-y-8">
               {/* Row 1: Grade distribution & Tier distribution */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <Card className="lg:col-span-1 p-7 rounded-[2rem] bg-white/80 dark:bg-[#192629]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 flex flex-col items-center group hover:shadow-[0_8px_32px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300">
+                <Card className="lg:col-span-1 p-7 rounded-[2rem] bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 flex flex-col items-center group hover:shadow-[0_8px_32px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300">
                   <div className="w-full mb-6">
                     <div className="flex items-center gap-3">
                       <div
-                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-teal-500/20"
+                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #0f766e, #6d28d9)",
+                            "linear-gradient(135deg, #D72F59, #141416)",
                         }}
                       >
                         <Sparkles size={18} />
@@ -2234,14 +2234,14 @@ Win Rate: ${intel.winRate || 0}%
                   </div>
                 </Card>
 
-                <Card className="lg:col-span-2 p-7 rounded-[2rem] bg-white/80 dark:bg-[#192629]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 group hover:shadow-[0_8px_32px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300">
+                <Card className="lg:col-span-2 p-7 rounded-[2rem] bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 group hover:shadow-[0_8px_32px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300">
                   <div className="mb-6">
                     <div className="flex items-center gap-3">
                       <div
-                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-teal-500/20"
+                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #0f766e, #6d28d9)",
+                            "linear-gradient(135deg, #D72F59, #141416)",
                         }}
                       >
                         <Sparkles size={18} />
@@ -2285,12 +2285,12 @@ Win Rate: ${intel.winRate || 0}%
                           >
                             <stop
                               offset="5%"
-                              stopColor="#0d9488"
+                              stopColor="#D72F59"
                               stopOpacity={0.95}
                             />
                             <stop
                               offset="95%"
-                              stopColor="#0d9488"
+                              stopColor="#D72F59"
                               stopOpacity={0.45}
                             />
                           </linearGradient>
@@ -2346,14 +2346,14 @@ Win Rate: ${intel.winRate || 0}%
 
               {/* Row 2: Revenue by industry & Quota simulator */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="p-7 rounded-[2rem] bg-white/80 dark:bg-[#192629]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 group hover:shadow-[0_8px_32px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300">
+                <Card className="p-7 rounded-[2rem] bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 group hover:shadow-[0_8px_32px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300">
                   <div className="mb-6">
                     <div className="flex items-center gap-3">
                       <div
-                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-teal-500/20"
+                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #0f766e, #6d28d9)",
+                            "linear-gradient(135deg, #D72F59, #141416)",
                         }}
                       >
                         <Sparkles size={18} />
@@ -2383,12 +2383,12 @@ Win Rate: ${intel.winRate || 0}%
                             >
                               <stop
                                 offset="5%"
-                                stopColor="#0f766e"
+                                stopColor="#D72F59"
                                 stopOpacity={0.95}
                               />
                               <stop
                                 offset="95%"
-                                stopColor="#6d28d9"
+                                stopColor="#141416"
                                 stopOpacity={0.55}
                               />
                             </linearGradient>
@@ -2446,14 +2446,14 @@ Win Rate: ${intel.winRate || 0}%
                 </Card>
 
                 {/* AI Sales Quota Simulator */}
-                <Card className="p-7 rounded-[2rem] bg-white/80 dark:bg-[#192629]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 flex flex-col justify-between group hover:shadow-[0_8px_32px_rgba(13,148,136,0.10)] hover:border-teal-100 dark:hover:border-teal-500/20 transition-all duration-300">
+                <Card className="p-7 rounded-[2rem] bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-3xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 flex flex-col justify-between group hover:shadow-[0_8px_32px_rgba(215, 47, 89,0.10)] hover:border-rose-100 dark:hover:border-rose-500/20 transition-all duration-300">
                   <div>
                     <div className="flex items-center gap-2.5 mb-5">
                       <div
-                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-teal-500/20"
+                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #0f766e, #6d28d9)",
+                            "linear-gradient(135deg, #D72F59, #141416)",
                         }}
                       >
                         <Sliders size={16} />
@@ -2470,7 +2470,7 @@ Win Rate: ${intel.winRate || 0}%
                           <span className="text-slate-500 dark:text-slate-400">
                             อัตราการปิดดีลสำเร็จ (Win Rate)
                           </span>
-                          <span className="text-teal-600 dark:text-teal-400 font-bold">
+                          <span className="text-rose-600 dark:text-rose-400 font-bold">
                             {simWinRate}%
                           </span>
                         </div>
@@ -2482,7 +2482,7 @@ Win Rate: ${intel.winRate || 0}%
                           onChange={(e) =>
                             setSimWinRate(Number(e.target.value))
                           }
-                          className="w-full h-2 bg-slate-100 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-teal-600"
+                          className="w-full h-2 bg-slate-100 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-rose-600"
                         />
                       </div>
 
@@ -2492,7 +2492,7 @@ Win Rate: ${intel.winRate || 0}%
                           <span className="text-slate-500 dark:text-slate-400">
                             มูลค่าดีลเฉลี่ย (Average Deal Size)
                           </span>
-                          <span className="text-teal-600 dark:text-teal-400 font-bold">
+                          <span className="text-rose-600 dark:text-rose-400 font-bold">
                             {formatCurrency(simAvgValue)}
                           </span>
                         </div>
@@ -2505,7 +2505,7 @@ Win Rate: ${intel.winRate || 0}%
                           onChange={(e) =>
                             setSimAvgValue(Number(e.target.value))
                           }
-                          className="w-full h-2 bg-slate-100 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-teal-600"
+                          className="w-full h-2 bg-slate-100 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-rose-600"
                         />
                       </div>
 
@@ -2515,7 +2515,7 @@ Win Rate: ${intel.winRate || 0}%
                           <span className="text-slate-500 dark:text-slate-400">
                             จำนวนดีลลีดที่ดูแล (Active Leads)
                           </span>
-                          <span className="text-teal-600 dark:text-teal-400 font-bold">
+                          <span className="text-rose-600 dark:text-rose-400 font-bold">
                             {simLeads} ราย
                           </span>
                         </div>
@@ -2525,7 +2525,7 @@ Win Rate: ${intel.winRate || 0}%
                           max="100"
                           value={simLeads}
                           onChange={(e) => setSimLeads(Number(e.target.value))}
-                          className="w-full h-2 bg-slate-100 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-teal-600"
+                          className="w-full h-2 bg-slate-100 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-rose-600"
                         />
                       </div>
                     </div>
@@ -2629,11 +2629,11 @@ Win Rate: ${intel.winRate || 0}%
                   </div>
 
                   {/* AI Strategy for Simulator */}
-                  <div className="mt-4 p-4 bg-teal-50/50 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-800/30 rounded-2xl text-[10px] text-teal-800 dark:text-teal-300 leading-relaxed whitespace-pre-line font-semibold">
-                    <span className="font-bold flex items-center gap-1.5 mb-1.5 text-teal-750 dark:text-teal-200">
+                  <div className="mt-4 p-4 bg-rose-50/50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-800/30 rounded-2xl text-[10px] text-rose-800 dark:text-rose-300 leading-relaxed whitespace-pre-line font-semibold">
+                    <span className="font-bold flex items-center gap-1.5 mb-1.5 text-rose-750 dark:text-rose-200">
                       <Sparkles
                         size={11}
-                        className="text-teal-600 dark:text-teal-400"
+                        className="text-rose-600 dark:text-rose-400"
                       />
                       กลยุทธ์ AI แนะนำจากตัวเลขจำลอง:
                     </span>

@@ -21,10 +21,10 @@ export const STAGE_LABELS = STAGES.reduce((acc, s) => {
 }, {});
 
 export const STAGE_COLORS = {
-  lead: '#0f766e',
-  contact: '#0d9488',
-  proposal: '#ec4899',
-  negotiation: '#f97316',
+  lead: '#141416',
+  contact: '#71717A',
+  proposal: '#D72F59',
+  negotiation: '#BE2148',
   won: '#10b981',
   lost: '#ef4444',
 };

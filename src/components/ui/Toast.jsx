@@ -18,7 +18,7 @@ const toastStyles = {
     icon:      'text-emerald-500 bg-emerald-50',
     text:      'text-slate-800',
     sub:       'text-emerald-600',
-    bar:       'bg-gradient-to-r from-emerald-400 to-teal-400',
+    bar:       'bg-gradient-to-r from-emerald-400 to-rose-400',
   },
   error: {
     container: 'bg-white border-rose-200 shadow-rose-500/10',

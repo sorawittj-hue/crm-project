@@ -1,119 +1,44 @@
-/* Nova workspace design tokens */
+/* Nova workspace design tokens (Shakuro Warm Porcelain + Berry Crimson) */
 :root {
   --workspace-surface: #ffffff;
-  --workspace-canvas: #f7f8fa;
-  --workspace-muted: #f0f3f5;
-  --workspace-border: #e4e8eb;
-  --workspace-text: #1b3034;
-  --workspace-secondary: #708186;
-  --workspace-accent: #0f766e;
-  --workspace-accent-soft: #e5f3ef;
+  --workspace-canvas: #f4f2f0;
+  --workspace-muted: #efece8;
+  --workspace-border: #eae6e1;
+  --workspace-text: #18181b;
+  --workspace-secondary: #7e7d88;
+  --workspace-accent: #d72f59;
+  --workspace-accent-soft: #fff0f3;
 }
 .dark {
-  --workspace-surface: #192629;
-  --workspace-canvas: #112023;
-  --workspace-muted: #203136;
-  --workspace-border: #304247;
-  --workspace-text: #e6f0ee;
-  --workspace-secondary: #9bb0b2;
-  --workspace-accent: #63cbb4;
-  --workspace-accent-soft: #23433e;
+  --workspace-surface: #151519;
+  --workspace-canvas: #0b0b0e;
+  --workspace-muted: #1e1e24;
+  --workspace-border: rgba(255, 255, 255, 0.09);
+  --workspace-text: #f4f2f0;
+  --workspace-secondary: #a1a1aa;
+  --workspace-accent: #fb7193;
+  --workspace-accent-soft: rgba(215, 47, 89, 0.16);
 }
 .crm-workspace {
   background: var(--workspace-canvas);
   color: var(--workspace-text);
   font-size: 14px;
 }
-.crm-workspace > aside {
-  background: #142d31;
-  border-color: #294146;
-  color: #d6e7e4;
-  box-shadow: none;
-  width: 220px;
-}
-.crm-workspace > aside > div:first-child {
-  height: 76px;
-  border-color: #294146;
-}
-.crm-workspace > aside > div:first-child span {
-  color: #f4f9f7;
-}
-.crm-workspace > aside > div:first-child p {
-  color: #96b8b4;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-}
-.crm-workspace > aside > div:first-child [class*="bg-gradient"] {
-  background: #ccedc9;
-  color: #163b34;
-  box-shadow: none;
-  border-radius: 10px;
-}
-.crm-workspace > aside > div:first-child svg {
-  color: #163b34;
-}
-.crm-workspace #sidebar-nav {
-  padding: 24px 12px;
-}
-.crm-workspace #sidebar-nav > p {
-  color: #7c9b9d;
-  font-size: 11px;
-  margin-bottom: 18px;
-}
-.crm-workspace #sidebar-nav a {
-  border-radius: 8px;
-  min-height: 46px;
-  color: #aac1c2;
-  padding: 10px 13px;
-  font-size: 14px;
-  border: 0;
-}
-.crm-workspace #sidebar-nav a:hover {
-  background: #203c40;
-  color: #eff9f5;
-}
-.crm-workspace #sidebar-nav a[aria-current="page"] {
-  background: #d6edcf;
-  color: #1e3d36;
-  box-shadow: none;
-}
-.crm-workspace #sidebar-nav a > div:first-child {
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
-  width: 22px;
-  height: 22px;
-}
-.crm-workspace #sidebar-nav a > div:nth-child(2) > span:last-child {
-  display: none;
-}
-.crm-workspace #sidebar-nav a > div:last-child:empty {
-  background: #406c5c;
-}
-.crm-workspace .nav-active-glow::before {
-  display: none;
-}
-.crm-workspace > aside > div:last-child {
-  border-color: #294146;
-  background: #142d31;
-}
-.crm-workspace > aside > div:last-child p {
-  color: #d6e7e4;
-}
-.crm-workspace > aside > div:last-child [class*="bg-white"],
-.crm-workspace > aside > div:last-child [class*="bg-slate"] {
-  background: #203c40;
-  border-color: #294146;
+/* Dual-tier Shakuro sidebar styling is controlled by AppLayout.jsx utility classes */
+.crm-workspace > aside.shakuro-sidebar {
+  background: var(--workspace-canvas);
+  color: var(--workspace-text);
+  border-color: var(--workspace-border);
 }
 .crm-workspace > div {
   background: transparent;
   min-width: 0;
 }
 .crm-workspace > div > header {
-  background: var(--workspace-surface);
-  border-color: var(--workspace-border);
-  height: 76px;
-  padding-inline: 30px;
+  background: transparent;
+  border-color: transparent;
+  height: 68px;
+  padding-inline: 24px;
 }
 .crm-workspace main {
   background: transparent;
@@ -149,12 +74,9 @@
 .crm-workspace .crm-page-header > div:first-child > div:first-child {
   flex: 1 1 300px;
 }
-.crm-workspace
-  .crm-page-header
-  > div:first-child
-  > div:first-child
-  > div:first-child:has(svg) {
-  display: none;
+.crm-workspace .crm-page-header .crm-button,
+.crm-workspace .crm-page-header a.inline-flex {
+  border-radius: 9999px;
 }
 .crm-workspace .mesh-bg {
   background: transparent;
@@ -170,22 +92,22 @@
 .crm-workspace .crm-kpi {
   background: var(--workspace-surface);
   border-color: var(--workspace-border);
-  border-radius: 12px;
-  box-shadow: 0 2px 4px #182f3503;
+  border-radius: 22px;
+  box-shadow: 0 4px 20px -6px rgba(20, 20, 22, 0.05);
   backdrop-filter: none;
 }
 .crm-workspace .mesh-bg .font-black {
-  font-weight: 600;
+  font-weight: 700;
 }
 .crm-workspace .mesh-bg .number-display {
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
 .crm-workspace .mesh-bg [class*="rounded-3xl"],
 .crm-workspace .mesh-bg [class*="rounded-[2.5rem]"] {
-  border-radius: 12px;
+  border-radius: 24px;
 }
 .crm-workspace .mesh-bg [class*="shadow-["] {
   box-shadow: 0 1px 3px #182f3506;
@@ -237,21 +159,29 @@
   outline-offset: 3px;
 }
 .crm-button {
-  border-radius: 7px;
+  border-radius: 9999px;
   box-shadow: none;
-  font-weight: 500;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 13px;
 }
-.crm-button[data-variant="default"],
-.crm-button[data-variant="primary"] {
-  background: #0f766e;
+.crm-button[data-variant="default"] {
+  background: #141416;
   color: white;
-  border: 1px solid #0f766e;
+  border: 1px solid #141416;
 }
-.crm-button[data-variant="default"]:hover,
+.crm-button[data-variant="default"]:hover {
+  background: #27272a;
+  border-color: #27272a;
+  box-shadow: none;
+}
+.crm-button[data-variant="primary"] {
+  background: #d72f59;
+  color: white;
+  border: 1px solid #d72f59;
+}
 .crm-button[data-variant="primary"]:hover {
-  background: #115e59;
-  border-color: #115e59;
+  background: #be2148;
+  border-color: #be2148;
   box-shadow: none;
 }
 .crm-workspace summary {
@@ -300,7 +230,7 @@
   letter-spacing: -0.045em;
 }
 .nova-heading-dot {
-  color: #0d9488;
+  color: #d72f59;
 }
 .nova-dashboard-heading > div > p:last-child {
   margin-top: 5px;
@@ -334,9 +264,9 @@
   font-size: 12px;
 }
 .nova-segment [aria-pressed="true"] {
-  background: var(--workspace-surface);
-  color: var(--workspace-text);
-  box-shadow: 0 1px 3px #183b3010;
+  background: #141416;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(20, 20, 22, 0.14);
 }
 .nova-segment button:disabled {
   opacity: 0.4;
@@ -349,9 +279,9 @@
 }
 .nova-revenue-hero {
   padding: 25px 28px 21px;
-  background: #173f3c;
-  color: #c0d9d1;
-  border-radius: 13px;
+  background: linear-gradient(135deg, #141416 0%, #23191d 100%);
+  color: #e5e0da;
+  border-radius: 22px;
   position: relative;
   overflow: hidden;
 }
@@ -360,7 +290,7 @@
   position: absolute;
   width: 190px;
   height: 190px;
-  border: 38px solid #cce9c410;
+  border: 38px solid rgba(215, 47, 89, 0.14);
   border-radius: 50%;
   right: -65px;
   top: -65px;
@@ -374,15 +304,15 @@
   font-size: 11px;
 }
 .nova-hero-top .nova-eyebrow {
-  color: #aad1c4;
+  color: #fda4b8;
 }
 .nova-hero-value {
   font-family: var(--font-sans);
   font-size: 43px;
-  font-weight: 500;
-  color: #effae8;
-  letter-spacing: -0.06em;
-  line-height: 1.3;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
   margin-top: 14px;
 }
 .nova-revenue-hero > p:not(.nova-hero-value) {
@@ -399,15 +329,15 @@
   margin-bottom: 9px;
 }
 .nova-progress {
-  height: 4px;
-  border-radius: 5px;
-  background: #ffffff1a;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 .nova-progress i {
   display: block;
   height: 100%;
-  background: #cce9c4;
+  background: linear-gradient(90deg, #d72f59 0%, #fb7191 100%);
   border-radius: inherit;
   transition: width 0.5s ease;
 }
@@ -533,8 +463,8 @@
   height: 18px;
   display: grid;
   place-items: center;
-  border: 1px solid #b6c6c3;
-  border-radius: 5px;
+  border: 1px solid #d5cfc7;
+  border-radius: 6px;
 }
 .nova-task-check:hover {
   border-color: var(--workspace-accent);
@@ -651,7 +581,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #0d9488;
+  background: #d72f59;
 }
 .nova-shortcut {
   display: flex;
@@ -909,23 +839,18 @@
   cursor: not-allowed;
 }
 :root {
-  --primary: 173 77% 26%;
-  --ring: 173 77% 26%;
+  --primary: 345 68% 51%;
+  --ring: 345 68% 51%;
   --primary-foreground: 0 0% 100%;
 }
 .dark {
-  --primary: 172 66% 50%;
-  --ring: 172 66% 50%;
+  --primary: 345 76% 58%;
+  --ring: 345 76% 58%;
 }
 .crm-workspace .nova-topbar button[class*="bg-gradient"] {
-  background: #0f766e;
-  box-shadow: none;
-  border-radius: 7px;
-}
-.crm-workspace > aside > div:first-child span[class*="text-[8px]"] {
-  background: #29464a;
-  color: #93b4af;
-  border-color: #29464a;
+  background: #d72f59;
+  box-shadow: 0 6px 16px -4px rgba(215, 47, 89, 0.45);
+  border-radius: 9999px;
 }
 .nova-report-metric {
   border: 1px solid var(--workspace-border);
@@ -998,16 +923,16 @@
   font-size: 12px;
 }
 .nova-sales-overview .nova-sales-total {
-  background: #173f3c;
-  color: #effae8;
+  background: linear-gradient(155deg, #e23b65 0%, #d72f59 60%, #be2148 100%);
+  color: #ffffff;
 }
 .nova-sales-total .nova-eyebrow,
 .nova-sales-overview .nova-sales-total p {
-  color: #b8d7ca;
+  color: rgba(255, 255, 255, 0.85);
 }
 .nova-sales-progress {
   height: 4px;
-  background: #ffffff20;
+  background: #ffffff30;
   border-radius: 5px;
   margin: 17px 0 10px;
   overflow: hidden;
@@ -1015,7 +940,7 @@
 .nova-sales-progress i {
   display: block;
   height: 100%;
-  background: #cce9c4;
+  background: #ffffff;
   border-radius: inherit;
   transition: width 0.3s;
 }
@@ -1049,18 +974,18 @@
   }
 }
 :root {
-  --background: 210 20% 98%;
-  --foreground: 190 32% 15%;
+  --background: 30 17% 95%;
+  --foreground: 240 6% 10%;
   --card: 0 0% 100%;
-  --muted: 204 15% 95%;
-  --border: 200 15% 89%;
+  --muted: 30 14% 93%;
+  --border: 30 14% 90%;
 }
 .dark {
-  --background: 190 35% 10%;
-  --foreground: 160 25% 92%;
-  --card: 193 25% 13%;
-  --muted: 192 25% 17%;
-  --border: 193 20% 25%;
+  --background: 240 10% 6%;
+  --foreground: 30 12% 96%;
+  --card: 240 8% 9%;
+  --muted: 240 7% 14%;
+  --border: 240 6% 17%;
 }
 .crm-workspace .ui-enter {
   animation: none;
@@ -1077,13 +1002,13 @@
   order: 2;
 }
 .crm-workspace .crm-card.text-white {
-  background: #173f3c;
-  color: #eff8ed;
-  border-color: #345f53;
+  background: linear-gradient(155deg, #1c1c20 0%, #101012 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 .crm-workspace .crm-card.text-white .text-slate-400,
 .crm-workspace .crm-card.text-white .text-slate-500 {
-  color: #aacbc0;
+  color: #a1a1aa;
 }
 .nova-report-actions {
   padding: 15px 20px;

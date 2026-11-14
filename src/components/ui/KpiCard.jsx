@@ -8,49 +8,49 @@ import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 
 const COLOR_MAP = {
   violet: {
-    lightBg: "bg-white/80 border-slate-200/80 shadow-sm",
-    darkBg: "dark:bg-[#192629]/90 dark:border-white/[0.08]",
-    accent: "#0f766e",
-    darkAccent: "#5eead4",
-    labelCls: "text-teal-700 dark:text-teal-300/90",
-    valueCls: "text-slate-900 dark:text-white",
-    barCls: "stat-bar-violet"
+    lightBg: "bg-white border-[#EAE6E1] shadow-sm",
+    darkBg: "dark:bg-[#17171C] dark:border-white/[0.08]",
+    accent: "#D72F59",
+    darkAccent: "#FB7193",
+    labelCls: "text-zinc-500 dark:text-zinc-400",
+    valueCls: "text-zinc-900 dark:text-white",
+    barCls: "bg-[#D72F59]"
   },
   emerald: {
-    lightBg: "bg-white/80 border-slate-200/80 shadow-sm",
-    darkBg: "dark:bg-[#192629]/90 dark:border-white/[0.08]",
-    accent: "#059669",
+    lightBg: "bg-white border-[#EAE6E1] shadow-sm",
+    darkBg: "dark:bg-[#17171C] dark:border-white/[0.08]",
+    accent: "#10B981",
     darkAccent: "#34d399",
-    labelCls: "text-emerald-700 dark:text-emerald-300/90",
-    valueCls: "text-slate-900 dark:text-emerald-50",
-    barCls: "stat-bar-emerald"
+    labelCls: "text-zinc-500 dark:text-zinc-400",
+    valueCls: "text-zinc-900 dark:text-emerald-50",
+    barCls: "bg-emerald-500"
   },
   amber: {
-    lightBg: "bg-white/80 border-slate-200/80 shadow-sm",
-    darkBg: "dark:bg-[#192629]/90 dark:border-white/[0.08]",
+    lightBg: "bg-white border-[#EAE6E1] shadow-sm",
+    darkBg: "dark:bg-[#17171C] dark:border-white/[0.08]",
     accent: "#d97706",
     darkAccent: "#fbbf24",
-    labelCls: "text-amber-700 dark:text-amber-300/90",
-    valueCls: "text-slate-900 dark:text-amber-50",
-    barCls: "stat-bar-amber"
+    labelCls: "text-zinc-500 dark:text-zinc-400",
+    valueCls: "text-zinc-900 dark:text-amber-50",
+    barCls: "bg-amber-500"
   },
   cyan: {
-    lightBg: "bg-white/80 border-slate-200/80 shadow-sm",
-    darkBg: "dark:bg-[#192629]/90 dark:border-white/[0.08]",
-    accent: "#0284c7",
-    darkAccent: "#38bdf8",
-    labelCls: "text-cyan-700 dark:text-cyan-300/90",
-    valueCls: "text-slate-900 dark:text-cyan-50",
-    barCls: "stat-bar-cyan"
+    lightBg: "bg-white border-[#EAE6E1] shadow-sm",
+    darkBg: "dark:bg-[#17171C] dark:border-white/[0.08]",
+    accent: "#141416",
+    darkAccent: "#E4E4E7",
+    labelCls: "text-zinc-500 dark:text-zinc-400",
+    valueCls: "text-zinc-900 dark:text-zinc-50",
+    barCls: "bg-[#141416] dark:bg-zinc-400"
   },
   rose: {
-    lightBg: "bg-white/80 border-slate-200/80 shadow-sm",
-    darkBg: "dark:bg-[#192629]/90 dark:border-white/[0.08]",
-    accent: "#e11d48",
+    lightBg: "bg-white border-[#EAE6E1] shadow-sm",
+    darkBg: "dark:bg-[#17171C] dark:border-white/[0.08]",
+    accent: "#D72F59",
     darkAccent: "#fb7185",
-    labelCls: "text-rose-700 dark:text-rose-300/90",
-    valueCls: "text-slate-900 dark:text-rose-50",
-    barCls: "stat-bar-rose"
+    labelCls: "text-[#D72F59] dark:text-rose-300/90",
+    valueCls: "text-zinc-900 dark:text-rose-50",
+    barCls: "bg-[#D72F59]"
   },
 };
 

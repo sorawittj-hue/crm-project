@@ -61,8 +61,8 @@ export default function OnboardingChecklist() {
         exit={{ opacity: 0, y: -12 }}
         className="mx-4 mb-4 rounded-2xl overflow-hidden"
         style={{
-          background: 'linear-gradient(135deg, rgba(13,148,136,0.15), rgba(15,118,110,0.08))',
-          border: '1px solid rgba(13,148,136,0.2)',
+          background: 'linear-gradient(135deg, rgba(215, 47, 89,0.15), rgba(215, 47, 89,0.08))',
+          border: '1px solid rgba(215, 47, 89,0.2)',
           boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
         }}
       >
@@ -77,7 +77,7 @@ export default function OnboardingChecklist() {
               style={{
                 background: allDone
                   ? 'linear-gradient(135deg, #10b981, #059669)'
-                  : 'linear-gradient(135deg, #0f766e, #0f766e)',
+                  : 'linear-gradient(135deg, #D72F59, #D72F59)',
               }}
             >
               {allDone ? <Sparkles size={13} /> : `${doneCount}/${total}`}
@@ -128,7 +128,7 @@ export default function OnboardingChecklist() {
               transition={{ duration: 0.2 }}
               className="overflow-hidden"
             >
-              <div className="px-4 pb-3 space-y-1" style={{ borderTop: '1px solid rgba(13,148,136,0.15)' }}>
+              <div className="px-4 pb-3 space-y-1" style={{ borderTop: '1px solid rgba(215, 47, 89,0.15)' }}>
                 {steps.map((step, i) => (
                   <div
                     key={step.id}
@@ -154,9 +154,9 @@ export default function OnboardingChecklist() {
                         onClick={step.action}
                         className="text-[10px] font-black px-2 py-0.5 rounded-lg transition-all whitespace-nowrap"
                         style={{
-                          background: 'rgba(13,148,136,0.25)',
+                          background: 'rgba(215, 47, 89,0.25)',
                           color: '#99f6e4',
-                          border: '1px solid rgba(13,148,136,0.3)',
+                          border: '1px solid rgba(215, 47, 89,0.3)',
                         }}
                       >
                         {step.actionLabel}

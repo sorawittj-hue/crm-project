@@ -10,8 +10,8 @@ import {
 } from './sessionScope';
 
 const MEMBER_COLORS = [
-  'bg-teal-600',
-  'bg-teal-600',
+  'bg-rose-600',
+  'bg-rose-600',
   'bg-blue-600',
   'bg-emerald-600',
   'bg-amber-500',

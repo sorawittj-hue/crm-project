@@ -99,17 +99,17 @@ const STAGE_CONFIG = {
   negotiation: {
     label: "กำลังปิด",
     icon: <Zap size={14} />,
-    dot: "bg-teal-500",
-    accent: "text-teal-700",
-    ring: "ring-teal-200",
-    gradientFrom: "from-teal-50",
-    gradientTo: "to-teal-100/50",
-    headerBg: "bg-gradient-to-br from-teal-50 to-teal-50/80",
-    dotColor: "#0d9488",
-    columnBorder: "border-teal-200/60",
-    glassBg: "bg-teal-50/30",
+    dot: "bg-rose-500",
+    accent: "text-rose-700",
+    ring: "ring-rose-200",
+    gradientFrom: "from-rose-50",
+    gradientTo: "to-rose-100/50",
+    headerBg: "bg-gradient-to-br from-rose-50 to-rose-50/80",
+    dotColor: "#D72F59",
+    columnBorder: "border-rose-200/60",
+    glassBg: "bg-rose-50/30",
     dragOverClass:
-      "bg-teal-50/60 border-teal-300 shadow-teal-200/50 ring-teal-400/30",
+      "bg-rose-50/60 border-rose-300 shadow-rose-200/50 ring-rose-400/30",
   },
   won: {
     label: "ปิดได้ ✓",
@@ -576,10 +576,10 @@ export default function PipelineBoard({
   if (deals.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center bg-white/50 backdrop-blur-sm rounded-3xl border border-slate-200/60 shadow-sm mx-4 my-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-50/50 via-white/50 to-teal-50/50" />
+        <div className="absolute inset-0 bg-gradient-to-br from-rose-50/50 via-white/50 to-rose-50/50" />
         <div className="relative z-10 max-w-md mx-auto flex flex-col items-center">
-          <div className="w-24 h-24 bg-gradient-to-br from-teal-100 to-teal-100 rounded-3xl flex items-center justify-center mb-6 shadow-inner rotate-3 hover:rotate-6 transition-transform duration-500">
-            <Briefcase size={40} className="text-teal-600 drop-shadow-md" />
+          <div className="w-24 h-24 bg-gradient-to-br from-rose-100 to-rose-100 rounded-3xl flex items-center justify-center mb-6 shadow-inner rotate-3 hover:rotate-6 transition-transform duration-500">
+            <Briefcase size={40} className="text-rose-600 drop-shadow-md" />
           </div>
           <h2 className="text-2xl font-black text-slate-800 tracking-tight mb-3">
             ยินดีต้อนรับสู่ Nova Pipeline
@@ -591,7 +591,7 @@ export default function PipelineBoard({
           <Button
             size="lg"
             onClick={() => useAppStore.getState().setIsQuickAddOpen(true)}
-            className="bg-teal-600 hover:bg-teal-700 text-white shadow-lg shadow-teal-500/20 px-8 py-6 rounded-2xl text-base font-bold transition-all hover:scale-105"
+            className="bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-500/20 px-8 py-6 rounded-2xl text-base font-bold transition-all hover:scale-105"
           >
             <Plus className="mr-2" size={20} />
             สร้างดีลแรกของคุณ
@@ -635,8 +635,8 @@ export default function PipelineBoard({
                 className={cn(
                   "flex items-center gap-2 px-4 h-9 rounded-full text-xs font-bold transition-all duration-300 whitespace-nowrap border",
                   isActive
-                    ? "bg-gradient-to-r from-teal-600 to-teal-600 text-white border-transparent shadow-md shadow-teal-500/25 ring-2 ring-teal-400/20"
-                    : "bg-white/80 dark:bg-white/[0.05] backdrop-blur-md text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-teal-50/50 dark:hover:bg-teal-500/15 hover:text-teal-700 dark:hover:text-teal-300 hover:border-teal-200 dark:hover:border-teal-500/30",
+                    ? "bg-gradient-to-r from-rose-600 to-rose-600 text-white border-transparent shadow-md shadow-rose-500/25 ring-2 ring-rose-400/20"
+                    : "bg-white/80 dark:bg-white/[0.05] backdrop-blur-md text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-rose-50/50 dark:hover:bg-rose-500/15 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-200 dark:hover:border-rose-500/30",
                 )}
               >
                 <filter.icon size={13} strokeWidth={2.5} />
@@ -663,8 +663,8 @@ export default function PipelineBoard({
             className={cn(
               "flex items-center gap-1.5 h-8 px-3 rounded-xl text-xs font-bold border transition-all",
               bulkMode
-                ? "bg-teal-600 text-white border-teal-600"
-                : "bg-white/80 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-teal-300 dark:hover:border-teal-500/30 hover:text-teal-600 dark:hover:text-teal-300",
+                ? "bg-rose-600 text-white border-rose-600"
+                : "bg-white/80 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-rose-300 dark:hover:border-rose-500/30 hover:text-rose-600 dark:hover:text-rose-300",
             )}
           >
             <CheckSquare size={13} />
@@ -676,7 +676,7 @@ export default function PipelineBoard({
 
         <div className="flex items-center gap-2">
           {isDraggingAny && dragTargetStage && (
-            <span className="hidden md:inline-flex items-center rounded-full bg-teal-100 px-3 py-1 text-[11px] font-bold text-teal-700 ring-1 ring-teal-200">
+            <span className="hidden md:inline-flex items-center rounded-full bg-rose-100 px-3 py-1 text-[11px] font-bold text-rose-700 ring-1 ring-rose-200">
               ปล่อยเพื่อย้ายไป{" "}
               {STAGE_CONFIG[dragTargetStage]?.label || dragTargetStage}
             </span>
@@ -773,7 +773,7 @@ export default function PipelineBoard({
                     );
                     setSelectedDealIds([]);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-teal-600 transition-colors text-[10px] font-black"
+                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 transition-colors text-[10px] font-black"
                 >
                   {STAGE_CONFIG[sId].label}
                 </button>
@@ -810,7 +810,7 @@ export default function PipelineBoard({
 
       {/* LIST VIEW (Desktop Only) */}
       {viewMode === "list" && (
-        <div className="hidden md:block overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#192629] shadow-sm">
+        <div className="hidden md:block overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#17171C] shadow-sm">
           {processedDeals.length === 0 ? (
             <div className="py-20 text-center">
               <div className="w-16 h-16 bg-slate-100 dark:bg-white/5 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -860,7 +860,7 @@ export default function PipelineBoard({
                       transition={{ delay: idx * 0.03 }}
                       onClick={() => onDealClick(deal)}
                       className={cn(
-                        "hover:bg-gradient-to-r hover:from-teal-50/50 hover:to-white dark:hover:from-teal-950/30 dark:hover:to-transparent cursor-pointer transition-all duration-300 group hover:shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] relative z-10 hover:z-20",
+                        "hover:bg-gradient-to-r hover:from-rose-50/50 hover:to-white dark:hover:from-[#23151B]/30 dark:hover:to-transparent cursor-pointer transition-all duration-300 group hover:shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] relative z-10 hover:z-20",
                         isStagnant && "bg-rose-50/30 dark:bg-rose-950/20",
                       )}
                     >
@@ -875,7 +875,7 @@ export default function PipelineBoard({
                             {(deal.company || "D").charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-semibold text-slate-900 dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-300 transition-colors truncate max-w-[180px]">
+                            <p className="font-semibold text-slate-900 dark:text-white group-hover:text-rose-700 dark:group-hover:text-rose-300 transition-colors truncate max-w-[180px]">
                               {deal.company || "—"}
                             </p>
                             <p className="text-xs text-slate-400 truncate max-w-[180px]">
@@ -928,7 +928,7 @@ export default function PipelineBoard({
                                   deal.probability >= 70
                                     ? "#10b981"
                                     : deal.probability >= 40
-                                      ? "#0d9488"
+                                      ? "#D72F59"
                                       : "#cbd5e1",
                               }}
                             />
@@ -962,7 +962,7 @@ export default function PipelineBoard({
                           </button>
                           <button
                             onClick={() => onDealClick(deal)}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-teal-400 hover:bg-teal-50 hover:text-teal-600 transition-all"
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-all"
                           >
                             <Eye size={13} />
                           </button>
@@ -971,7 +971,7 @@ export default function PipelineBoard({
                               STAGES.indexOf(deal.stage) === STAGES.length - 1
                             }
                             onClick={() => handleMoveDeal(deal.id, "right")}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-teal-50 hover:text-teal-600 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
                           >
                             <ChevronRight size={13} />
                           </button>
@@ -989,7 +989,7 @@ export default function PipelineBoard({
       {/* KANBAN BOARD (Desktop Only) */}
       {viewMode === "kanban" && (
         <div className="nova-kanban-board hidden md:block relative">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(13,148,136,0.05),transparent_40%),radial-gradient(circle_at_bottom_left,rgba(56,189,248,0.05),transparent_40%)] rounded-[2rem] pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(215, 47, 89,0.05),transparent_40%),radial-gradient(circle_at_bottom_left,rgba(56,189,248,0.05),transparent_40%)] rounded-[2rem] pointer-events-none" />
           <DragDropContext
             onDragStart={handleDragStart}
             onDragUpdate={handleDragUpdate}
@@ -1033,7 +1033,7 @@ export default function PipelineBoard({
                           className={cn(
                             "nova-kanban-column flex-shrink-0 flex flex-col w-[280px] h-full rounded-xl border overflow-hidden",
                             snapshot.isDraggingOver
-                              ? `ring-2 ${stage.dragOverClass} transition-none bg-teal-50/40 dark:bg-teal-950/30`
+                              ? `ring-2 ${stage.dragOverClass} transition-none bg-rose-50/40 dark:bg-rose-950/30`
                               : isCritical
                                 ? "border-rose-200/80 dark:border-rose-800/40 bg-rose-50/20 dark:bg-rose-950/20"
                                 : isWarning
@@ -1175,7 +1175,7 @@ export default function PipelineBoard({
           return (
             <div
               key={stageId}
-              className="bg-white dark:bg-[#192629] rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-sm"
+              className="bg-white dark:bg-[#17171C] rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-sm"
             >
               <div
                 className={cn(
@@ -1231,7 +1231,7 @@ export default function PipelineBoard({
                                 deal.probability >= 70
                                   ? "text-emerald-600 dark:text-emerald-400"
                                   : deal.probability >= 40
-                                    ? "text-teal-600 dark:text-teal-400"
+                                    ? "text-rose-600 dark:text-rose-400"
                                     : "text-slate-400 dark:text-slate-500",
                               )}
                             >
