@@ -34,7 +34,6 @@ import { formatCurrency } from '../../lib/formatters';
 import CommandPalette from '../ui/CommandPalette';
 import PaywallModal from '../ui/PaywallModal';
 import WelcomeModal from '../ui/WelcomeModal';
-import OnboardingChecklist from '../ui/OnboardingChecklist';
 import GlobalAddDealModal from '../pipeline/GlobalAddDealModal';
 import GlobalSearch from '../ui/GlobalSearch';
 
@@ -485,97 +484,42 @@ export default function AppLayout() {
         animate={{ x: isDesktop || isSidebarOpen ? 0 : '-100%', opacity: 1 }}
         transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
         className={cn(
-          "shakuro-sidebar w-[262px] flex flex-shrink-0 relative z-30 select-none transition-all duration-300",
+          "shakuro-sidebar w-[232px] flex flex-col flex-shrink-0 relative z-30 select-none transition-all duration-300",
           "bg-[#F4F2F0] dark:bg-[#0B0B0E]",
           !isDesktop && "fixed inset-y-0 left-0 z-50 shadow-2xl border-r border-[#EAE6E1] dark:border-white/10"
         )}
       >
-        {/* Tier 1: Leftmost Circular Icon Rail */}
-        <div className="w-[62px] flex flex-col items-center py-4 justify-between shrink-0 border-r border-[#E8E3DD]/70 dark:border-white/[0.06]">
-          <div className="flex flex-col items-center gap-4 w-full">
-            {/* Black Brand Circle */}
+        <div className="flex-1 flex flex-col min-w-0 py-5 px-4">
+          {/* Brand Header */}
+          <div className="flex items-center justify-between gap-2 pb-5 mb-2">
             <button
               type="button"
               onClick={() => navigate('/command')}
-              className="w-10 h-10 rounded-full bg-[#141416] dark:bg-white text-white dark:text-[#141416] flex items-center justify-center shadow-[0_6px_16px_-4px_rgba(20,20,22,0.35)] hover:scale-105 transition-transform cursor-pointer"
-              title="Nova Pipeline"
+              className="flex items-center gap-2.5 min-w-0 text-left group cursor-pointer"
             >
-              <Zap size={17} className="fill-current" />
-            </button>
-
-            {/* Primary Circular Route Icons */}
-            <div className="flex flex-col items-center gap-2.5 pt-2">
-              {navItems.slice(0, 6).map((item) => {
-                const isActive = location.pathname === item.to;
-                return (
-                  <NavLink
-                    key={`rail-${item.to}`}
-                    to={item.to}
-                    onClick={() => !isDesktop && closeSidebar()}
-                    title={`${item.label} (${item.sub})`}
-                    className={cn(
-                      "w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 relative",
-                      isActive
-                        ? "bg-[#D72F59] text-white shadow-[0_6px_16px_-3px_rgba(215,47,89,0.5)] scale-105"
-                        : "bg-white dark:bg-[#17171C] text-zinc-500 dark:text-zinc-400 border border-[#EAE6E1] dark:border-white/10 hover:border-[#D72F59]/40 hover:text-zinc-900 dark:hover:text-white shadow-2xs"
-                    )}
-                  >
-                    <item.icon size={15} strokeWidth={isActive ? 2.4 : 2} />
-                  </NavLink>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Rail Bottom: Settings + Theme Toggle */}
-          <div className="flex flex-col items-center gap-2.5">
-            <NavLink
-              to="/settings"
-              onClick={() => !isDesktop && closeSidebar()}
-              title="ตั้งค่า (Settings)"
-              className={({ isActive }) => cn(
-                "w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200",
-                isActive
-                  ? "bg-[#D72F59] text-white shadow-[0_6px_16px_-3px_rgba(215,47,89,0.5)]"
-                  : "bg-white dark:bg-[#17171C] text-zinc-500 dark:text-zinc-400 border border-[#EAE6E1] dark:border-white/10 hover:text-zinc-900 dark:hover:text-white"
-              )}
-            >
-              <Settings size={15} />
-            </NavLink>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              title={theme === 'dark' ? 'เปลี่ยนเป็น Light Mode' : 'เปลี่ยนเป็น Dark Mode'}
-              className="w-9 h-9 rounded-full bg-white dark:bg-[#17171C] border border-[#EAE6E1] dark:border-white/10 flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:border-[#D72F59]/40 transition-colors cursor-pointer"
-            >
-              {theme === 'dark' ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-zinc-700" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Tier 2: Editorial Tree Navigation Column */}
-        <div className="flex-1 flex flex-col min-w-0 py-4 px-3">
-          {/* Workspace Header */}
-          <div className="flex items-center justify-between px-1.5 pb-3 mb-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-zinc-900 dark:text-white text-[13px] tracking-tight truncate">
-                  Nova Pipeline
+              <span className="w-9 h-9 rounded-full bg-[#141416] dark:bg-white text-white dark:text-[#141416] flex items-center justify-center shadow-[0_6px_16px_-4px_rgba(20,20,22,0.3)] group-hover:scale-105 transition-transform shrink-0">
+                <Zap size={16} className="fill-current" />
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5">
+                  <span className="font-bold text-zinc-900 dark:text-white text-[14px] tracking-tight truncate">
+                    Nova Pipeline
+                  </span>
+                  {isPro ? (
+                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#141416] text-white dark:bg-amber-400 dark:text-black uppercase tracking-wider shrink-0">
+                      PRO
+                    </span>
+                  ) : (
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-white text-zinc-500 border border-[#EAE6E1] dark:bg-white/10 dark:text-white/60 dark:border-white/10 uppercase shrink-0">
+                      Free
+                    </span>
+                  )}
                 </span>
-                {isPro ? (
-                  <span className="text-[8px] font-black px-1.5 py-0.5 rounded-full bg-[#141416] text-white dark:bg-amber-400 dark:text-black uppercase tracking-wider shrink-0">
-                    PRO
-                  </span>
-                ) : (
-                  <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-white text-zinc-500 border border-[#EAE6E1] dark:bg-white/10 dark:text-white/60 dark:border-white/10 uppercase shrink-0">
-                    Free
-                  </span>
-                )}
-              </div>
-              <p className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 leading-none mt-1 tracking-wide">
-                Sales Intelligence
-              </p>
-            </div>
+                <span className="block text-[10px] font-medium text-zinc-500 dark:text-zinc-400 leading-none mt-1">
+                  Sales Workspace
+                </span>
+              </span>
+            </button>
             {!isDesktop && (
               <button onClick={closeSidebar} className="p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-white dark:text-white/50 dark:hover:text-white dark:hover:bg-white/10 transition-colors">
                 <X size={15} />
@@ -583,17 +527,17 @@ export default function AppLayout() {
             )}
           </div>
 
-          {/* Navigation Tree */}
+          {/* Single Clean Navigation List */}
           <motion.nav
             id="sidebar-nav"
             variants={navContainerVariants}
             initial={false}
             animate="visible"
-            className="flex-1 overflow-y-auto space-y-4 pr-0.5"
+            className="flex-1 overflow-y-auto space-y-5 pr-0.5"
           >
             {/* Primary Section */}
-            <div className="space-y-0.5">
-              <p className="px-2 text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1.5">
+            <div className="space-y-1">
+              <p className="px-2.5 text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1.5">
                 Workspace
               </p>
               {navItems.slice(0, 3).map((item) => {
@@ -608,16 +552,19 @@ export default function AppLayout() {
                       to={item.to}
                       onClick={() => !isDesktop && closeSidebar()}
                       className={cn(
-                        "group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-[13px] transition-all duration-150",
+                        "group flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-[13px] transition-all duration-150",
                         isActive
-                          ? "bg-white dark:bg-[#17171C] text-[#D72F59] dark:text-rose-400 font-bold shadow-[0_2px_8px_-3px_rgba(20,20,22,0.08)] border border-[#EAE6E1] dark:border-white/10"
-                          : "text-zinc-600 dark:text-zinc-400 font-medium hover:text-zinc-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/[0.04]"
+                          ? "bg-white dark:bg-[#17171C] text-[#D72F59] dark:text-rose-400 font-bold shadow-[0_4px_12px_-4px_rgba(20,20,22,0.08)] border border-[#EAE6E1] dark:border-white/10"
+                          : "text-zinc-600 dark:text-zinc-400 font-medium hover:text-zinc-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.04]"
                       )}
                     >
-                      <span className="truncate">{item.label}</span>
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <item.icon size={16} strokeWidth={isActive ? 2.3 : 1.9} className={cn("shrink-0", isActive ? "text-[#D72F59]" : "text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200")} />
+                        <span className="truncate">{item.label}</span>
+                      </span>
                       {badgeCount !== null && (
                         <span className={cn(
-                          "text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none tabular-nums shrink-0",
+                          "text-[10px] font-bold px-2 py-0.5 rounded-full leading-none tabular-nums shrink-0",
                           item.to === '/command'
                             ? "bg-[#D72F59] text-white"
                             : isActive
@@ -633,43 +580,39 @@ export default function AppLayout() {
               })}
             </div>
 
-            {/* Tree Group: Reports & Tools */}
+            {/* Reports & Tools */}
             <div className="space-y-1">
-              <p className="px-2 text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <p className="px-2.5 text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-1.5">
                 Reports & Tools
               </p>
-              <div className="ml-2.5 pl-3 border-l border-[#DFDAD4] dark:border-white/10 space-y-0.5">
-                {navItems.slice(3).map((item) => {
-                  const isActive = location.pathname === item.to;
-                  return (
-                    <motion.div key={item.to} variants={navItemVariants} whileHover={{ x: 2 }} whileTap={{ scale: 0.98 }}>
-                      <NavLink
-                        to={item.to}
-                        onClick={() => !isDesktop && closeSidebar()}
-                        className={cn(
-                          "group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[13px] transition-all duration-150 relative",
-                          isActive
-                            ? "bg-white dark:bg-[#17171C] text-[#D72F59] dark:text-rose-400 font-bold shadow-[0_2px_8px_-3px_rgba(20,20,22,0.08)] border border-[#EAE6E1] dark:border-white/10"
-                            : "text-zinc-600 dark:text-zinc-400 font-medium hover:text-zinc-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/[0.04]"
-                        )}
-                      >
+              {navItems.slice(3).map((item) => {
+                const isActive = location.pathname === item.to;
+                return (
+                  <motion.div key={item.to} variants={navItemVariants} whileHover={{ x: 2 }} whileTap={{ scale: 0.98 }}>
+                    <NavLink
+                      to={item.to}
+                      onClick={() => !isDesktop && closeSidebar()}
+                      className={cn(
+                        "group flex items-center justify-between gap-2 px-3 py-2 rounded-2xl text-[13px] transition-all duration-150",
+                        isActive
+                          ? "bg-white dark:bg-[#17171C] text-[#D72F59] dark:text-rose-400 font-bold shadow-[0_4px_12px_-4px_rgba(20,20,22,0.08)] border border-[#EAE6E1] dark:border-white/10"
+                          : "text-zinc-600 dark:text-zinc-400 font-medium hover:text-zinc-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/[0.04]"
+                      )}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <item.icon size={16} strokeWidth={isActive ? 2.3 : 1.9} className={cn("shrink-0", isActive ? "text-[#D72F59]" : "text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200")} />
                         <span className="truncate">{item.label}</span>
-                        {isActive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#D72F59] shrink-0" />
-                        )}
-                      </NavLink>
-                    </motion.div>
-                  );
-                })}
-              </div>
+                      </span>
+                    </NavLink>
+                  </motion.div>
+                );
+              })}
             </div>
           </motion.nav>
 
-          {!isGuestAccount && <OnboardingChecklist />}
-
-          {/* Monthly Target Progress Pill Card */}
-          <div className="pt-2 pb-2">
-            <div className="rounded-2xl p-3 bg-white dark:bg-[#17171C] border border-[#EAE6E1] dark:border-white/[0.08] space-y-2 shadow-[0_2px_8px_-4px_rgba(20,20,22,0.06)]">
+          {/* Compact Monthly Target Progress */}
+          <div className="pt-3 pb-2">
+            <div className="rounded-2xl p-3.5 bg-white dark:bg-[#17171C] border border-[#EAE6E1] dark:border-white/[0.08] space-y-2 shadow-[0_2px_8px_-4px_rgba(20,20,22,0.05)]">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">เป้าหมายเดือนนี้</p>
                 <span className={cn(
@@ -702,19 +645,37 @@ export default function AppLayout() {
             </div>
           </div>
 
-          {/* Compact User Profile Card */}
+          {/* Compact User Profile & Settings Row */}
           <div className="pt-1">
-            <div
-              onClick={() => navigate('/settings')}
-              className="flex items-center gap-2.5 p-2 rounded-2xl bg-white dark:bg-[#17171C] border border-[#EAE6E1] dark:border-white/[0.08] hover:border-[#D72F59]/35 transition-colors cursor-pointer shadow-2xs"
-            >
-              <div className="w-8 h-8 rounded-full bg-[#141416] dark:bg-[#D72F59] text-white font-bold text-xs flex items-center justify-center shrink-0">
-                {displayInitial}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-zinc-900 dark:text-white truncate leading-tight">{displayName}</p>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate leading-none mt-0.5">{user?.email || 'sales@company.com'}</p>
-              </div>
+            <div className="flex items-center gap-2 p-2 rounded-2xl bg-white dark:bg-[#17171C] border border-[#EAE6E1] dark:border-white/[0.08] shadow-2xs">
+              <button
+                type="button"
+                onClick={() => {
+                  navigate('/settings');
+                  if (!isDesktop) closeSidebar();
+                }}
+                className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer group"
+              >
+                <div className="w-8 h-8 rounded-full bg-[#141416] dark:bg-[#D72F59] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  {displayInitial}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-zinc-900 dark:text-white truncate leading-tight group-hover:text-[#D72F59] transition-colors">{displayName}</p>
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate leading-none mt-0.5">{user?.email || 'sales@company.com'}</p>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  navigate('/settings');
+                  if (!isDesktop) closeSidebar();
+                }}
+                title="ตั้งค่า"
+                aria-label="ตั้งค่า"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-[#D72F59] hover:bg-[#FFF1F4] dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+              >
+                <Settings size={14} />
+              </button>
             </div>
           </div>
         </div>
