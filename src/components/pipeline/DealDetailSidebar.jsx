@@ -379,9 +379,9 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
               'relative shrink-0 px-6 pt-6 pb-6 border-b border-slate-100/80 dark:border-white/5 overflow-hidden',
               deal.stage === 'lead' ? 'bg-gradient-to-br from-slate-50 via-white to-slate-100/50 dark:from-white/[0.04] dark:to-transparent' :
               deal.stage === 'contact' ? 'bg-gradient-to-br from-amber-50 via-orange-50/20 to-amber-100/40 dark:from-amber-950/30 dark:to-transparent' :
-              deal.stage === 'proposal' ? 'bg-gradient-to-br from-sky-50 via-blue-50/20 to-rose-50/40 dark:from-sky-950/30 dark:to-transparent' :
-              deal.stage === 'negotiation' ? 'bg-gradient-to-br from-rose-50 via-rose-50/20 to-rose-50/40 dark:from-[#23151B]/30 dark:to-transparent' :
-              deal.stage === 'won' ? 'bg-gradient-to-br from-emerald-50 via-rose-50/20 to-emerald-100/40 dark:from-emerald-950/30 dark:to-transparent' :
+              deal.stage === 'proposal' ? 'bg-gradient-to-br from-sky-50 via-blue-50/20 to-sky-50/40 dark:from-sky-950/30 dark:to-transparent' :
+              deal.stage === 'negotiation' ? 'bg-gradient-to-br from-amber-50 via-yellow-50/30 to-amber-100/40 dark:from-amber-500/15 dark:to-transparent' :
+              deal.stage === 'won' ? 'bg-gradient-to-br from-emerald-50 via-emerald-50/20 to-emerald-100/40 dark:from-emerald-950/30 dark:to-transparent' :
               deal.stage === 'lost' ? 'bg-gradient-to-br from-rose-50 via-red-50/20 to-rose-100/40 dark:from-rose-950/30 dark:to-transparent' :
               'bg-white dark:bg-[#17171C]'
             )}>
@@ -391,7 +391,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                 deal.stage === 'lead' ? 'bg-slate-300' :
                 deal.stage === 'contact' ? 'bg-amber-300' :
                 deal.stage === 'proposal' ? 'bg-sky-300' :
-                deal.stage === 'negotiation' ? 'bg-rose-300' :
+                deal.stage === 'negotiation' ? 'bg-amber-300' :
                 deal.stage === 'won' ? 'bg-emerald-300' :
                 deal.stage === 'lost' ? 'bg-rose-300' : 'bg-slate-200'
               )} />
@@ -628,11 +628,11 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                     className={cn(
                       'flex items-center gap-1.5 px-5 py-3.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-all relative',
                       isActive
-                        ? 'border-rose-600 text-rose-700 dark:text-rose-400 bg-gradient-to-t from-rose-50/50 dark:from-[#23151B]/20 to-transparent'
+                        ? 'border-[#FACC15] text-[#18181A] dark:text-[#FACC15] bg-gradient-to-t from-amber-50/60 dark:from-amber-400/15 to-transparent'
                         : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-50/50 dark:hover:bg-white/5'
                     )}
                   >
-                    <Icon size={13} className={isActive ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400 dark:text-slate-500'} />
+                    <Icon size={13} className={isActive ? 'text-amber-600 dark:text-[#FACC15]' : 'text-slate-400 dark:text-slate-500'} />
                     {tab.label}
                   </button>
                 );

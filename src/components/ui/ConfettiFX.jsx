@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 const CONFETTI_COLORS = [
-  '#f59e0b', '#10b981', '#D72F59', '#ec4899', '#06b6d4',
-  '#3b82f6', '#f43f5e', '#fbbf24', '#34d399', '#a855f7'
+  '#f59e0b', '#10b981', '#FACC15', '#ec4899', '#06b6d4',
+  '#3b82f6', '#f43f5e', '#fbbf24', '#34d399', '#222326'
 ];
 
 const SHAPES = ['square', 'circle', 'rectangle'];

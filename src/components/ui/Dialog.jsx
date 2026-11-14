@@ -65,10 +65,10 @@ function DialogContent({ className = '', children, showCloseButton = true, ...pr
         <motion.div
           {...overlayMotion}
           aria-hidden="true"
-          className="fixed inset-0 z-[100] overflow-hidden bg-[#141416]/60 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] overflow-hidden bg-[#18181A]/55 backdrop-blur-sm"
         >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_8%,rgba(215,47,89,0.16),transparent_48%)]" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_90%,rgba(251,113,145,0.08),transparent_38%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_8%,rgba(250,204,21,0.18),transparent_48%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_90%,rgba(253,224,71,0.10),transparent_38%)]" />
         </motion.div>
       </DialogPrimitive.Overlay>
 
@@ -89,26 +89,26 @@ function DialogContent({ className = '', children, showCloseButton = true, ...pr
         >
           <div
             className={cn(
-              'relative isolate w-full overflow-hidden border border-[#EAE6E1] bg-white text-[#141416] shadow-[0_32px_100px_rgba(20,20,22,0.28),0_8px_30px_rgba(215,47,89,0.08)] dark:border-white/10 dark:bg-[#17171C] dark:text-white dark:shadow-[0_32px_100px_rgba(0,0,0,0.62)]',
-              placement === 'right' ? 'h-dvh max-h-none max-w-xl rounded-l-3xl rounded-r-none' : 'max-h-[90dvh] max-w-lg rounded-[24px]',
+              'relative isolate w-full overflow-hidden border border-white/80 bg-[#FAF9F5]/95 backdrop-blur-2xl text-[#18181A] shadow-[0_32px_100px_rgba(24,24,26,0.24),0_8px_30px_rgba(250,204,21,0.12)] dark:border-white/10 dark:bg-[#1A1B1F] dark:text-white dark:shadow-[0_32px_100px_rgba(0,0,0,0.62)]',
+              placement === 'right' ? 'h-dvh max-h-none max-w-xl rounded-l-3xl rounded-r-none' : 'max-h-[90dvh] max-w-lg rounded-[28px]',
               dialogClassName,
               className
             )}
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#D72F59]/60 to-transparent"
+              className="pointer-events-none absolute inset-x-10 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#FACC15]/80 to-transparent"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-24 z-0 h-48 w-48 rounded-full bg-[#D72F59]/10 blur-3xl dark:bg-[#D72F59]/15"
+              className="pointer-events-none absolute -right-20 -top-24 z-0 h-48 w-48 rounded-full bg-[#FACC15]/16 blur-3xl dark:bg-[#FACC15]/12"
             />
             <div className="relative z-[1]">{children}</div>
             {showCloseButton && (
               <DialogPrimitive.Close asChild>
                 <button
                   type="button"
-                  className="absolute right-3 top-3 z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#EAE6E1] bg-white text-[#71717A] shadow-sm transition-colors hover:border-[#D72F59]/40 hover:bg-[#FFF1F4] hover:text-[#D72F59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D72F59] dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+                  className="absolute right-3 top-3 z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E3DA] bg-white text-[#78756E] shadow-sm transition-colors hover:border-[#FACC15] hover:bg-[#FEF9C3] hover:text-[#18181A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15] dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
                   aria-label="ปิดหน้าต่าง"
                 >
                   <X className="h-4 w-4" />

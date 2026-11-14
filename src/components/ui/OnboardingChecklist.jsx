@@ -73,11 +73,12 @@ export default function OnboardingChecklist() {
         >
           <div className="flex items-center gap-2.5">
             <div
-              className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white shadow-sm"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shadow-sm"
               style={{
                 background: allDone
                   ? 'linear-gradient(135deg, #10b981, #059669)'
-                  : 'linear-gradient(135deg, #D72F59, #D72F59)',
+                  : 'linear-gradient(135deg, #FACC15, #222326)',
+                color: '#FFFFFF',
               }}
             >
               {allDone ? <Sparkles size={13} /> : `${doneCount}/${total}`}

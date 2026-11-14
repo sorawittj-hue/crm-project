@@ -1321,12 +1321,12 @@ export default function PipelinePage() {
                 </div>
 
                 {/* AI Guidance Box */}
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-[#23151B] to-[#141416] text-white p-5 border border-slate-800/80 shadow-xl space-y-3 mt-auto">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-rose-500/10 rounded-full blur-2xl pointer-events-none" />
-                  <div className="absolute -bottom-8 -left-8 w-24 h-24 bg-rose-500/10 rounded-full blur-xl pointer-events-none" />
+                <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#27282C] via-[#1F2024] to-[#17181B] text-white p-5 border border-white/10 shadow-xl space-y-3 mt-auto">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-[#FACC15]/15 rounded-full blur-2xl pointer-events-none" />
+                  <div className="absolute -bottom-8 -left-8 w-24 h-24 bg-[#FACC15]/10 rounded-full blur-xl pointer-events-none" />
                   
-                  <h5 className="text-[10px] font-black uppercase tracking-widest text-rose-400 flex items-center gap-1.5 relative z-10">
-                    <Zap size={12} className="text-rose-400 fill-rose-400/20 animate-pulse" />
+                  <h5 className="text-[10px] font-black uppercase tracking-widest text-[#FACC15] flex items-center gap-1.5 relative z-10">
+                    <Zap size={12} className="text-[#FACC15] fill-[#FACC15]/20 animate-pulse" />
                     <span>วิเคราะห์กลยุทธ์ด้วย AI ผู้ช่วยขาย</span>
                   </h5>
                   <div className="text-xs leading-relaxed space-y-2 relative z-10">

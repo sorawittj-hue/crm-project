@@ -1,27 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowRight,
   ArrowUpRight,
   Briefcase,
+  Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
-  ChevronUp,
+  Clock,
+  FolderKanban,
   Loader2,
   Plus,
   Sparkles,
+  Target,
   TrendingUp,
   Users,
 } from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { useDeals } from "../hooks/useDeals";
 import { useTeam } from "../hooks/useTeam";
 import {
@@ -43,12 +38,25 @@ import {
   DialogTitle,
 } from "../components/ui/Dialog";
 import QuickWinModal from "../components/pipeline/QuickWinModal";
-import SafeResponsiveContainer from "../components/charts/SafeResponsiveContainer";
 import { formatCurrency, formatThaiDate } from "../lib/formatters";
 import { STAGE_LABELS } from "../lib/constants";
+import {
+  bentoContainerVariants,
+  bentoCardVariants,
+  stemBarVariants,
+  gaugeDrawTransition,
+} from "../lib/animations";
 import { cn } from "../lib/utils";
 
-const REP_SWATCHES = ["#141416", "#D72F59", "#3F3F46", "#FB7191", "#78716C"];
+const REP_SWATCHES = ["#FACC15", "#222326", "#78716C", "#EAB308", "#A1A1AA"];
+const THAI_WEEKDAYS = [
+  { key: 1, short: "จ.", label: "จันทร์" },
+  { key: 2, short: "อ.", label: "อังคาร" },
+  { key: 3, short: "พ.", label: "พุธ" },
+  { key: 4, short: "พฤ.", label: "พฤหัส" },
+  { key: 5, short: "ศ.", label: "ศุกร์" },
+  { key: 6, short: "ส.", label: "เสาร์" },
+];
 
 const getInitials = (name) => {
   const parts = String(name || "?")
@@ -58,6 +66,13 @@ const getInitials = (name) => {
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+const formatCompactBaht = (val) => {
+  const num = Number(val || 0);
+  if (num >= 1_000_000) return `฿${(num / 1_000_000).toFixed(1)}M`;
+  if (num >= 1_000) return `฿${Math.round(num / 1_000)}k`;
+  return `฿${num.toLocaleString("th-TH")}`;
 };
 
 export default function CommandCenterPage() {
@@ -82,9 +97,9 @@ export default function CommandCenterPage() {
 
   const [scope, setScope] = useState("team");
   const [selectedRepId, setSelectedRepId] = useState("");
-  const [insightTab, setInsightTab] = useState("trend");
   const [chartMetric, setChartMetric] = useState("actual");
-  const [expandedRepId, setExpandedRepId] = useState(null);
+  const [openAccordion, setOpenAccordion] = useState("focus");
+  const [timelineMode, setTimelineMode] = useState("week");
   const [taskFilter, setTaskFilter] = useState("today");
   const [taskDialog, setTaskDialog] = useState(false);
   const [quickWin, setQuickWin] = useState(false);
@@ -117,9 +132,10 @@ export default function CommandCenterPage() {
     return deals;
   }, [deals, scope, selectedRepId]);
 
-  const effectiveTeamTarget = selectedMember && scope === "team"
-    ? Number(selectedMember.goal || monthlyTarget || 0)
-    : teamTarget;
+  const effectiveTeamTarget =
+    selectedMember && scope === "team"
+      ? Number(selectedMember.goal || monthlyTarget || 0)
+      : teamTarget;
 
   const allStats = useCommandCenterStats(
     filteredSourceDeals,
@@ -158,14 +174,14 @@ export default function CommandCenterPage() {
           (d) => !["won", "lost"].includes(d.stage),
         );
         const wonThisMonth = wonMember.filter((d) => {
-          const dt = new Date(d.actual_close_date || d.updated_at || d.created_at);
-          return dt.getMonth() === currentMonth && dt.getFullYear() === currentYear;
+          const dt = new Date(
+            d.actual_close_date || d.updated_at || d.created_at,
+          );
+          return (
+            dt.getMonth() === currentMonth && dt.getFullYear() === currentYear
+          );
         });
         const wonMonthValue = wonThisMonth.reduce(
-          (sum, d) => sum + Number(d.value || 0),
-          0,
-        );
-        const wonTotalValue = wonMember.reduce(
           (sum, d) => sum + Number(d.value || 0),
           0,
         );
@@ -176,7 +192,8 @@ export default function CommandCenterPage() {
         const winRate =
           wonMember.length + lostMember.length > 0
             ? Math.round(
-                (wonMember.length / (wonMember.length + lostMember.length)) * 100,
+                (wonMember.length / (wonMember.length + lostMember.length)) *
+                  100,
               )
             : 0;
         const memberGoal = Number(member.goal || 0);
@@ -188,11 +205,9 @@ export default function CommandCenterPage() {
         return {
           ...member,
           wonMonthValue,
-          wonTotalValue,
           wonMonthCount: wonThisMonth.length,
           activeCount: activeMember.length,
           pipelineValue,
-          totalDeals: memberDeals.length,
           winRate,
           goalPct,
           swatch: REP_SWATCHES[idx % REP_SWATCHES.length],
@@ -200,7 +215,8 @@ export default function CommandCenterPage() {
       })
       .sort(
         (a, b) =>
-          b.wonMonthValue - a.wonMonthValue || b.pipelineValue - a.pipelineValue,
+          b.wonMonthValue - a.wonMonthValue ||
+          b.pipelineValue - a.pipelineValue,
       );
   }, [team, deals, now]);
 
@@ -212,43 +228,181 @@ export default function CommandCenterPage() {
     )[0];
   }, [visibleDeals]);
 
-  const stageCapsuleData = useMemo(() => {
-    const stages = stats?.funnelData || [];
-    const maxCount = Math.max(1, ...stages.map((s) => s.count || 0));
-    const totalCount = Math.max(
-      1,
-      stages.reduce((sum, s) => sum + (s.count || 0), 0),
-    );
-    return stages.map((item) => ({
-      ...item,
-      heightPct: Math.max(18, Math.round(((item.count || 0) / maxCount) * 100)),
-      sharePct: Math.round(((item.count || 0) / totalCount) * 100),
-    }));
-  }, [stats]);
+  const pipelineMix = useMemo(() => {
+    const valid = visibleDeals.filter((d) => d.stage !== "lost");
+    const total = Math.max(1, valid.length);
+    const won = valid.filter((d) => d.stage === "won").length;
+    const neg = valid.filter((d) => d.stage === "negotiation").length;
+    const mid = valid.filter((d) => d.stage === "proposal").length;
+    const early = valid.filter((d) =>
+      ["lead", "contact"].includes(d.stage),
+    ).length;
 
-  const endOfToday = new Date(now);
-  endOfToday.setHours(23, 59, 59, 999);
-  const relevantTasks = activities.filter(
-    (task) =>
-      task.scheduled_at && (scope === "team" || dealMap.has(task.deal_id)),
+    const toPct = (count) =>
+      valid.length === 0 ? 25 : Math.max(14, Math.round((count / total) * 100));
+
+    return [
+      {
+        id: "won",
+        label: "ปิดการขาย",
+        count: won,
+        pct: Math.round((won / total) * 100),
+        flexPct: toPct(won),
+        variant: "charcoal",
+      },
+      {
+        id: "negotiation",
+        label: "ต่อรองราคา",
+        count: neg,
+        pct: Math.round((neg / total) * 100),
+        flexPct: toPct(neg),
+        variant: "amber",
+      },
+      {
+        id: "proposal",
+        label: "เสนอราคา",
+        count: mid,
+        pct: Math.round((mid / total) * 100),
+        flexPct: toPct(mid),
+        variant: "hatch",
+      },
+      {
+        id: "early",
+        label: "เริ่มต้น",
+        count: early,
+        pct: Math.round((early / total) * 100),
+        flexPct: toPct(early),
+        variant: "outline",
+      },
+    ];
+  }, [visibleDeals]);
+
+  const stemChartData = useMemo(() => {
+    const raw = stats?.revenueStream || [];
+    if (!raw.length) return [];
+    const values = raw.map((item) =>
+      Number(chartMetric === "actual" ? item.actual || 0 : item.forecast || 0),
+    );
+    const maxVal = Math.max(1, ...values);
+    const peakIdx = values.reduce(
+      (best, cur, idx) => (cur >= values[best] ? idx : best),
+      0,
+    );
+
+    return raw.map((item, idx) => {
+      const val = values[idx];
+      const heightPct = val > 0 ? Math.max(18, Math.round((val / maxVal) * 100)) : 8;
+      return {
+        ...item,
+        displayValue: val,
+        heightPct,
+        isPeak: idx === peakIdx && val > 0,
+      };
+    });
+  }, [stats, chartMetric]);
+
+  const endOfTodayTs = useMemo(() => {
+    const d = new Date(now);
+    d.setHours(23, 59, 59, 999);
+    return d.getTime();
+  }, [now]);
+
+  const relevantTasks = useMemo(
+    () =>
+      activities.filter(
+        (task) =>
+          task.scheduled_at && (scope === "team" || dealMap.has(task.deal_id)),
+      ),
+    [activities, scope, dealMap],
   );
-  const dueTasks = relevantTasks.filter(
-    (task) =>
-      !task.completed_at &&
-      new Date(task.scheduled_at).getTime() <= endOfToday.getTime(),
+
+  const dueTasks = useMemo(
+    () =>
+      relevantTasks.filter(
+        (task) =>
+          !task.completed_at &&
+          new Date(task.scheduled_at).getTime() <= endOfTodayTs,
+      ),
+    [relevantTasks, endOfTodayTs],
   );
-  const tasks = relevantTasks
-    .filter((task) =>
-      taskFilter === "done"
-        ? Boolean(task.completed_at)
-        : !task.completed_at &&
-          (taskFilter === "today"
-            ? new Date(task.scheduled_at).getTime() <= endOfToday.getTime()
-            : new Date(task.scheduled_at).getTime() > endOfToday.getTime()),
-    )
-    .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
+
+  const completedTasksCount = useMemo(
+    () => relevantTasks.filter((task) => Boolean(task.completed_at)).length,
+    [relevantTasks],
+  );
+
+  const tasks = useMemo(
+    () =>
+      relevantTasks
+        .filter((task) =>
+          taskFilter === "done"
+            ? Boolean(task.completed_at)
+            : !task.completed_at &&
+              (taskFilter === "today"
+                ? new Date(task.scheduled_at).getTime() <= endOfTodayTs
+                : new Date(task.scheduled_at).getTime() > endOfTodayTs),
+        )
+        .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at)),
+    [relevantTasks, taskFilter, endOfTodayTs],
+  );
+
+  const timelineColumns = useMemo(() => {
+    const byDay = new Map(THAI_WEEKDAYS.map((d) => [d.key, []]));
+
+    if (timelineMode === "week") {
+      relevantTasks
+        .filter((task) => !task.completed_at)
+        .slice(0, 12)
+        .forEach((task, idx) => {
+          const dt = new Date(task.scheduled_at);
+          let dayNum = dt.getDay();
+          if (dayNum === 0) dayNum = 6;
+          const bucket = byDay.get(dayNum) || byDay.get(1);
+          const linkedDeal = dealMap.get(task.deal_id);
+          bucket.push({
+            id: task.id,
+            title: task.title,
+            sub: linkedDeal?.company || "งานติดตาม",
+            time: dt.toLocaleTimeString("th-TH", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            dark: idx % 3 === 0,
+            deal: linkedDeal || null,
+          });
+        });
+    } else {
+      visibleDeals
+        .filter((d) => !["won", "lost"].includes(d.stage) && d.expected_close_date)
+        .sort(
+          (a, b) =>
+            new Date(a.expected_close_date) - new Date(b.expected_close_date),
+        )
+        .slice(0, 12)
+        .forEach((deal, idx) => {
+          const dt = new Date(deal.expected_close_date);
+          let dayNum = dt.getDay();
+          if (dayNum === 0) dayNum = 6;
+          const bucket = byDay.get(dayNum) || byDay.get(5);
+          bucket.push({
+            id: deal.id,
+            title: deal.title || deal.company,
+            sub: formatCompactBaht(deal.value),
+            time: formatThaiDate(deal.expected_close_date),
+            dark: deal.stage === "negotiation" || idx % 2 === 0,
+            deal,
+          });
+        });
+    }
+
+    return THAI_WEEKDAYS.map((day) => ({
+      ...day,
+      items: (byDay.get(day.key) || []).slice(0, 2),
+    }));
+  }, [timelineMode, relevantTasks, dealMap, visibleDeals]);
 
   const hotDeals = stats?.hotDeals || [];
+  const renewalDeals = stats?.renewalDeals || [];
 
   const openDeal = (deal) => {
     setPendingOpenDeal(deal);
@@ -303,17 +457,17 @@ export default function CommandCenterPage() {
   if (dealsQuery.isLoading || teamQuery.isLoading)
     return (
       <div className="nova-loading">
-        <Loader2 className="animate-spin text-[#D72F59]" />
+        <Loader2 className="animate-spin text-[#FACC15]" />
         กำลังเตรียมพื้นที่ทำงาน
       </div>
     );
   if (dealsQuery.isError || teamQuery.isError)
     return (
-      <section className="porcelain-card p-10 text-center flex flex-col items-center justify-center gap-3">
-        <h1 className="text-lg font-bold text-[#141416] dark:text-white">
+      <section className="crextio-card p-10 text-center flex flex-col items-center justify-center gap-3">
+        <h1 className="text-lg font-bold text-[#18181A] dark:text-white">
           โหลดภาพรวมไม่สำเร็จ
         </h1>
-        <p className="text-sm text-[#71717A]">ลองโหลดข้อมูลอีกครั้ง</p>
+        <p className="text-sm text-zinc-500">ลองโหลดข้อมูลอีกครั้ง</p>
         <Button
           onClick={() => {
             dealsQuery.refetch();
@@ -325,770 +479,1083 @@ export default function CommandCenterPage() {
       </section>
     );
 
-  const revenueStream = stats?.revenueStream || [];
-  const growthPct = stats?.growthPercent;
   const achievementPct = Math.round(stats?.achievementPercent || 0);
+  const clampedGoalPct = Math.min(100, Math.max(0, achievementPct));
+  const gaugeRadius = 64;
+  const gaugeCirc = 2 * Math.PI * gaugeRadius;
+  const gaugeOffset = gaugeCirc - (clampedGoalPct / 100) * gaugeCirc;
+
+  const topThreeReps = repLeaderboard.slice(0, 3);
+  const totalRepSales = Math.max(
+    1,
+    topThreeReps.reduce(
+      (sum, r) => sum + Math.max(1, r.wonMonthValue || r.pipelineValue),
+      0,
+    ),
+  );
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* ─── BAND 1: CLEAN HEADER & PRIMARY CONTROLS ─── */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#141416] dark:text-white">
-            สวัสดี{profile?.full_name ? `, ${profile.full_name}` : ""}
-            <span className="text-[#D72F59]">.</span>
-          </h1>
-          <p className="text-sm text-[#71717A] mt-0.5">
-            {new Date(now).toLocaleDateString("th-TH", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {scope === "team" && team.length > 1 && (
-            <select
-              aria-label="กรองตามพนักงานขาย"
-              value={selectedRepId}
-              onChange={(e) => setSelectedRepId(e.target.value)}
-              className="h-9 pl-3.5 pr-8 rounded-full border border-[#EAE6E1] dark:border-white/10 bg-white dark:bg-[#17171C] text-xs font-semibold text-[#141416] dark:text-white outline-none focus:border-[#D72F59] cursor-pointer"
-            >
-              <option value="">ทุกคนในทีม</option>
-              {team.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </select>
-          )}
-
-          <div className="inline-flex items-center p-1 rounded-full bg-[#F4F2F0] dark:bg-[#1F1F26] border border-[#EAE6E1] dark:border-white/10">
-            <button
-              type="button"
-              aria-pressed={scope === "team"}
-              onClick={() => setScope("team")}
-              className={cn(
-                "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all",
-                scope === "team"
-                  ? "bg-[#141416] text-white shadow-sm dark:bg-white dark:text-[#141416]"
-                  : "text-[#71717A] hover:text-[#141416] dark:text-zinc-400",
-              )}
-            >
-              ภาพรวมทีม
-            </button>
-            <button
-              type="button"
-              disabled={!user?.id}
-              aria-pressed={scope === "mine"}
-              onClick={() => setScope("mine")}
-              className={cn(
-                "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all disabled:opacity-40",
-                scope === "mine"
-                  ? "bg-[#141416] text-white shadow-sm dark:bg-white dark:text-[#141416]"
-                  : "text-[#71717A] hover:text-[#141416] dark:text-zinc-400",
-              )}
-            >
-              ของฉัน
-            </button>
-          </div>
-
-          <Button
-            variant="primary"
-            onClick={() => guardAction(() => setQuickWin(true))}
-          >
-            <Plus size={15} className="mr-1.5" />
-            บันทึกยอดขาย
-          </Button>
-        </div>
-      </header>
-
-      {/* ─── BAND 2: CALM 3-CARD OVERVIEW ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Card 1 (6 cols): Revenue Hero */}
-        <section className="lg:col-span-6 porcelain-card p-6 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#71717A]">
-                ยอดขายเดือนนี้{" "}
-                {selectedMember && scope === "team"
-                  ? `· ${selectedMember.name}`
-                  : ""}
-              </span>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FFF1F4] dark:bg-[#D72F59]/20 text-[#D72F59] text-[11px] font-bold">
-                {growthPct !== null && growthPct !== undefined
-                  ? `${growthPct >= 0 ? "+" : ""}${growthPct}% จากเดือนก่อน`
-                  : goal > 0
-                    ? `${achievementPct}% ของเป้า`
-                    : `${stats?.wonThisWeek || 0} ปิดสัปดาห์นี้`}
-              </span>
-            </div>
-
-            <div className="text-[36px] sm:text-[42px] font-extrabold tracking-[-0.04em] leading-tight text-[#141416] dark:text-white mt-3">
-              {formatCurrency(stats?.totalWonValue || 0)}
-            </div>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-[#EAE6E1] dark:border-white/10">
-            <div className="flex items-center justify-between text-xs mb-2">
-              <span className="text-[#71717A]">
-                เป้าหมาย {goal > 0 ? formatCurrency(goal) : "ยังไม่ได้กำหนด"}
-              </span>
-              <span className="font-bold text-[#141416] dark:text-white">
-                {goal > 0 ? `${achievementPct}%` : "—"}
-              </span>
-            </div>
-            <div className="h-2 rounded-full bg-[#F4F2F0] dark:bg-white/10 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#D72F59] to-[#FB7191] transition-all duration-500"
-                style={{
-                  width: `${Math.min(100, Math.max(goal > 0 ? 4 : 0, achievementPct))}%`,
-                }}
-              />
-            </div>
-            <div className="mt-3 flex justify-end">
-              <button
-                type="button"
-                onClick={() => navigate("/sales")}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#D72F59] hover:underline"
-              >
-                ดูรายงานยอดขาย <ArrowUpRight size={14} />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Card 2 (3 cols): Pipeline & Win Rate */}
-        <section className="lg:col-span-3 porcelain-card p-6 flex flex-col justify-between">
-          <div>
-            <span className="text-xs font-semibold text-[#71717A]">
-              Pipeline เปิดอยู่
-            </span>
-            <div className="text-2xl font-extrabold text-[#141416] dark:text-white tracking-tight mt-2">
-              {formatCurrency(stats?.totalPipelineValue || 0)}
-            </div>
-            <p className="text-xs text-[#71717A] mt-1">
-              {stats?.activeCount || 0} ดีลที่กำลังติดตาม
-            </p>
-          </div>
-
-          <div className="pt-4 mt-4 border-t border-[#EAE6E1] dark:border-white/10 flex items-end justify-between">
+    <motion.div
+      variants={bentoContainerVariants}
+      initial="hidden"
+      animate="visible"
+      className="space-y-6 pb-8"
+    >
+      {/* ─── ZONE A & B: CREXTIO GREETING, PIPELINE PROPORTION BAR & FLOATING KPI COUNTERS ─── */}
+      <motion.section
+        variants={bentoCardVariants}
+        className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pt-1"
+      >
+        {/* Left: Editorial Greeting + Scope Toggle + 4-Segment Pipeline Proportion Bar */}
+        <div className="flex-1 min-w-0 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="text-xs font-semibold text-[#71717A]">
-                อัตราปิดสำเร็จ
-              </span>
-              <div className="text-2xl font-extrabold text-[#D72F59] mt-0.5">
-                {stats?.winRate || 0}%
+              <h1 className="text-3xl sm:text-[38px] font-light tracking-[-0.03em] leading-tight text-[#18181A] dark:text-white">
+                สวัสดี{profile?.full_name ? `, ` : ""}
+                {profile?.full_name && (
+                  <span className="font-semibold">{profile.full_name}</span>
+                )}
+              </h1>
+              <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                {new Date(now).toLocaleDateString("th-TH", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+                {" · "}
+                มูลค่า Pipeline{" "}
+                <span className="font-semibold text-[#18181A] dark:text-white tabular-nums">
+                  {formatCurrency(stats?.totalPipelineValue || 0)}
+                </span>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {scope === "team" && team.length > 1 && (
+                <select
+                  aria-label="กรองตามพนักงานขาย"
+                  value={selectedRepId}
+                  onChange={(e) => setSelectedRepId(e.target.value)}
+                  className="h-9 pl-3.5 pr-8 rounded-full border border-black/[0.08] dark:border-white/10 bg-white/85 dark:bg-[#1F2024] text-xs font-semibold text-[#18181A] dark:text-white outline-none focus:border-[#FACC15] cursor-pointer"
+                >
+                  <option value="">ทุกคนในทีม</option>
+                  {team.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <div className="inline-flex items-center p-1 rounded-full bg-white/80 dark:bg-[#1F2024] border border-black/[0.06] dark:border-white/10 shadow-2xs">
+                <button
+                  type="button"
+                  aria-pressed={scope === "team"}
+                  onClick={() => setScope("team")}
+                  className={cn(
+                    "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer",
+                    scope === "team"
+                      ? "bg-[#222326] text-white dark:bg-[#FACC15] dark:text-[#18181A] shadow-xs"
+                      : "text-zinc-500 hover:text-[#18181A] dark:text-zinc-400",
+                  )}
+                >
+                  ภาพรวมทีม
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={scope === "mine"}
+                  onClick={() => setScope("mine")}
+                  className={cn(
+                    "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer",
+                    scope === "mine"
+                      ? "bg-[#222326] text-white dark:bg-[#FACC15] dark:text-[#18181A] shadow-xs"
+                      : "text-zinc-500 hover:text-[#18181A] dark:text-zinc-400",
+                  )}
+                >
+                  ของฉัน
+                </button>
               </div>
             </div>
-            <span className="text-[11px] font-medium text-[#71717A] pb-1">
-              {stats?.avgDaysToClose !== null &&
-              stats?.avgDaysToClose !== undefined
-                ? `เฉลี่ย ${stats.avgDaysToClose} วัน`
-                : `${dueTasks.length} งานวันนี้`}
-            </span>
-          </div>
-        </section>
-
-        {/* Card 3 (3 cols): Jet-Black Best Deal Signature Card */}
-        <section className="lg:col-span-3 shakuro-dark-card rounded-[22px] p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">
-              Best deal
-            </span>
-            <span className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-[#FB7191]">
-              <Sparkles size={13} />
-            </span>
           </div>
 
-          <div className="my-3">
-            <div className="text-2xl font-extrabold text-white tracking-tight">
-              {formatCurrency(bestDeal?.value || 0)}
-            </div>
-            <p className="text-xs text-zinc-400 mt-1 truncate">
-              {bestDeal
-                ? STAGE_LABELS[bestDeal.stage] || bestDeal.stage
-                : "ยังไม่มีดีล"}
-            </p>
-          </div>
-
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-zinc-200 truncate">
-              {bestDeal?.company || bestDeal?.title || "เพิ่มดีลแรก"}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                bestDeal ? openDeal(bestDeal) : navigate("/pipeline")
-              }
-              aria-label="เปิดดีลนี้"
-              className="w-8 h-8 rounded-full bg-white text-[#141416] hover:bg-[#D72F59] hover:text-white transition-colors flex items-center justify-center shrink-0"
-            >
-              <ArrowUpRight size={15} />
-            </button>
-          </div>
-        </section>
-      </div>
-
-      {/* ─── BAND 3: DAILY WORK (TASKS & FOCUS DEALS) ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Daily Focus Tasks (6 cols) */}
-        <section className="lg:col-span-6 porcelain-card overflow-hidden">
-          <div className="px-6 pt-5 pb-3 flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#141416] dark:text-white">
-              สิ่งที่ต้องทำต่อ
-            </h2>
-            <button
-              type="button"
-              onClick={openTaskDialog}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#141416] text-white hover:bg-[#D72F59] text-xs font-semibold transition-colors"
-            >
-              <Plus size={14} />
-              เพิ่มงาน
-            </button>
-          </div>
-
-          <div className="px-6 pb-3 flex flex-wrap gap-1.5 border-b border-[#EAE6E1] dark:border-white/10">
-            {[
-              {
-                id: "today",
-                label: "วันนี้และงานค้าง",
-                count: dueTasks.length,
-              },
-              { id: "upcoming", label: "กำลังจะมาถึง" },
-              { id: "done", label: "เสร็จแล้ว" },
-            ].map((filter) => {
-              const active = taskFilter === filter.id;
-              return (
-                <button
-                  key={filter.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setTaskFilter(filter.id)}
-                  className={cn(
-                    "px-3 py-1 rounded-full text-xs font-semibold transition-all inline-flex items-center gap-1.5",
-                    active
-                      ? "bg-[#D72F59] text-white"
-                      : "bg-[#F4F2F0] dark:bg-white/10 text-[#71717A] hover:text-[#141416]",
-                  )}
-                >
-                  {filter.label}
-                  {filter.count !== undefined && (
-                    <span
-                      className={cn(
-                        "px-1.5 rounded-full text-[10px] font-bold",
-                        active
-                          ? "bg-white/25 text-white"
-                          : "bg-white dark:bg-[#141416] text-[#141416] dark:text-white",
-                      )}
-                    >
-                      {filter.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {activitiesQuery.isLoading ? (
-            <p className="nova-empty">กำลังโหลดงาน</p>
-          ) : activitiesQuery.isError ? (
-            <div className="nova-empty">
-              <p>โหลดรายการงานไม่สำเร็จ</p>
-              <Button
-                variant="outline"
-                onClick={() => activitiesQuery.refetch()}
-              >
-                ลองอีกครั้ง
-              </Button>
-            </div>
-          ) : tasks.length === 0 ? (
-            <div className="nova-empty py-10">
-              <CheckCircle2 size={28} className="text-[#D72F59]" />
-              <h3>
-                {taskFilter === "done"
-                  ? "ยังไม่มีงานที่ทำเสร็จ"
-                  : "พร้อมสำหรับก้าวถัดไป"}
-              </h3>
-              <p>เพิ่มงานติดตามเพื่อให้โอกาสการขายเดินหน้าต่อ</p>
-              <Button variant="outline" size="sm" onClick={openTaskDialog}>
-                เพิ่มงานติดตาม
-              </Button>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#EAE6E1] dark:divide-white/10">
-              {tasks.slice(0, taskLimit).map((task) => (
-                <div
-                  className="flex items-center gap-3 px-6 py-3.5 hover:bg-[#FAF9F8] dark:hover:bg-white/[0.02] transition-colors"
-                  key={task.id}
-                >
-                  <button
-                    type="button"
-                    className={cn(
-                      "w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors",
-                      task.completed_at
-                        ? "bg-[#D72F59] border-[#D72F59] text-white"
-                        : "border-[#D5CFC7] hover:border-[#D72F59] text-transparent",
-                    )}
-                    aria-label={
-                      (task.completed_at ? "เปิดงานอีกครั้ง " : "ทำงานเสร็จ ") +
-                      task.title
-                    }
-                    disabled={updateActivity.isPending}
-                    onClick={() =>
-                      guardAction(() =>
-                        updateActivity.mutate({
-                          id: task.id,
-                          updates: {
-                            completed_at: task.completed_at
-                              ? null
-                              : new Date().toISOString(),
-                          },
-                        }),
-                      )
-                    }
-                  >
-                    {task.completed_at && <Check size={13} />}
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <div
-                      className={cn(
-                        "text-sm font-medium text-[#141416] dark:text-white truncate",
-                        task.completed_at && "line-through opacity-60",
-                      )}
-                    >
-                      {task.title}
-                    </div>
-                    <p className="text-xs text-[#71717A] mt-0.5 truncate">
-                      {dealMap.get(task.deal_id)?.company || "งานติดตามทั่วไป"} ·{" "}
-                      {formatThaiDate(task.scheduled_at)}
-                    </p>
-                  </div>
-                  {dealMap.has(task.deal_id) && (
-                    <button
-                      type="button"
-                      className="w-8 h-8 rounded-full hover:bg-[#FFF1F4] hover:text-[#D72F59] text-[#71717A] flex items-center justify-center shrink-0 transition-colors"
-                      aria-label={"เปิดดีลของงาน " + task.title}
-                      onClick={() => openDeal(dealMap.get(task.deal_id))}
-                    >
-                      <ArrowUpRight size={16} />
-                    </button>
-                  )}
-                </div>
+          {/* 4-Pill Pipeline Proportion Bar (Crextio Hero Strip) */}
+          <div className="space-y-1.5 max-w-[680px]">
+            <div className="flex items-center justify-between text-[11px] font-medium text-zinc-500 dark:text-zinc-400 px-1">
+              {pipelineMix.map((seg) => (
+                <span key={seg.id} className="truncate">
+                  {seg.label} ({seg.count})
+                </span>
               ))}
             </div>
-          )}
-
-          {tasks.length > taskLimit && (
-            <div className="px-6 py-3 border-t border-[#EAE6E1] dark:border-white/10">
-              <button
-                type="button"
-                className="text-xs font-semibold text-[#D72F59] hover:underline"
-                onClick={() => setTaskLimit((limit) => limit + 6)}
-              >
-                แสดงอีก {Math.min(6, tasks.length - taskLimit)} งาน
-              </button>
-            </div>
-          )}
-        </section>
-
-        {/* Focus Deals (6 cols) */}
-        <section className="lg:col-span-6 porcelain-card overflow-hidden">
-          <div className="px-6 pt-5 pb-3.5 flex items-center justify-between border-b border-[#EAE6E1] dark:border-white/10">
-            <h2 className="text-base font-bold text-[#141416] dark:text-white">
-              ดีลที่ควรโฟกัส
-            </h2>
-            <button
-              type="button"
-              onClick={() => navigate("/pipeline")}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#D72F59] hover:underline"
-            >
-              เปิด Pipeline <ArrowRight size={14} />
-            </button>
-          </div>
-
-          {!hotDeals.length ? (
-            <div className="nova-empty py-10">
-              <Briefcase size={28} />
-              <h3>เริ่มสร้างโอกาสการขาย</h3>
-              <p>เพิ่มดีลแรกเพื่อเริ่มติดตามมูลค่าและความคืบหน้า</p>
-              <Button onClick={() => navigate("/pipeline")}>
-                ไปที่ Pipeline
-              </Button>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#EAE6E1] dark:divide-white/10">
-              {hotDeals.slice(0, 5).map((deal) => (
-                <div
-                  key={deal.id}
-                  onClick={() => openDeal(deal)}
-                  className="px-6 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF9F8] dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-[#141416] dark:text-white group-hover:text-[#D72F59] truncate transition-colors">
-                      {deal.title || deal.company || "ไม่ระบุชื่อดีล"}
-                    </div>
-                    <div className="text-xs text-[#71717A] truncate mt-0.5">
-                      {deal.company}
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#F4F2F0] dark:bg-white/10 text-[11px] font-medium text-[#71717A] shrink-0">
-                    {STAGE_LABELS[deal.stage] || deal.stage}
-                  </span>
-                  <span className="text-sm font-bold text-[#141416] dark:text-white shrink-0">
-                    {formatCurrency(deal.value)}
-                  </span>
-                  <ArrowUpRight
-                    size={16}
-                    className="text-[#71717A] group-hover:text-[#D72F59] shrink-0 transition-colors"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-
-      {/* ─── BAND 4: SINGLE CLEAN TABBED ANALYTICS CARD ─── */}
-      <section className="porcelain-card p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <TrendingUp size={18} className="text-[#D72F59]" />
-            <h2 className="text-base font-bold text-[#141416] dark:text-white">
-              วิเคราะห์ยอดขายและทีม
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center p-1 rounded-full bg-[#F4F2F0] dark:bg-[#1F1F26] border border-[#EAE6E1] dark:border-white/10">
-              {[
-                { id: "trend", label: "แนวโน้ม 6 เดือน" },
-                { id: "team", label: "ผลงานทีม" },
-                { id: "stages", label: "ขั้น Pipeline" },
-              ].map((tab) => (
+            <div className="flex items-center gap-1.5 h-10">
+              {pipelineMix.map((seg) => (
                 <button
-                  key={tab.id}
+                  key={seg.id}
                   type="button"
-                  onClick={() => setInsightTab(tab.id)}
+                  onClick={() => navigate("/pipeline")}
+                  style={{ width: `${seg.flexPct}%` }}
+                  title={`${seg.label}: ${seg.count} ดีล (${seg.pct}%)`}
                   className={cn(
-                    "px-3 py-1 rounded-full text-xs font-semibold transition-all",
-                    insightTab === tab.id
-                      ? "bg-[#141416] text-white dark:bg-white dark:text-[#141416]"
-                      : "text-[#71717A] hover:text-[#141416]",
+                    "h-full rounded-full px-3 flex items-center justify-between text-xs font-bold transition-all hover:scale-[1.01] cursor-pointer overflow-hidden min-w-[54px]",
+                    seg.variant === "charcoal" &&
+                      "bg-[#222326] text-white dark:bg-zinc-800",
+                    seg.variant === "amber" &&
+                      "bg-[#FACC15] text-[#18181A] shadow-xs",
+                    seg.variant === "hatch" &&
+                      "crextio-hatch border border-black/[0.08] dark:border-white/15 text-[#18181A] dark:text-white",
+                    seg.variant === "outline" &&
+                      "bg-white/75 dark:bg-white/[0.04] border border-black/[0.1] dark:border-white/15 text-zinc-700 dark:text-zinc-300",
                   )}
                 >
-                  {tab.label}
+                  <span className="tabular-nums">{seg.pct}%</span>
                 </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => navigate("/analytics")}
-              className="px-3.5 py-1.5 rounded-full border border-[#EAE6E1] dark:border-white/10 text-xs font-semibold text-[#141416] dark:text-zinc-200 hover:border-[#D72F59] hover:text-[#D72F59] transition-colors"
-            >
-              รายงานฉบับเต็ม ↗
-            </button>
           </div>
         </div>
 
-        {/* Tab 1: 6-Month Revenue / Forecast Trend */}
-        {insightTab === "trend" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-4 shakuro-berry-card rounded-[22px] p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-white/80">
-                    {chartMetric === "actual"
-                      ? "ACTUAL REVENUE"
-                      : "COMMIT FORECAST"}
-                  </span>
-                  <div className="inline-flex rounded-full bg-black/20 p-0.5 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => setChartMetric("actual")}
-                      className={cn(
-                        "px-2.5 py-0.5 rounded-full font-semibold transition-colors",
-                        chartMetric === "actual"
-                          ? "bg-white text-[#D72F59]"
-                          : "text-white/80 hover:text-white",
-                      )}
-                    >
-                      จริง
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setChartMetric("forecast")}
-                      className={cn(
-                        "px-2.5 py-0.5 rounded-full font-semibold transition-colors",
-                        chartMetric === "forecast"
-                          ? "bg-white text-[#D72F59]"
-                          : "text-white/80 hover:text-white",
-                      )}
-                    >
-                      คาดการณ์
-                    </button>
-                  </div>
-                </div>
-
-                <div className="text-3xl font-extrabold text-white mt-3 tracking-tight">
-                  {formatCurrency(
-                    chartMetric === "actual"
-                      ? stats?.totalWonValue || 0
-                      : stats?.commitValue || 0,
-                  )}
-                </div>
-                <p className="text-xs text-white/80 mt-1">
-                  {chartMetric === "actual"
-                    ? "ยอดขายที่ปิดได้เดือนนี้"
-                    : "ดีลโอกาส >= 70% (ถ่วงน้ำหนัก)"}
-                </p>
+        {/* Right: 3 Giant Typographic Light-Weight KPI Counters */}
+        <div className="flex flex-wrap items-center gap-6 sm:gap-9 xl:gap-11 shrink-0 pt-2 xl:pt-0">
+          <button
+            type="button"
+            onClick={() => navigate("/pipeline")}
+            className="group flex items-end gap-2.5 text-left cursor-pointer"
+          >
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                <span className="w-5 h-5 rounded-full bg-white/80 dark:bg-white/10 border border-black/[0.06] flex items-center justify-center text-[#18181A] dark:text-[#FACC15]">
+                  <Briefcase size={11} />
+                </span>
+                <span>ดีลเปิดอยู่</span>
               </div>
+              <p className="text-4xl sm:text-[46px] font-light tracking-[-0.04em] leading-none text-[#18181A] dark:text-white tabular-nums group-hover:text-amber-600 dark:group-hover:text-[#FACC15] transition-colors">
+                {stats?.activeCount || 0}
+              </p>
+            </div>
+          </button>
 
-              <div className="mt-6 pt-4 border-t border-white/20 flex items-center justify-between text-xs">
-                <span className="text-white/80">Best Case ทั้งหมด</span>
-                <span className="font-bold">
-                  {formatCurrency(stats?.bestCaseValue || 0)}
+          <button
+            type="button"
+            onClick={() => navigate("/analytics")}
+            className="group flex items-end gap-2.5 text-left cursor-pointer"
+          >
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                <span className="w-5 h-5 rounded-full bg-[#FEF9C3] dark:bg-amber-400/20 flex items-center justify-center text-[#18181A] dark:text-[#FACC15]">
+                  <TrendingUp size={11} />
+                </span>
+                <span>อัตราปิดสำเร็จ</span>
+              </div>
+              <p className="text-4xl sm:text-[46px] font-light tracking-[-0.04em] leading-none text-[#18181A] dark:text-white tabular-nums group-hover:text-amber-600 dark:group-hover:text-[#FACC15] transition-colors">
+                {stats?.winRate || 0}%
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={openTaskDialog}
+            className="group flex items-end gap-2.5 text-left cursor-pointer"
+          >
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                <span className="w-5 h-5 rounded-full bg-[#222326] dark:bg-white/15 flex items-center justify-center text-[#FACC15]">
+                  <Clock size={11} />
+                </span>
+                <span>งานวันนี้</span>
+              </div>
+              <p className="text-4xl sm:text-[46px] font-light tracking-[-0.04em] leading-none text-[#18181A] dark:text-white tabular-nums group-hover:text-amber-600 dark:group-hover:text-[#FACC15] transition-colors">
+                {dueTasks.length}
+              </p>
+            </div>
+          </button>
+        </div>
+      </motion.section>
+
+      {/* ─── BENTO GRID (4-COLUMN CREXTIO ASYMMETRIC ARCHITECTURE) ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* ══ COLUMN 1 (lg:col-span-3): BEST DEAL SPOTLIGHT + ACCORDION DETAILS ══ */}
+        <div className="lg:col-span-3 flex flex-col gap-5">
+          {/* Card 1: Best Deal Spotlight */}
+          <motion.section
+            variants={bentoCardVariants}
+            className="relative rounded-[28px] overflow-hidden min-h-[252px] p-5 flex flex-col justify-between bg-gradient-to-br from-[#EFECE4] via-[#E5DEC9] to-[#D6CDB6] dark:from-[#26272B] dark:via-[#1F2024] dark:to-[#17181B] border border-white/80 dark:border-white/10 shadow-[0_14px_34px_-16px_rgba(24,24,26,0.16)] group cursor-pointer"
+            onClick={() =>
+              bestDeal ? openDeal(bestDeal) : navigate("/pipeline")
+            }
+          >
+            {/* Warm Radial Highlight inside card */}
+            <div className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-[#FACC15]/35 blur-2xl group-hover:scale-110 transition-transform duration-500" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#18181A]/85 via-[#18181A]/45 to-transparent" />
+
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <span className="px-3 py-1 rounded-full bg-white/85 dark:bg-black/40 backdrop-blur-md text-[11px] font-bold text-[#18181A] dark:text-[#FACC15] inline-flex items-center gap-1.5 shadow-2xs">
+                <Sparkles size={11} />
+                {bestDeal
+                  ? STAGE_LABELS[bestDeal.stage] || "ดีลเด่น"
+                  : "ดีลแนะนำ"}
+              </span>
+              <span className="w-8 h-8 rounded-full bg-white/85 dark:bg-white/10 flex items-center justify-center text-[#18181A] dark:text-white group-hover:rotate-45 transition-transform">
+                <ArrowUpRight size={15} />
+              </span>
+            </div>
+
+            {bestDeal ? (
+              <div className="relative z-10 flex items-end justify-between gap-3 pt-10">
+                <div className="min-w-0">
+                  <h2 className="text-lg font-bold text-white leading-snug truncate">
+                    {bestDeal.title || bestDeal.company}
+                  </h2>
+                  <p className="text-xs text-white/80 truncate mt-0.5">
+                    {bestDeal.company || "ลูกค้าองค์กร"}
+                  </p>
+                </div>
+                <span className="crextio-frosted shrink-0 px-3 py-1.5 rounded-full text-xs font-bold text-white tabular-nums">
+                  {formatCompactBaht(bestDeal.value)}
                 </span>
               </div>
-            </div>
+            ) : (
+              <div className="relative z-10 flex items-end justify-between gap-3 pt-10">
+                <div>
+                  <h2 className="text-lg font-bold text-white">
+                    เริ่มต้นสร้างดีลแรก
+                  </h2>
+                  <p className="text-xs text-white/80 mt-0.5">
+                    คลิกเพื่อเปิด Pipeline
+                  </p>
+                </div>
+                <span className="crextio-amber-pill px-3 py-1.5 rounded-full text-xs">
+                  ดูบอร์ด
+                </span>
+              </div>
+            )}
+          </motion.section>
 
-            <div className="lg:col-span-8 h-[230px]">
-              <SafeResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={revenueStream}
-                  margin={{ top: 10, right: 14, left: 0, bottom: 0 }}
+          {/* Card 2: Collapsible Details Accordion */}
+          <motion.section
+            variants={bentoCardVariants}
+            className="crextio-card p-5 flex-1 flex flex-col justify-between"
+          >
+            <div className="divide-y divide-dotted divide-black/[0.12] dark:divide-white/10">
+              {/* Row 1: Focus Deals */}
+              <div className="py-2.5 first:pt-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenAccordion((v) => (v === "focus" ? null : "focus"))
+                  }
+                  className="w-full flex items-center justify-between text-left py-1 cursor-pointer group"
                 >
-                  <defs>
-                    <linearGradient
-                      id="shakuroBerryFill"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop offset="0%" stopColor="#D72F59" stopOpacity={0.22} />
-                      <stop offset="100%" stopColor="#D72F59" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 5"
-                    vertical={false}
-                    stroke="var(--workspace-border)"
-                  />
-                  <XAxis
-                    dataKey="name"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "var(--workspace-secondary)", fontSize: 12 }}
-                  />
-                  <YAxis
-                    width={64}
-                    tickFormatter={formatCurrency}
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "var(--workspace-secondary)", fontSize: 11 }}
-                  />
-                  <Tooltip
-                    formatter={(value) => formatCurrency(value)}
-                    contentStyle={{
-                      background: "var(--workspace-surface)",
-                      border: "1px solid var(--workspace-border)",
-                      borderRadius: 14,
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey={chartMetric === "actual" ? "actual" : "forecast"}
-                    name={chartMetric === "actual" ? "ยอดขายจริง" : "คาดการณ์"}
-                    stroke="#D72F59"
-                    strokeWidth={2.5}
-                    fill="url(#shakuroBerryFill)"
-                    animationDuration={400}
-                  />
-                </AreaChart>
-              </SafeResponsiveContainer>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 2: Clean Team Leaderboard + Click-to-Expand Rose Drawer */}
-        {insightTab === "team" &&
-          (repLeaderboard.length === 0 ? (
-            <div className="nova-empty py-8">
-              <Users size={26} />
-              <h3>ยังไม่มีข้อมูลสมาชิกทีม</h3>
-              <Button variant="outline" onClick={() => navigate("/settings")}>
-                ไปหน้าตั้งค่าทีม
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {repLeaderboard.map((rep) => {
-                const isExpanded = expandedRepId === rep.id;
-                return (
-                  <div
-                    key={rep.id}
+                  <span className="text-sm font-semibold text-[#18181A] dark:text-white flex items-center gap-2">
+                    <span>ดีลที่ต้องเร่งปิด</span>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FEF9C3] text-[#18181A] dark:bg-amber-400/20 dark:text-[#FACC15]">
+                      {hotDeals.length}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    size={16}
                     className={cn(
-                      "rounded-2xl border transition-all overflow-hidden",
-                      isExpanded
-                        ? "border-[#FAD2DC] dark:border-[#D72F59]/40"
-                        : "border-[#EAE6E1] dark:border-white/10",
+                      "text-zinc-400 transition-transform duration-200",
+                      openAccordion === "focus" && "rotate-180 text-[#18181A] dark:text-white",
+                    )}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openAccordion === "focus" && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-2 space-y-2">
+                        {hotDeals.slice(0, 3).length === 0 ? (
+                          <p className="text-xs text-zinc-500 py-2">
+                            ยังไม่มีดีลเร่งด่วนในตอนนี้
+                          </p>
+                        ) : (
+                          hotDeals.slice(0, 3).map((deal) => (
+                            <button
+                              key={deal.id}
+                              type="button"
+                              onClick={() => openDeal(deal)}
+                              className="w-full flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#F6F5F0]/90 dark:bg-white/[0.04] hover:bg-[#FEF9C3]/65 dark:hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-[#18181A] dark:text-white truncate">
+                                  {deal.title || deal.company}
+                                </p>
+                                <p className="text-[10px] text-zinc-500 truncate">
+                                  {STAGE_LABELS[deal.stage] || deal.stage}
+                                </p>
+                              </div>
+                              <span className="text-xs font-bold text-[#18181A] dark:text-[#FACC15] shrink-0 tabular-nums">
+                                {formatCompactBaht(deal.value)}
+                              </span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Row 2: Renewals */}
+              <div className="py-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenAccordion((v) =>
+                      v === "renewals" ? null : "renewals",
+                    )
+                  }
+                  className="w-full flex items-center justify-between text-left py-1 cursor-pointer"
+                >
+                  <span className="text-sm font-semibold text-[#18181A] dark:text-white flex items-center gap-2">
+                    <span>ดีลต่ออายุ</span>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
+                      {renewalDeals.length}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={cn(
+                      "text-zinc-400 transition-transform duration-200",
+                      openAccordion === "renewals" && "rotate-180 text-[#18181A] dark:text-white",
+                    )}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openAccordion === "renewals" && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-2 space-y-1.5">
+                        {renewalDeals.slice(0, 3).length === 0 ? (
+                          <p className="text-xs text-zinc-500 py-1.5">
+                            ไม่มีรอบต่ออายุใกล้ถึงกำหนด
+                          </p>
+                        ) : (
+                          renewalDeals.slice(0, 3).map((deal) => (
+                            <button
+                              key={deal.id}
+                              type="button"
+                              onClick={() => openDeal(deal)}
+                              className="w-full flex items-center justify-between p-2 rounded-xl bg-[#F6F5F0]/80 dark:bg-white/[0.04] hover:bg-[#FEF9C3]/60 text-left cursor-pointer"
+                            >
+                              <span className="text-xs font-medium truncate">
+                                {deal.company || deal.title}
+                              </span>
+                              <span className="text-[11px] font-bold tabular-nums">
+                                {formatThaiDate(deal.renewal_date)}
+                              </span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Row 3: Forecast */}
+              <div className="py-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenAccordion((v) =>
+                      v === "forecast" ? null : "forecast",
+                    )
+                  }
+                  className="w-full flex items-center justify-between text-left py-1 cursor-pointer"
+                >
+                  <span className="text-sm font-semibold text-[#18181A] dark:text-white">
+                    คาดการณ์ยอดปิดเดือนนี้
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={cn(
+                      "text-zinc-400 transition-transform duration-200",
+                      openAccordion === "forecast" && "rotate-180 text-[#18181A] dark:text-white",
+                    )}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openAccordion === "forecast" && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-2 grid grid-cols-2 gap-2">
+                        <div className="p-2.5 rounded-2xl bg-[#F6F5F0] dark:bg-white/[0.04]">
+                          <p className="text-[10px] text-zinc-500">Commit</p>
+                          <p className="text-xs font-bold text-[#18181A] dark:text-white mt-0.5 tabular-nums">
+                            {formatCompactBaht(stats?.commitValue || 0)}
+                          </p>
+                        </div>
+                        <div className="p-2.5 rounded-2xl bg-[#FEF9C3]/75 dark:bg-amber-400/15">
+                          <p className="text-[10px] text-zinc-600 dark:text-amber-300">
+                            Best Case
+                          </p>
+                          <p className="text-xs font-bold text-[#18181A] dark:text-white mt-0.5 tabular-nums">
+                            {formatCompactBaht(stats?.bestCaseValue || 0)}
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Row 4: Quick Shortcuts */}
+              <div className="pt-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenAccordion((v) =>
+                      v === "shortcuts" ? null : "shortcuts",
+                    )
+                  }
+                  className="w-full flex items-center justify-between text-left py-1 cursor-pointer"
+                >
+                  <span className="text-sm font-semibold text-[#18181A] dark:text-white">
+                    ทางลัดจัดการงาน
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={cn(
+                      "text-zinc-400 transition-transform duration-200",
+                      openAccordion === "shortcuts" && "rotate-180 text-[#18181A] dark:text-white",
+                    )}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openAccordion === "shortcuts" && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-2 flex flex-wrap gap-1.5">
+                        {[
+                          { label: "กระดานดีล", to: "/pipeline" },
+                          { label: "รายชื่อลูกค้า", to: "/customers" },
+                          { label: "รายงานเชิงลึก", to: "/analytics" },
+                          { label: "ตั้งเป้าหมาย", to: "/settings" },
+                        ].map((link) => (
+                          <button
+                            key={link.to}
+                            type="button"
+                            onClick={() => navigate(link.to)}
+                            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6F5F0] dark:bg-white/[0.06] hover:bg-[#222326] hover:text-white dark:hover:bg-[#FACC15] dark:hover:text-[#18181A] transition-colors cursor-pointer"
+                          >
+                            {link.label}
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </motion.section>
+        </div>
+
+        {/* ══ CENTER SPAN (lg:col-span-6): TOP 2 CARDS (STEM BARS + RADIAL GAUGE) + BOTTOM TIMELINE ══ */}
+        <div className="lg:col-span-6 flex flex-col gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Card 3: Crextio Revenue Progress (Thin Stem + Dot Bars) */}
+            <motion.section
+              variants={bentoCardVariants}
+              className="crextio-card p-5 flex flex-col justify-between min-h-[252px]"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-semibold text-[#18181A] dark:text-white">
+                    ยอดขาย 6 เดือน
+                  </h2>
+                  <div className="flex items-baseline gap-2 mt-1">
+                    <span className="text-3xl font-light tracking-[-0.03em] text-[#18181A] dark:text-white tabular-nums">
+                      {formatCompactBaht(stats?.totalWonValue || 0)}
+                    </span>
+                    {typeof stats?.growthPercent === "number" && (
+                      <span
+                        className={cn(
+                          "text-[11px] font-bold px-2 py-0.5 rounded-full",
+                          stats.growthPercent >= 0
+                            ? "bg-[#FEF9C3] text-[#18181A] dark:bg-amber-400/20 dark:text-[#FACC15]"
+                            : "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+                        )}
+                      >
+                        {stats.growthPercent >= 0 ? "+" : ""}
+                        {stats.growthPercent}%
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/sales")}
+                  title="เปิดหน้าบันทึกยอดขาย"
+                  aria-label="เปิดหน้าบันทึกยอดขาย"
+                  className="w-9 h-9 rounded-full bg-[#F6F5F0] dark:bg-white/[0.06] hover:bg-[#222326] hover:text-white dark:hover:bg-[#FACC15] dark:hover:text-[#18181A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowUpRight size={15} />
+                </button>
+              </div>
+
+              {/* Actual vs Forecast mini switch */}
+              <div className="inline-flex items-center self-start p-0.5 rounded-full bg-[#F6F5F0] dark:bg-white/[0.05] my-2">
+                {[
+                  { id: "actual", label: "ยอดปิดจริง" },
+                  { id: "forecast", label: "คาดการณ์" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setChartMetric(opt.id)}
+                    className={cn(
+                      "px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer",
+                      chartMetric === opt.id
+                        ? "bg-white dark:bg-[#2A2B30] text-[#18181A] dark:text-white shadow-2xs"
+                        : "text-zinc-500 dark:text-zinc-400",
                     )}
                   >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Thin Stem + Dot Bars */}
+              <div className="flex items-end justify-between gap-2 h-[118px] pt-6 px-1">
+                {stemChartData.length === 0 ? (
+                  <p className="text-xs text-zinc-400 m-auto">
+                    ยังไม่มีข้อมูลยอดขายรายเดือน
+                  </p>
+                ) : (
+                  stemChartData.map((bar, idx) => (
+                    <div
+                      key={`${bar.label || idx}`}
+                      className="flex-1 flex flex-col items-center justify-end h-full group relative"
+                    >
+                      {bar.isPeak && (
+                        <span className="absolute -top-1 px-2 py-0.5 rounded-full bg-[#FACC15] text-[#18181A] text-[10px] font-bold whitespace-nowrap shadow-xs tabular-nums">
+                          {formatCompactBaht(bar.displayValue)}
+                        </span>
+                      )}
+                      <div className="flex-1 w-full flex items-end justify-center pt-5 pb-1.5">
+                        <motion.div
+                          custom={idx}
+                          variants={stemBarVariants}
+                          style={{ height: `${bar.heightPct}%` }}
+                          title={`${bar.label}: ${formatCurrency(bar.displayValue)}`}
+                          className={cn(
+                            "relative w-[6px] rounded-full origin-bottom transition-colors",
+                            bar.isPeak
+                              ? "bg-[#FACC15]"
+                              : "bg-[#222326]/75 dark:bg-zinc-500 group-hover:bg-[#FACC15]",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#1E1F23]",
+                              bar.isPeak
+                                ? "bg-[#FACC15]"
+                                : "bg-[#222326] dark:bg-zinc-200 group-hover:bg-[#FACC15]",
+                            )}
+                          />
+                        </motion.div>
+                      </div>
+                      <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate max-w-full">
+                        {bar.label}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </motion.section>
+
+            {/* Card 4: Monthly Goal Radial Gauge */}
+            <motion.section
+              variants={bentoCardVariants}
+              className="crextio-card p-5 flex flex-col justify-between min-h-[252px]"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-semibold text-[#18181A] dark:text-white">
+                    เป้าหมายเดือนนี้
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    {goal > 0
+                      ? `เป้า ${formatCompactBaht(goal)}`
+                      : "ยังไม่ได้กำหนดเป้า"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/analytics")}
+                  title="ดูรายงานเป้าหมาย"
+                  aria-label="ดูรายงานเป้าหมาย"
+                  className="w-9 h-9 rounded-full bg-[#F6F5F0] dark:bg-white/[0.06] hover:bg-[#222326] hover:text-white dark:hover:bg-[#FACC15] dark:hover:text-[#18181A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowUpRight size={15} />
+                </button>
+              </div>
+
+              {/* SVG Ticked Radial Gauge */}
+              <div className="relative flex items-center justify-center my-2">
+                <svg
+                  width="156"
+                  height="156"
+                  viewBox="0 0 156 156"
+                  className="-rotate-90"
+                >
+                  <circle
+                    cx="78"
+                    cy="78"
+                    r={gaugeRadius}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="10"
+                    strokeDasharray="3 5"
+                    className="text-zinc-300 dark:text-zinc-700"
+                  />
+                  <motion.circle
+                    cx="78"
+                    cy="78"
+                    r={gaugeRadius}
+                    fill="none"
+                    stroke="#FACC15"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    strokeDasharray={gaugeCirc}
+                    initial={{ strokeDashoffset: gaugeCirc }}
+                    animate={{ strokeDashoffset: gaugeOffset }}
+                    transition={gaugeDrawTransition}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span className="text-3xl font-light tracking-[-0.04em] text-[#18181A] dark:text-white tabular-nums">
+                    {goal > 0 ? `${achievementPct}%` : "—"}
+                  </span>
+                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                    {formatCompactBaht(stats?.wonThisWeekValue || 0)} สัปดาห์นี้
+                  </span>
+                </div>
+              </div>
+
+              {/* Quick Win + Goal Action Row */}
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => guardAction(() => setQuickWin(true))}
+                  className="flex-1 h-9 rounded-full bg-[#222326] hover:bg-[#33353A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Plus size={14} />
+                  <span>บันทึกยอดขาย</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/settings")}
+                  title="ตั้งค่าเป้าหมาย"
+                  aria-label="ตั้งค่าเป้าหมาย"
+                  className="w-9 h-9 rounded-full bg-[#F6F5F0] dark:bg-white/[0.06] hover:bg-[#FEF9C3] dark:hover:bg-white/15 flex items-center justify-center text-[#18181A] dark:text-white transition-colors cursor-pointer shrink-0"
+                >
+                  <Target size={15} />
+                </button>
+              </div>
+            </motion.section>
+          </div>
+
+          {/* Card 5: Wide Horizontal Deal & Activity Timeline Schedule */}
+          <motion.section
+            variants={bentoCardVariants}
+            className="crextio-card p-5 flex-1 flex flex-col justify-between"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2">
+                <span className="w-8 h-8 rounded-full bg-[#FEF9C3] dark:bg-amber-400/20 flex items-center justify-center text-[#18181A] dark:text-[#FACC15]">
+                  <Calendar size={15} />
+                </span>
+                <div>
+                  <h2 className="text-base font-semibold text-[#18181A] dark:text-white">
+                    ตารางนัดหมาย & ดีลใกล้ปิด
+                  </h2>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    คลิกการ์ดเพื่อเปิดดีลหรือเพิ่มนัดติดตาม
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <div className="inline-flex p-0.5 rounded-full bg-[#F6F5F0] dark:bg-white/[0.05]">
+                  {[
+                    { id: "week", label: "นัดหมายสัปดาห์นี้" },
+                    { id: "closing", label: "กำหนดปิดดีล" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setTimelineMode(tab.id)}
+                      className={cn(
+                        "px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer",
+                        timelineMode === tab.id
+                          ? "bg-[#222326] text-white dark:bg-[#FACC15] dark:text-[#18181A]"
+                          : "text-zinc-500 dark:text-zinc-400",
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={openTaskDialog}
+                  title="เพิ่มนัดติดตาม"
+                  aria-label="เพิ่มนัดติดตาม"
+                  className="w-8 h-8 rounded-full bg-[#FACC15] hover:bg-[#EAB308] text-[#18181A] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <Plus size={14} strokeWidth={2.5} />
+                </button>
+              </div>
+            </div>
+
+            {/* 6-Day Mon-Sat Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 flex-1">
+              {timelineColumns.map((col) => (
+                <div
+                  key={col.key}
+                  className="rounded-2xl bg-[#F6F5F0]/70 dark:bg-white/[0.03] border border-dashed border-black/[0.08] dark:border-white/[0.08] p-2.5 flex flex-col gap-2 min-h-[138px]"
+                >
+                  <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+                    <span>{col.short}</span>
+                    {col.items.length > 0 && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FACC15]" />
+                    )}
+                  </div>
+
+                  {col.items.length === 0 ? (
                     <button
                       type="button"
+                      onClick={openTaskDialog}
+                      className="mt-auto mb-auto text-[11px] text-zinc-400 hover:text-[#18181A] dark:hover:text-[#FACC15] transition-colors py-3 text-center cursor-pointer"
+                    >
+                      + เพิ่มนัด
+                    </button>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {col.items.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() =>
+                            item.deal ? openDeal(item.deal) : openTaskDialog()
+                          }
+                          className={cn(
+                            "w-full text-left p-2 rounded-2xl transition-all hover:scale-[1.02] cursor-pointer shadow-2xs",
+                            item.dark
+                              ? "bg-[#222326] text-white"
+                              : "bg-white dark:bg-[#2A2B30] text-[#18181A] dark:text-white border border-black/[0.06] dark:border-white/10",
+                          )}
+                        >
+                          <p className="text-[11px] font-semibold leading-tight truncate">
+                            {item.title}
+                          </p>
+                          <p
+                            className={cn(
+                              "text-[10px] truncate mt-0.5",
+                              item.dark ? "text-[#FACC15]" : "text-zinc-500 dark:text-zinc-400",
+                            )}
+                          >
+                            {item.sub}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        </div>
+
+        {/* ══ COLUMN 4 (lg:col-span-3): TEAM PROPORTION PILLS + OVERLAPPING DARK CHECKLIST ══ */}
+        <div className="lg:col-span-3 flex flex-col">
+          {/* Card 6: Team Contribution Segmented Pill Card */}
+          <motion.section
+            variants={bentoCardVariants}
+            className="crextio-card p-5 pb-9 relative z-0"
+          >
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2">
+                <span className="w-7 h-7 rounded-full bg-[#F6F5F0] dark:bg-white/10 flex items-center justify-center text-[#18181A] dark:text-[#FACC15]">
+                  <Users size={13} />
+                </span>
+                <h2 className="text-sm font-semibold text-[#18181A] dark:text-white">
+                  ผลงานทีมเดือนนี้
+                </h2>
+              </div>
+              <span className="text-xs font-bold text-zinc-500 tabular-nums">
+                {team.length} คน
+              </span>
+            </div>
+
+            {topThreeReps.length === 0 ? (
+              <p className="text-xs text-zinc-500 py-2">
+                ยังไม่มีรายชื่อทีมขาย
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {/* Multi-segment horizontal pill bar */}
+                <div className="flex items-center gap-1 h-4">
+                  {topThreeReps.map((rep, idx) => {
+                    const share = Math.max(
+                      18,
+                      Math.round(
+                        (Math.max(1, rep.wonMonthValue || rep.pipelineValue) /
+                          totalRepSales) *
+                          100,
+                      ),
+                    );
+                    return (
+                      <button
+                        key={rep.id}
+                        type="button"
+                        onClick={() =>
+                          setSelectedRepId((cur) =>
+                            cur === rep.id ? "" : rep.id,
+                          )
+                        }
+                        title={`${rep.name}: ${formatCurrency(rep.wonMonthValue)}`}
+                        style={{
+                          width: `${share}%`,
+                          backgroundColor:
+                            idx === 0
+                              ? "#FACC15"
+                              : idx === 1
+                                ? "#222326"
+                                : "#D4D0C5",
+                        }}
+                        className="h-full rounded-full transition-opacity hover:opacity-85 cursor-pointer"
+                      />
+                    );
+                  })}
+                </div>
+
+                {/* Compact Legend */}
+                <div className="space-y-1.5">
+                  {topThreeReps.map((rep, idx) => (
+                    <button
+                      key={rep.id}
+                      type="button"
                       onClick={() =>
-                        setExpandedRepId((prev) =>
-                          prev === rep.id ? null : rep.id,
+                        setSelectedRepId((cur) =>
+                          cur === rep.id ? "" : rep.id,
                         )
                       }
-                      className="w-full flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[#FAF9F8] dark:hover:bg-white/[0.02] transition-colors"
+                      className={cn(
+                        "w-full flex items-center justify-between text-xs px-2 py-1 rounded-xl transition-colors cursor-pointer",
+                        selectedRepId === rep.id
+                          ? "bg-[#FEF9C3] dark:bg-amber-400/20 font-semibold"
+                          : "hover:bg-[#F6F5F0] dark:hover:bg-white/[0.04]",
+                      )}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <span className="flex items-center gap-2 min-w-0">
                         <span
-                          className="w-8 h-8 rounded-full text-xs font-bold text-white flex items-center justify-center shrink-0"
-                          style={{ backgroundColor: rep.swatch }}
+                          className="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0"
+                          style={{
+                            backgroundColor:
+                              idx === 0
+                                ? "#FACC15"
+                                : idx === 1
+                                  ? "#222326"
+                                  : "#E5E2DA",
+                            color: idx === 1 ? "#FFFFFF" : "#18181A",
+                          }}
                         >
                           {getInitials(rep.name)}
                         </span>
-                        <div className="min-w-0">
-                          <div className="text-sm font-semibold text-[#141416] dark:text-white truncate">
-                            {rep.name}
-                          </div>
-                          <div className="text-xs text-[#71717A] truncate">
-                            {rep.wonMonthCount} ปิดเดือนนี้ · {rep.activeCount}{" "}
-                            กำลังติดตาม
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-bold text-[#141416] dark:text-white">
-                          {formatCurrency(rep.wonMonthValue)}
+                        <span className="truncate text-[#18181A] dark:text-white">
+                          {rep.name}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#141416] text-white text-[11px] font-bold">
-                          {rep.winRate}%
-                        </span>
-                        {isExpanded ? (
-                          <ChevronUp size={15} className="text-[#D72F59]" />
-                        ) : (
-                          <ChevronDown size={15} className="text-[#71717A]" />
-                        )}
-                      </div>
-                    </button>
-
-                    {isExpanded && (
-                      <div className="shakuro-rose-drawer p-4 border-t border-[#FAD2DC]/70 dark:border-[#D72F59]/30 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="rounded-xl bg-white/90 dark:bg-black/30 p-3">
-                          <span className="text-[11px] text-[#71717A]">
-                            ปิดสำเร็จสะสม
-                          </span>
-                          <div className="text-base font-bold text-[#141416] dark:text-white mt-0.5">
-                            {formatCurrency(rep.wonTotalValue)}
-                          </div>
-                        </div>
-                        <div className="rounded-xl bg-white/90 dark:bg-black/30 p-3">
-                          <span className="text-[11px] text-[#71717A]">
-                            Pipeline ที่ดูแล
-                          </span>
-                          <div className="text-base font-bold text-[#141416] dark:text-white mt-0.5">
-                            {formatCurrency(rep.pipelineValue)}
-                          </div>
-                        </div>
-                        <div className="rounded-xl bg-white/90 dark:bg-black/30 p-3">
-                          <div className="flex justify-between text-[11px] text-[#71717A]">
-                            <span>เป้าหมายรายเดือน</span>
-                            <span className="font-bold text-[#D72F59]">
-                              {rep.goalPct}%
-                            </span>
-                          </div>
-                          <div className="h-2 rounded-full bg-[#F4F2F0] dark:bg-white/10 mt-2 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-[#D72F59]"
-                              style={{ width: `${Math.max(4, rep.goalPct)}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-
-        {/* Tab 3: Clean Pipeline Stage Distribution */}
-        {insightTab === "stages" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-            <div className="lg:col-span-6 space-y-2.5">
-              {stageCapsuleData.map((stage, idx) => (
-                <div
-                  key={stage.stage}
-                  className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#FAF9F8] dark:bg-white/[0.03] border border-[#EAE6E1]/70 dark:border-white/5"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
-                      style={{
-                        backgroundColor:
-                          idx === 0
-                            ? "#D72F59"
-                            : idx === 1
-                              ? "#141416"
-                              : "#52525B",
-                      }}
-                    >
-                      {stage.count}
-                    </span>
-                    <span className="text-sm font-semibold text-[#141416] dark:text-white">
-                      {stage.label}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-[#141416] dark:text-white">
-                      {formatCurrency(stage.value)}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#EFECE8] dark:bg-white/10 text-[11px] font-semibold text-[#71717A]">
-                      {stage.sharePct}%
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="lg:col-span-6 grid grid-cols-4 gap-3 items-end h-[190px] pt-4 px-2">
-              {stageCapsuleData.map((stage, idx) => (
-                <div
-                  key={stage.stage}
-                  className="flex flex-col items-center gap-2 h-full justify-end"
-                >
-                  <div className="w-full max-w-[60px] h-[140px] rounded-2xl diagonal-hatch border border-[#EAE6E1] dark:border-white/10 flex items-end p-1 overflow-hidden">
-                    <div
-                      className={cn(
-                        "w-full rounded-xl transition-all duration-500 flex items-start justify-center pt-1.5",
-                        idx % 2 === 0
-                          ? "bg-[#141416] text-white dark:bg-white dark:text-[#141416]"
-                          : "bg-[#D72F59] text-white",
-                      )}
-                      style={{ height: `${stage.heightPct}%` }}
-                    >
-                      <span className="text-[11px] font-bold">
-                        {stage.count}
                       </span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-medium text-[#71717A] truncate max-w-full">
-                    {stage.label}
-                  </span>
+                      <span className="font-bold text-[#18181A] dark:text-white tabular-nums shrink-0">
+                        {formatCompactBaht(rep.wonMonthValue || rep.pipelineValue)}
+                      </span>
+                    </button>
+                  ))}
                 </div>
-              ))}
+              </div>
+            )}
+          </motion.section>
+
+          {/* Card 7: Overlapping Dark Charcoal Checklist Card */}
+          <motion.section
+            variants={bentoCardVariants}
+            className="crextio-dark-card p-5 -mt-4 relative z-10 flex-1 flex flex-col justify-between"
+          >
+            <div>
+              {/* Header with giant ratio */}
+              <div className="flex items-start justify-between gap-2 mb-4">
+                <div>
+                  <h2 className="text-base font-semibold text-white">
+                    สิ่งที่ต้องทำต่อ
+                  </h2>
+                  <p className="text-[11px] text-white/55 mt-0.5">
+                    งานติดตามลูกค้า
+                  </p>
+                </div>
+                <span className="text-3xl font-light tracking-[-0.03em] text-white tabular-nums leading-none">
+                  {completedTasksCount}
+                  <span className="text-white/40 text-xl">
+                    /{relevantTasks.length}
+                  </span>
+                </span>
+              </div>
+
+              {/* Filter Tabs + Add Button */}
+              <div className="flex items-center justify-between gap-1.5 mb-3">
+                <div className="inline-flex p-0.5 rounded-full bg-white/[0.08]">
+                  {[
+                    { id: "today", label: "วันนี้" },
+                    { id: "upcoming", label: "ถัดไป" },
+                    { id: "done", label: "เสร็จแล้ว" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setTaskFilter(tab.id);
+                        setTaskLimit(5);
+                      }}
+                      className={cn(
+                        "px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer",
+                        taskFilter === tab.id
+                          ? "bg-[#FACC15] text-[#18181A]"
+                          : "text-white/65 hover:text-white",
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={openTaskDialog}
+                  title="เพิ่มงานติดตาม"
+                  aria-label="เพิ่มงานติดตาม"
+                  className="w-7 h-7 rounded-full bg-white/[0.12] hover:bg-[#FACC15] text-white hover:text-[#18181A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+
+              {/* Dark Task Rows */}
+              <div className="space-y-2">
+                {tasks.length === 0 ? (
+                  <div className="py-8 text-center rounded-2xl border border-dashed border-white/10">
+                    <FolderKanban
+                      size={22}
+                      className="mx-auto text-white/30 mb-1.5"
+                    />
+                    <p className="text-xs text-white/60">
+                      ไม่มีงานค้างในหมวดนี้
+                    </p>
+                  </div>
+                ) : (
+                  tasks.slice(0, taskLimit).map((task) => {
+                    const isDone = Boolean(task.completed_at);
+                    const linkedDeal = dealMap.get(task.deal_id);
+                    return (
+                      <div
+                        key={task.id}
+                        className="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.06] transition-colors"
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            linkedDeal ? openDeal(linkedDeal) : openTaskDialog()
+                          }
+                          className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+                        >
+                          <span className="w-7 h-7 rounded-full bg-white/[0.1] flex items-center justify-center text-[#FACC15] shrink-0">
+                            <CheckCircle2 size={13} />
+                          </span>
+                          <div className="min-w-0">
+                            <p
+                              className={cn(
+                                "text-xs font-medium truncate",
+                                isDone
+                                  ? "line-through text-white/45"
+                                  : "text-white",
+                              )}
+                            >
+                              {task.title}
+                            </p>
+                            <p className="text-[10px] text-white/50 truncate">
+                              {linkedDeal?.company || formatThaiDate(task.scheduled_at)}
+                            </p>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={updateActivity.isPending}
+                          aria-label={
+                            isDone ? "ยกเลิกเสร็จสิ้น" : "ทำเครื่องหมายว่าเสร็จสิ้น"
+                          }
+                          onClick={() =>
+                            guardAction(() =>
+                              updateActivity.mutate({
+                                id: task.id,
+                                updates: {
+                                  completed_at: isDone
+                                    ? null
+                                    : new Date().toISOString(),
+                                },
+                              }),
+                            )
+                          }
+                          className={cn(
+                            "w-6 h-6 rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer",
+                            isDone
+                              ? "bg-[#FACC15] text-[#18181A]"
+                              : "border border-white/25 text-transparent hover:border-[#FACC15]",
+                          )}
+                        >
+                          <Check size={12} strokeWidth={3} />
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
-          </div>
-        )}
-      </section>
+
+            {tasks.length > taskLimit && (
+              <button
+                type="button"
+                onClick={() => setTaskLimit((cur) => cur + 5)}
+                className="mt-3 w-full py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-xs font-semibold text-white/80 transition-colors cursor-pointer"
+              >
+                ดูเพิ่มเติม ({tasks.length - taskLimit} งาน)
+              </button>
+            )}
+          </motion.section>
+        </div>
+      </div>
 
       {/* Follow-up Task Dialog */}
       <Dialog open={taskDialog} onOpenChange={setTaskDialog}>
@@ -1154,6 +1621,6 @@ export default function CommandCenterPage() {
       </Dialog>
 
       <QuickWinModal open={quickWin} onOpenChange={setQuickWin} />
-    </div>
+    </motion.div>
   );
 }

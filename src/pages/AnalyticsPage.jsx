@@ -699,7 +699,7 @@ Win Rate: ${intel.winRate || 0}%
   if (isLoading)
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-6">
-        <Loader2 className="animate-spin text-rose-600" size={40} />
+        <Loader2 className="animate-spin text-[#FACC15]" size={40} />
         <p className="text-sm font-medium text-slate-400">
           Loading Intelligence...
         </p>
@@ -707,21 +707,21 @@ Win Rate: ${intel.winRate || 0}%
     );
 
   const memberColors = [
-    "#D72F59",
+    "#FACC15",
+    "#222326",
     "#0ea5e9",
-    "#f59e0b",
     "#10b981",
-    "#ec4899",
-    "#f43f5e",
+    "#f59e0b",
+    "#78716C",
   ];
 
   return (
     <div className="mesh-bg max-w-[1600px] mx-auto space-y-8 pb-24 px-2 sm:px-4 md:px-6 mt-4 min-h-screen relative overflow-hidden ui-enter">
       {/* Fixed Premium Ambient Glow Blobs */}
-      <div className="fixed top-0 right-0 w-[600px] h-[600px] bg-rose-500/4 rounded-full blur-[130px] pointer-events-none -z-10" />
-      <div className="fixed bottom-0 left-0 w-[500px] h-[500px] bg-rose-500/4 rounded-full blur-[130px] pointer-events-none -z-10" />
+      <div className="fixed top-0 right-0 w-[600px] h-[600px] bg-amber-400/10 rounded-full blur-[130px] pointer-events-none -z-10" />
+      <div className="fixed bottom-0 left-0 w-[500px] h-[500px] bg-amber-300/10 rounded-full blur-[130px] pointer-events-none -z-10" />
       {/* Ambient Glowing Orbs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[500px] rounded-full bg-rose-400/20 blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[500px] rounded-full bg-amber-300/15 blur-[120px] pointer-events-none" />
       <div className="absolute top-[30%] right-[-5%] w-[30%] h-[400px] rounded-full bg-blue-400/10 blur-[100px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[20%] w-[50%] h-[600px] rounded-full bg-emerald-400/10 blur-[150px] pointer-events-none" />
 
@@ -994,7 +994,7 @@ Win Rate: ${intel.winRate || 0}%
                           className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                           style={{
                             background:
-                              "linear-gradient(135deg, #D72F59, #141416)",
+                              "linear-gradient(135deg, #FACC15, #222326)",
                           }}
                         >
                           <Sparkles size={18} />
@@ -1077,12 +1077,12 @@ Win Rate: ${intel.winRate || 0}%
                           >
                             <stop
                               offset="5%"
-                              stopColor="#D72F59"
+                              stopColor="#FACC15"
                               stopOpacity={0.4}
                             />
                             <stop
                               offset="95%"
-                              stopColor="#D72F59"
+                              stopColor="#FACC15"
                               stopOpacity={0}
                             />
                           </linearGradient>
@@ -1152,7 +1152,7 @@ Win Rate: ${intel.winRate || 0}%
                           type="monotone"
                           dataKey="weighted"
                           name="Weighted Forecast"
-                          stroke="#D72F59"
+                          stroke="#FACC15"
                           strokeWidth={3}
                           fill="url(#colorWeightedAnalytics)"
                           isAnimationActive={false}
@@ -1161,12 +1161,12 @@ Win Rate: ${intel.winRate || 0}%
                           type="monotone"
                           dataKey="weighted"
                           name="Weighted Forecast Line"
-                          stroke="#D72F59"
+                          stroke="#FACC15"
                           strokeWidth={4}
                           filter="url(#glow-chart)"
                           dot={{
                             r: 4,
-                            fill: "#D72F59",
+                            fill: "#FACC15",
                             strokeWidth: 2,
                             stroke: "#fff",
                           }}
@@ -1174,7 +1174,7 @@ Win Rate: ${intel.winRate || 0}%
                             r: 7,
                             strokeWidth: 0,
                             fill: "#fff",
-                            stroke: "#D72F59",
+                            stroke: "#FACC15",
                           }}
                           isAnimationActive={false}
                         />
@@ -1201,7 +1201,7 @@ Win Rate: ${intel.winRate || 0}%
                         className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #D72F59, #141416)",
+                            "linear-gradient(135deg, #FACC15, #222326)",
                         }}
                       >
                         <Sparkles size={18} />
@@ -1274,15 +1274,15 @@ Win Rate: ${intel.winRate || 0}%
               </div>
 
               {/* AI ANALYTICS CONSULTANT */}
-              <div className="bg-gradient-to-br from-slate-950 via-[#23151B] to-slate-950 rounded-[2.5rem] p-8 border border-white/10 shadow-[0_20px_60px_-15px_rgba(215, 47, 89,0.4)] relative overflow-hidden group">
+              <div className="crextio-dark-card rounded-[2.2rem] p-8 border border-white/10 shadow-2xl relative overflow-hidden group">
                 <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
                   <Sparkles size={160} />
                 </div>
-                <div className="absolute -top-40 -left-40 w-80 h-80 bg-rose-500/20 blur-[100px] rounded-full group-hover:bg-rose-500/30 transition-all duration-700 pointer-events-none" />
-                <div className="absolute -bottom-40 -right-40 w-80 h-80 bg-rose-500/20 blur-[100px] rounded-full group-hover:bg-rose-500/30 transition-all duration-700 pointer-events-none" />
+                <div className="absolute -top-40 -left-40 w-80 h-80 bg-amber-400/15 blur-[100px] rounded-full group-hover:bg-amber-400/25 transition-all duration-700 pointer-events-none" />
+                <div className="absolute -bottom-40 -right-40 w-80 h-80 bg-amber-400/10 blur-[100px] rounded-full group-hover:bg-amber-400/20 transition-all duration-700 pointer-events-none" />
 
                 <div className="flex items-center gap-3.5 mb-5 relative z-10">
-                  <div className="w-11 h-11 rounded-2xl bg-rose-500/20 flex items-center justify-center border border-rose-500/30 text-rose-300">
+                  <div className="w-11 h-11 rounded-2xl bg-amber-400/20 flex items-center justify-center border border-amber-400/30 text-[#FACC15]">
                     <Sparkles size={20} className="animate-pulse" />
                   </div>
                   <div>
@@ -1414,7 +1414,7 @@ Win Rate: ${intel.winRate || 0}%
                     <div
                       className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                       style={{
-                        background: "linear-gradient(135deg, #D72F59, #141416)",
+                        background: "linear-gradient(135deg, #FACC15, #222326)",
                       }}
                     >
                       <Target size={18} strokeWidth={2.5} />
@@ -1493,7 +1493,7 @@ Win Rate: ${intel.winRate || 0}%
                           yAxisId="left"
                           dataKey="actual"
                           name="Actual"
-                          fill="#D72F59"
+                          fill="#FACC15"
                           radius={[4, 4, 0, 0]}
                           barSize={30}
                           isAnimationActive={false}
@@ -1570,7 +1570,7 @@ Win Rate: ${intel.winRate || 0}%
                   <div
                     className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                     style={{
-                      background: "linear-gradient(135deg, #D72F59, #141416)",
+                      background: "linear-gradient(135deg, #FACC15, #222326)",
                     }}
                   >
                     <TrendingUp size={18} strokeWidth={2.5} />
@@ -1673,7 +1673,7 @@ Win Rate: ${intel.winRate || 0}%
                     <div
                       className="w-7 h-7 rounded-xl flex items-center justify-center text-white shadow-sm shadow-rose-500/20"
                       style={{
-                        background: "linear-gradient(135deg, #D72F59, #141416)",
+                        background: "linear-gradient(135deg, #FACC15, #222326)",
                       }}
                     >
                       <Clock size={13} strokeWidth={2.5} />
@@ -1878,7 +1878,7 @@ Win Rate: ${intel.winRate || 0}%
                     <div
                       className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                       style={{
-                        background: "linear-gradient(135deg, #D72F59, #141416)",
+                        background: "linear-gradient(135deg, #FACC15, #222326)",
                       }}
                     >
                       <Sparkles size={18} />
@@ -2149,7 +2149,7 @@ Win Rate: ${intel.winRate || 0}%
                         className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #D72F59, #141416)",
+                            "linear-gradient(135deg, #FACC15, #222326)",
                         }}
                       >
                         <Sparkles size={18} />
@@ -2241,7 +2241,7 @@ Win Rate: ${intel.winRate || 0}%
                         className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #D72F59, #141416)",
+                            "linear-gradient(135deg, #FACC15, #222326)",
                         }}
                       >
                         <Sparkles size={18} />
@@ -2285,12 +2285,12 @@ Win Rate: ${intel.winRate || 0}%
                           >
                             <stop
                               offset="5%"
-                              stopColor="#D72F59"
+                              stopColor="#FACC15"
                               stopOpacity={0.95}
                             />
                             <stop
                               offset="95%"
-                              stopColor="#D72F59"
+                              stopColor="#FACC15"
                               stopOpacity={0.45}
                             />
                           </linearGradient>
@@ -2353,7 +2353,7 @@ Win Rate: ${intel.winRate || 0}%
                         className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #D72F59, #141416)",
+                            "linear-gradient(135deg, #FACC15, #222326)",
                         }}
                       >
                         <Sparkles size={18} />
@@ -2383,7 +2383,7 @@ Win Rate: ${intel.winRate || 0}%
                             >
                               <stop
                                 offset="5%"
-                                stopColor="#D72F59"
+                                stopColor="#FACC15"
                                 stopOpacity={0.95}
                               />
                               <stop
@@ -2453,7 +2453,7 @@ Win Rate: ${intel.winRate || 0}%
                         className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md shadow-rose-500/20"
                         style={{
                           background:
-                            "linear-gradient(135deg, #D72F59, #141416)",
+                            "linear-gradient(135deg, #FACC15, #222326)",
                         }}
                       >
                         <Sliders size={16} />

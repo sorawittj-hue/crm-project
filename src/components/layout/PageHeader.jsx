@@ -17,14 +17,14 @@ export default function PageHeader({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        'crm-page-header relative mb-6 border-b border-[#EAE6E1] pb-5 dark:border-white/10',
+        'crm-page-header relative mb-6 border-b border-[#E6E3DA] pb-5 dark:border-white/10',
         className,
       )}
     >
       <div className="relative z-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div className="flex min-w-0 items-center gap-4">
           {Icon && (
-            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#EAE6E1] bg-[#FAF9F8] text-[#D72F59] shadow-[0_4px_14px_-4px_rgba(215,47,89,0.16)] dark:border-white/10 dark:bg-[#17171C] dark:text-rose-400">
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white bg-[#222326] text-[#FACC15] shadow-[0_6px_16px_-4px_rgba(24,24,26,0.2)] dark:border-white/10 dark:bg-[#FACC15] dark:text-[#18181A]">
               <Icon size={20} strokeWidth={2.2} />
             </div>
           )}

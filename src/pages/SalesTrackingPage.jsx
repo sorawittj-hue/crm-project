@@ -380,11 +380,11 @@ export default function SalesTrackingPage() {
                       x2="0"
                       y2="1"
                     >
-                      <stop offset="0%" stopColor="#D72F59" stopOpacity={0.9} />
+                      <stop offset="0%" stopColor="#FACC15" stopOpacity={0.95} />
                       <stop
                         offset="100%"
-                        stopColor="#D72F59"
-                        stopOpacity={0.6}
+                        stopColor="#EAB308"
+                        stopOpacity={0.65}
                       />
                     </linearGradient>
                     <linearGradient
@@ -446,8 +446,8 @@ export default function SalesTrackingPage() {
                       x2="0"
                       y2="1"
                     >
-                      <stop offset="0%" stopColor="#D72F59" stopOpacity={0.4} />
-                      <stop offset="100%" stopColor="#D72F59" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#FACC15" stopOpacity={0.45} />
+                      <stop offset="100%" stopColor="#FACC15" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
@@ -471,7 +471,7 @@ export default function SalesTrackingPage() {
                   <Area
                     type="monotone"
                     dataKey="cumulative"
-                    stroke="#D72F59"
+                    stroke="#EAB308"
                     strokeWidth={3}
                     fillOpacity={1}
                     fill="url(#areaGradient)"
@@ -492,8 +492,8 @@ export default function SalesTrackingPage() {
               ? Math.min(100, Math.round((q.amount / targetForQ) * 100))
               : 0;
           const qColors = {
-            Q1: { accent: "#D72F59" },
-            Q2: { accent: "#0284c7" },
+            Q1: { accent: "#FACC15" },
+            Q2: { accent: "#222326" },
             Q3: { accent: "#059669" },
             Q4: { accent: "#d97706" },
           };

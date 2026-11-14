@@ -7,15 +7,15 @@ import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { fetchPipelineStages, upsertPipelineStages, deletePipelineStage } from '../../services/apiStages';
 
 const COLOR_CLASSES = {
-  indigo: { bg: 'from-rose-50 to-rose-100/50 dark:from-[#23151B]/40 dark:to-rose-900/20', border: 'border-l-rose-500', dot: 'bg-rose-500', text: 'text-rose-700 dark:text-rose-300', badge: 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300', button: 'bg-rose-500' },
-  violet: { bg: 'from-rose-50 to-rose-100/50 dark:from-[#23151B]/40 dark:to-rose-900/20', border: 'border-l-rose-500', dot: 'bg-rose-500', text: 'text-rose-700 dark:text-rose-300', badge: 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300', button: 'bg-rose-500' },
+  indigo: { bg: 'from-amber-50 to-amber-100/50 dark:from-amber-400/15 dark:to-amber-900/10', border: 'border-l-amber-400', dot: 'bg-amber-400', text: 'text-amber-800 dark:text-amber-300', badge: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300', button: 'bg-amber-400' },
+  violet: { bg: 'from-zinc-50 to-zinc-100/60 dark:from-white/[0.06] dark:to-zinc-900/20', border: 'border-l-zinc-700', dot: 'bg-[#222326]', text: 'text-zinc-800 dark:text-zinc-200', badge: 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200', button: 'bg-[#222326]' },
   pink: { bg: 'from-pink-50 to-pink-100/50 dark:from-pink-950/40 dark:to-pink-900/20', border: 'border-l-pink-500', dot: 'bg-pink-500', text: 'text-pink-700 dark:text-pink-300', badge: 'bg-pink-100 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300', button: 'bg-pink-500' },
   orange: { bg: 'from-orange-50 to-orange-100/50 dark:from-orange-950/40 dark:to-orange-900/20', border: 'border-l-orange-500', dot: 'bg-orange-500', text: 'text-orange-700 dark:text-orange-300', badge: 'bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300', button: 'bg-orange-500' },
   emerald: { bg: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-950/40 dark:to-emerald-900/20', border: 'border-l-emerald-500', dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-300', badge: 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300', button: 'bg-emerald-500' },
   rose: { bg: 'from-rose-50 to-rose-100/50 dark:from-rose-950/40 dark:to-rose-900/20', border: 'border-l-rose-500', dot: 'bg-rose-500', text: 'text-rose-700 dark:text-rose-300', badge: 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300', button: 'bg-rose-500' },
   blue: { bg: 'from-blue-50 to-blue-100/50 dark:from-blue-950/40 dark:to-blue-900/20', border: 'border-l-blue-500', dot: 'bg-blue-500', text: 'text-blue-700 dark:text-blue-300', badge: 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300', button: 'bg-blue-500' },
   cyan: { bg: 'from-cyan-50 to-cyan-100/50 dark:from-cyan-950/40 dark:to-cyan-900/20', border: 'border-l-cyan-500', dot: 'bg-cyan-500', text: 'text-cyan-700 dark:text-cyan-300', badge: 'bg-cyan-100 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300', button: 'bg-cyan-500' },
-  teal: { bg: 'from-rose-50 to-rose-100/50 dark:from-[#23151B]/40 dark:to-rose-900/20', border: 'border-l-rose-500', dot: 'bg-rose-500', text: 'text-rose-700 dark:text-rose-300', badge: 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300', button: 'bg-rose-500' },
+  teal: { bg: 'from-amber-50 to-amber-100/50 dark:from-amber-400/15 dark:to-amber-900/10', border: 'border-l-amber-400', dot: 'bg-amber-400', text: 'text-amber-800 dark:text-amber-300', badge: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300', button: 'bg-amber-400' },
 };
 const TAILWIND_COLORS = Object.keys(COLOR_CLASSES);
 

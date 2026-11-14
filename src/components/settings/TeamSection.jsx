@@ -206,8 +206,8 @@ export function TeamSection() {
 
           {teamMembers.length === 0 && (
             <div className="text-center py-14">
-              <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-rose-50 to-rose-50 dark:from-[#23151B]/30 dark:to-[#141416]/20 border border-rose-100 dark:border-white/10 flex items-center justify-center mx-auto mb-4">
-                <Users size={32} className="text-rose-400" />
+              <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-amber-50 to-amber-50/40 dark:from-amber-400/10 dark:to-[#1C1D21]/30 border border-amber-200/70 dark:border-white/10 flex items-center justify-center mx-auto mb-4">
+                <Users size={32} className="text-amber-600 dark:text-[#FACC15]" />
               </div>
               <p className="text-sm font-bold text-slate-600 dark:text-slate-300">ยังไม่มีสมาชิกในทีม</p>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">กดปุ่ม &ldquo;เพิ่มสมาชิก&rdquo; เพื่อเริ่มสร้างทีมขาย</p>

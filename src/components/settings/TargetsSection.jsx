@@ -65,17 +65,17 @@ export function TargetsSection() {
 
       {!targetForm ? (
         <div className="space-y-4 relative z-10">
-          <div className="flex items-center justify-between p-6 rounded-[1.5rem] bg-gradient-to-r from-rose-50 to-white dark:from-[#23151B]/30 dark:to-[#1B1B22] border border-rose-100 dark:border-rose-800/40 shadow-sm hover:shadow-md transition-all">
+          <div className="flex items-center justify-between p-6 rounded-[1.5rem] bg-gradient-to-r from-amber-50 to-white dark:from-amber-400/10 dark:to-[#1D1E22] border border-amber-200/70 dark:border-amber-400/25 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 flex items-center justify-center text-rose-600 dark:text-rose-300">
+              <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-400/20 flex items-center justify-center text-[#18181A] dark:text-[#FACC15]">
                 <Target size={20} />
               </div>
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">เป้าหมายรวมทีม (ต่อเดือน)</p>
             </div>
-            <p className="text-2xl font-semibold tabular-nums tracking-tight text-rose-700 dark:text-rose-400">{formatFullCurrency(settings?.monthly_target)}</p>
+            <p className="text-2xl font-semibold tabular-nums tracking-tight text-[#18181A] dark:text-[#FACC15]">{formatFullCurrency(settings?.monthly_target)}</p>
           </div>
           <p className="text-xs font-medium text-slate-400 dark:text-slate-500 px-2">
-            💡 เป้าหมายยอดขายส่วนตัวของแต่ละคน สามารถตั้งค่าแยกได้ที่หน้า <span className="font-bold text-rose-600 dark:text-rose-400">บัญชีผู้ใช้</span>
+            💡 เป้าหมายยอดขายส่วนตัวของแต่ละคน สามารถตั้งค่าแยกได้ที่หน้า <span className="font-bold text-amber-700 dark:text-[#FACC15]">บัญชีผู้ใช้</span>
           </p>
         </div>
       ) : (

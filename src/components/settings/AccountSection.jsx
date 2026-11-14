@@ -218,14 +218,14 @@ export function AccountSection() {
         </div>
 
         {personalTargetForm === null ? (
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-rose-50/60 to-rose-50/30 dark:from-[#23151B]/30 dark:to-[#141416]/20 border border-rose-100/50 dark:border-white/[0.06] relative z-10">
+          <div className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-amber-50/70 to-amber-50/30 dark:from-amber-400/10 dark:to-[#1C1D21]/30 border border-amber-200/60 dark:border-white/[0.06] relative z-10">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-400/20 text-amber-800 dark:text-[#FACC15] flex items-center justify-center shrink-0">
                 <Target size={16} />
               </div>
               <p className="text-sm font-medium text-slate-600 dark:text-slate-300">เป้าหมายรายเดือน</p>
             </div>
-            <p className="text-xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">
+            <p className="text-xl font-semibold tabular-nums text-[#18181A] dark:text-[#FACC15]">
               {myProfile?.personal_target > 0 ? formatFullCurrency(myProfile.personal_target) : '—'}
             </p>
           </div>

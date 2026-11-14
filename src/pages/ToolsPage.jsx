@@ -138,9 +138,9 @@ function EmailTemplates() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
           >
-            <Card className="p-6 md:p-8 rounded-[2rem] border-rose-200/60 dark:border-rose-500/20 bg-gradient-to-br from-rose-50/80 to-white/80 dark:from-[#23151B]/30 dark:to-[#17171C]/80 backdrop-blur-xl shadow-2xl shadow-rose-500/10 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-40 h-40 bg-rose-400/10 rounded-bl-full -z-0 pointer-events-none" />
-              <h4 className="text-sm font-black text-rose-700 dark:text-rose-300 uppercase tracking-wider mb-5 relative z-10 flex items-center gap-2">
+            <Card className="p-6 md:p-8 rounded-[28px] border-amber-200/70 dark:border-amber-400/20 bg-gradient-to-br from-amber-50/70 to-white/85 dark:from-amber-400/10 dark:to-[#1D1E22]/85 backdrop-blur-xl shadow-xl relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-40 h-40 bg-amber-400/15 rounded-bl-full -z-0 pointer-events-none" />
+              <h4 className="text-sm font-black text-[#18181A] dark:text-[#FACC15] uppercase tracking-wider mb-5 relative z-10 flex items-center gap-2">
                 <Sparkles size={14} /> เพิ่ม Template ใหม่
               </h4>
               <form onSubmit={handleAdd} className="space-y-3">
@@ -401,12 +401,12 @@ function DealCalculator() {
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {[
-              { label: 'กำไรขั้นต้น', value: formatCurrency(calc.grossProfit), color: calc.grossProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400', bg: 'bg-gradient-to-br from-rose-50/80 to-rose-50/50 dark:from-[#23151B]/30 dark:to-[#141416]/20', border: 'border-rose-200/60 dark:border-rose-500/20' },
-              { label: 'Margin', value: `${(calc.margin != null && !isNaN(calc.margin)) ? calc.margin.toFixed(1) : '0.0'}%`, color: calc.margin >= 20 ? 'text-emerald-600 dark:text-emerald-400' : calc.margin >= 10 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400', bg: 'bg-gradient-to-br from-rose-50/80 to-rose-50/50 dark:from-[#23151B]/30 dark:to-[#141416]/20', border: 'border-rose-200/60 dark:border-rose-500/20' },
-              { label: 'ROI', value: `${(calc.roi != null && !isNaN(calc.roi)) ? calc.roi.toFixed(0) : '0'}%`, color: calc.roi >= 100 ? 'text-emerald-600 dark:text-emerald-400' : calc.roi >= 50 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400', bg: 'bg-gradient-to-br from-rose-50/80 to-rose-50/50 dark:from-[#23151B]/30 dark:to-[#141416]/20', border: 'border-rose-200/60 dark:border-rose-500/20' },
-              { label: 'Expected Revenue', value: formatCurrency(calc.expectedRevenue), color: 'text-rose-700 dark:text-rose-300', bg: 'bg-gradient-to-br from-rose-50/80 to-rose-50/50 dark:from-[#23151B]/30 dark:to-[#141416]/20', border: 'border-rose-200/60 dark:border-rose-500/20' },
-              { label: 'Expected Profit', value: formatCurrency(calc.expectedProfit), color: 'text-rose-700 dark:text-rose-300', bg: 'bg-gradient-to-br from-rose-50/80 to-rose-50/50 dark:from-[#23151B]/30 dark:to-[#141416]/20', border: 'border-rose-200/60 dark:border-rose-500/20' },
-              { label: 'รายได้ต่อเดือน', value: formatCurrency(calc.monthlyRevenue), color: 'text-blue-700 dark:text-blue-300', bg: 'bg-gradient-to-br from-rose-50/80 to-rose-50/50 dark:from-[#23151B]/30 dark:to-[#141416]/20', border: 'border-rose-200/60 dark:border-rose-500/20' },
+              { label: 'กำไรขั้นต้น', value: formatCurrency(calc.grossProfit), color: calc.grossProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400', bg: 'bg-gradient-to-br from-amber-50/70 to-white dark:from-amber-400/10 dark:to-[#1C1D21]/40', border: 'border-amber-200/60 dark:border-amber-400/20' },
+              { label: 'Margin', value: `${(calc.margin != null && !isNaN(calc.margin)) ? calc.margin.toFixed(1) : '0.0'}%`, color: calc.margin >= 20 ? 'text-emerald-600 dark:text-emerald-400' : calc.margin >= 10 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400', bg: 'bg-gradient-to-br from-amber-50/70 to-white dark:from-amber-400/10 dark:to-[#1C1D21]/40', border: 'border-amber-200/60 dark:border-amber-400/20' },
+              { label: 'ROI', value: `${(calc.roi != null && !isNaN(calc.roi)) ? calc.roi.toFixed(0) : '0'}%`, color: calc.roi >= 100 ? 'text-emerald-600 dark:text-emerald-400' : calc.roi >= 50 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400', bg: 'bg-gradient-to-br from-amber-50/70 to-white dark:from-amber-400/10 dark:to-[#1C1D21]/40', border: 'border-amber-200/60 dark:border-amber-400/20' },
+              { label: 'Expected Revenue', value: formatCurrency(calc.expectedRevenue), color: 'text-[#18181A] dark:text-[#FACC15]', bg: 'bg-gradient-to-br from-amber-50/70 to-white dark:from-amber-400/10 dark:to-[#1C1D21]/40', border: 'border-amber-200/60 dark:border-amber-400/20' },
+              { label: 'Expected Profit', value: formatCurrency(calc.expectedProfit), color: 'text-[#18181A] dark:text-[#FACC15]', bg: 'bg-gradient-to-br from-amber-50/70 to-white dark:from-amber-400/10 dark:to-[#1C1D21]/40', border: 'border-amber-200/60 dark:border-amber-400/20' },
+              { label: 'รายได้ต่อเดือน', value: formatCurrency(calc.monthlyRevenue), color: 'text-blue-700 dark:text-blue-300', bg: 'bg-gradient-to-br from-amber-50/70 to-white dark:from-amber-400/10 dark:to-[#1C1D21]/40', border: 'border-amber-200/60 dark:border-amber-400/20' },
             ].map((m, i) => (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} key={m.label}
                 className={cn('p-5 rounded-2xl border shadow-sm', m.bg, m.border)}>

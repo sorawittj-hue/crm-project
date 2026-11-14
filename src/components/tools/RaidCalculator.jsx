@@ -257,14 +257,14 @@ export default function RaidCalculator() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.65 }}
-              className="group relative p-4 md:p-6 rounded-2xl md:rounded-[2rem] bg-gradient-to-br from-rose-50 to-white dark:from-[#23151B]/40 dark:to-[#17171C] border-2 border-rose-200 dark:border-rose-800/40 overflow-hidden shadow-sm"
+              className="group relative p-4 md:p-6 rounded-2xl md:rounded-[2rem] bg-gradient-to-br from-amber-50 to-white dark:from-amber-400/10 dark:to-[#1C1D21] border-2 border-amber-200 dark:border-amber-500/30 overflow-hidden shadow-sm"
             >
-              <div className="absolute top-0 right-0 w-20 md:w-24 h-20 md:h-24 bg-gradient-to-br from-rose-500/10 to-transparent rounded-bl-[3rem] -z-0 pointer-events-none" />
+              <div className="absolute top-0 right-0 w-20 md:w-24 h-20 md:h-24 bg-gradient-to-br from-amber-400/15 to-transparent rounded-bl-[3rem] -z-0 pointer-events-none" />
               <div className="relative z-10 text-center">
-                <div className="w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl bg-gradient-to-br from-rose-500 to-rose-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/30 mx-auto mb-3">
+                <div className="w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center text-[#FACC15] dark:text-[#18181A] shadow-lg mx-auto mb-3">
                   <TrendingUp size={24} strokeWidth={2.5} />
                 </div>
-                <p className="text-[10px] font-black text-rose-600/70 dark:text-rose-400 uppercase tracking-[0.15em] mb-1.5">Efficiency</p>
+                <p className="text-[10px] font-black text-amber-700 dark:text-[#FACC15] uppercase tracking-[0.15em] mb-1.5">Efficiency</p>
                 <p className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tabular-nums">{results.storageEfficiency}</p>
                 <p className="text-[10px] md:text-[10px] font-bold text-slate-400 dark:text-slate-500 mt-1 uppercase">%</p>
               </div>

@@ -203,3 +203,42 @@ export const skeletonPulse = {
 // ─── Convenience: Reduced-Motion Safe Wrapper ─────────────────────────────────
 export const safeMotion = (variants, reduced = false) =>
   reduced ? { initial: false, animate: undefined } : variants;
+
+// ─── Crextio Sunlit Bento Motion System ───────────────────────────────────────
+export const pillNavSpring = {
+  type: 'spring',
+  stiffness: 380,
+  damping: 30,
+};
+
+export const bentoContainerVariants = {
+  hidden:  { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.045, delayChildren: 0.02 },
+  },
+};
+
+export const bentoCardVariants = {
+  hidden:  { opacity: 0, y: 12, scale: 0.99 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.32, ease: easeExpOut },
+  },
+};
+
+export const stemBarVariants = (delay = 0) => ({
+  hidden:  { scaleY: 0, opacity: 0.4 },
+  visible: {
+    scaleY: 1,
+    opacity: 1,
+    transition: { duration: 0.45, ease: easeExpOut, delay },
+  },
+});
+
+export const gaugeDrawTransition = {
+  duration: 0.9,
+  ease: 'easeOut',
+};

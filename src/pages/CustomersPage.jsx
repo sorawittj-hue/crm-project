@@ -57,9 +57,9 @@ const EMPTY_FORM = { name: '', company: '', email: '', phone: '', industry: '', 
 // ─── Avatar gradient ───────────────────────────────────────────────────────────
 const getAvatarGradient = (name) => {
   const gradients = [
-    ['#D72F59', '#D72F59'], ['#0ea5e9', '#D72F59'], ['#10b981', '#06b6d4'],
-    ['#f59e0b', '#ef4444'], ['#ec4899', '#D72F59'], ['#3b82f6', '#06b6d4'],
-    ['#14b8a6', '#10b981'], ['#f97316', '#ef4444'], ['#D72F59', '#ec4899'],
+    ['#FACC15', '#222326'], ['#0ea5e9', '#222326'], ['#10b981', '#06b6d4'],
+    ['#f59e0b', '#ef4444'], ['#eab308', '#222326'], ['#3b82f6', '#06b6d4'],
+    ['#14b8a6', '#10b981'], ['#f97316', '#ef4444'], ['#FACC15', '#EAB308'],
     ['#06b6d4', '#3b82f6'],
   ];
   const hash = (name || 'C').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
@@ -645,10 +645,10 @@ CLV (มูลค่าที่ปิดได้): ${(customer.dealStats?.wonV
                   </div>
                 )}
                 {aiPlaybook && (
-                  <div className="bg-gradient-to-br from-rose-50 to-rose-50 dark:from-[#23151B]/30 dark:to-[#141416]/30 border border-rose-100 dark:border-rose-800/40 rounded-2xl p-4">
+                  <div className="bg-gradient-to-br from-amber-50 to-amber-50/40 dark:from-amber-400/10 dark:to-[#1C1D21]/40 border border-amber-200/70 dark:border-amber-400/25 rounded-2xl p-4">
                     <div className="flex items-center gap-2 mb-3">
-                      <Sparkles size={14} className="text-rose-500" />
-                      <p className="text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-wide">AI Playbook</p>
+                      <Sparkles size={14} className="text-amber-500" />
+                      <p className="text-xs font-black text-amber-800 dark:text-[#FACC15] uppercase tracking-wide">AI Playbook</p>
                     </div>
                     <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">{aiPlaybook}</p>
                     <button

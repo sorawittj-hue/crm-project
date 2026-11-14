@@ -99,17 +99,17 @@ const STAGE_CONFIG = {
   negotiation: {
     label: "กำลังปิด",
     icon: <Zap size={14} />,
-    dot: "bg-rose-500",
-    accent: "text-rose-700",
-    ring: "ring-rose-200",
-    gradientFrom: "from-rose-50",
-    gradientTo: "to-rose-100/50",
-    headerBg: "bg-gradient-to-br from-rose-50 to-rose-50/80",
-    dotColor: "#D72F59",
-    columnBorder: "border-rose-200/60",
-    glassBg: "bg-rose-50/30",
+    dot: "bg-amber-400",
+    accent: "text-amber-800 dark:text-amber-300",
+    ring: "ring-amber-200",
+    gradientFrom: "from-amber-50",
+    gradientTo: "to-amber-100/50",
+    headerBg: "bg-gradient-to-br from-amber-50 to-amber-50/80",
+    dotColor: "#FACC15",
+    columnBorder: "border-amber-200/70",
+    glassBg: "bg-amber-50/35",
     dragOverClass:
-      "bg-rose-50/60 border-rose-300 shadow-rose-200/50 ring-rose-400/30",
+      "bg-amber-50/70 border-amber-300 shadow-amber-200/50 ring-amber-400/30",
   },
   won: {
     label: "ปิดได้ ✓",
@@ -860,7 +860,7 @@ export default function PipelineBoard({
                       transition={{ delay: idx * 0.03 }}
                       onClick={() => onDealClick(deal)}
                       className={cn(
-                        "hover:bg-gradient-to-r hover:from-rose-50/50 hover:to-white dark:hover:from-[#23151B]/30 dark:hover:to-transparent cursor-pointer transition-all duration-300 group hover:shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] relative z-10 hover:z-20",
+                        "hover:bg-gradient-to-r hover:from-amber-50/60 hover:to-white dark:hover:from-amber-400/10 dark:hover:to-transparent cursor-pointer transition-all duration-300 group hover:shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] relative z-10 hover:z-20",
                         isStagnant && "bg-rose-50/30 dark:bg-rose-950/20",
                       )}
                     >
@@ -928,7 +928,7 @@ export default function PipelineBoard({
                                   deal.probability >= 70
                                     ? "#10b981"
                                     : deal.probability >= 40
-                                      ? "#D72F59"
+                                      ? "#FACC15"
                                       : "#cbd5e1",
                               }}
                             />

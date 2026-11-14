@@ -14,27 +14,27 @@ const Button = React.forwardRef(({
   const shouldReduceMotion = useReducedMotion()
   const pressMotion = getPressMotion(shouldReduceMotion)
 
-  const baseStyles = "inline-flex items-center justify-center whitespace-nowrap font-semibold ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D72F59] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 transition-all duration-200 ease-out select-none cursor-pointer"
+  const baseStyles = "inline-flex items-center justify-center whitespace-nowrap font-semibold ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 transition-all duration-200 ease-out select-none cursor-pointer"
 
   const variants = {
     default:
-      "bg-[#141416] hover:bg-[#27272a] dark:bg-[#D72F59] dark:hover:bg-[#BE2148] text-white rounded-full shadow-[0_4px_14px_-2px_rgba(20,20,22,0.28)] active:scale-[0.98]",
+      "bg-[#222326] hover:bg-[#33353A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] rounded-full shadow-[0_4px_14px_-2px_rgba(24,24,26,0.22)] active:scale-[0.98]",
     primary:
-      "bg-[#D72F59] hover:bg-[#BE2148] text-white rounded-full shadow-[0_6px_18px_-4px_rgba(215,47,89,0.42)] active:scale-[0.98]",
+      "bg-[#FACC15] hover:bg-[#EAB308] text-[#18181A] font-semibold rounded-full shadow-[0_6px_18px_-4px_rgba(250,204,21,0.45)] active:scale-[0.98]",
     dark:
-      "bg-[#141416] hover:bg-[#27272a] text-white rounded-full shadow-[0_6px_18px_-4px_rgba(20,20,22,0.28)] active:scale-[0.98]",
+      "bg-[#222326] hover:bg-[#33353A] text-white rounded-full shadow-[0_6px_18px_-4px_rgba(24,24,26,0.28)] active:scale-[0.98]",
     destructive:
-      "bg-gradient-to-r from-[#D72F59] to-[#E11D48] text-white rounded-full shadow-[0_4px_14px_-2px_rgba(215,47,89,0.35)] hover:brightness-105 active:scale-[0.98]",
+      "bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-full shadow-[0_4px_14px_-2px_rgba(244,63,94,0.35)] hover:brightness-105 active:scale-[0.98]",
     outline:
-      "border border-[#E5E0DA] dark:border-white/10 bg-white dark:bg-white/[0.04] text-zinc-700 dark:text-zinc-200 rounded-full hover:bg-[#FAF8F6] dark:hover:bg-white/[0.08] hover:border-[#D72F59]/40 hover:text-[#D72F59] dark:hover:text-white",
+      "border border-[#E6E3DA] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-[#18181A] dark:text-zinc-200 rounded-full hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#FACC15]/80 dark:hover:text-white",
     secondary:
-      "bg-[#EFECE8] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 rounded-full hover:bg-[#E6E1DB] dark:hover:bg-white/15",
+      "bg-[#F0EEE7] dark:bg-white/10 text-[#18181A] dark:text-zinc-100 rounded-full hover:bg-[#E6E3DA] dark:hover:bg-white/15",
     ghost:
-      "text-zinc-600 dark:text-zinc-300 rounded-full hover:bg-[#F4F2F0] dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white",
+      "text-zinc-600 dark:text-zinc-300 rounded-full hover:bg-[#F0EEE7] dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white",
     link:
-      "text-[#D72F59] dark:text-rose-400 underline-offset-4 hover:underline hover:text-[#BE2148] p-0 h-auto font-medium",
+      "text-[#A16207] dark:text-[#FACC15] underline-offset-4 hover:underline p-0 h-auto font-semibold",
     minimal:
-      "bg-transparent text-zinc-600 dark:text-zinc-400 rounded-full hover:bg-[#F4F2F0] dark:hover:bg-white/5 hover:text-zinc-900 dark:hover:text-white active:scale-[0.98]",
+      "bg-transparent text-zinc-600 dark:text-zinc-400 rounded-full hover:bg-[#F0EEE7] dark:hover:bg-white/5 hover:text-zinc-900 dark:hover:text-white active:scale-[0.98]",
     emerald:
       "bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-[0_4px_14px_-2px_rgba(16,185,129,0.3)] active:scale-[0.98]",
     mint:

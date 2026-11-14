@@ -67,7 +67,7 @@ export function CompanySection() {
       {!companyForm ? (
         <div className="space-y-4 relative z-10">
           {[
-            { label: 'ชื่อบริษัท', value: settings?.company_name || '—', icon: Building2, gradient: 'from-rose-50 to-rose-50 dark:from-[#23151B]/30 dark:to-[#141416]/20 border-rose-100 dark:border-white/[0.06]', border: 'border-l-rose-400', iconBg: 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300' },
+            { label: 'ชื่อบริษัท', value: settings?.company_name || '—', icon: Building2, gradient: 'from-amber-50 to-amber-50/40 dark:from-amber-400/10 dark:to-[#1C1D21]/30 border-amber-200/70 dark:border-white/[0.06]', border: 'border-l-[#FACC15]', iconBg: 'bg-amber-100 dark:bg-amber-400/20 text-[#18181A] dark:text-[#FACC15]' },
             { label: 'อุตสาหกรรม', value: settings?.company_industry || '—', icon: Briefcase, gradient: 'from-blue-50 to-sky-50 dark:from-blue-950/30 dark:to-sky-950/20 border-blue-100 dark:border-white/[0.06]', border: 'border-l-blue-400', iconBg: 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300' },
             { label: 'สกุลเงิน', value: settings?.currency || 'THB', icon: Banknote, gradient: 'from-emerald-50 to-green-50 dark:from-emerald-950/30 dark:to-green-950/20 border-emerald-100 dark:border-white/[0.06]', border: 'border-l-emerald-400', iconBg: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300' },
           ].map((item) => (
