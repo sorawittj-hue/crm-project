@@ -45,10 +45,10 @@ function EmailTemplates() {
 
   const CATEGORIES = [
     { id: 'follow_up', label: 'Follow Up', color: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300', border: 'border-l-blue-400' },
-    { id: 'proposal', label: 'เสนอราคา', color: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300', border: 'border-l-rose-400' },
+    { id: 'proposal', label: 'เสนอราคา', color: 'bg-[#FEF9C3] text-[#92400E] dark:bg-amber-950/40 dark:text-[#FACC15]', border: 'border-l-[#FACC15]' },
     { id: 'introduction', label: 'แนะนำตัว', color: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300', border: 'border-l-emerald-400' },
     { id: 'closing', label: 'ปิดดีล', color: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300', border: 'border-l-amber-400' },
-    { id: 'win_back', label: 'Win Back', color: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300', border: 'border-l-rose-400' },
+    { id: 'win_back', label: 'Win Back', color: 'bg-[#222326]/10 text-[#18181A] dark:bg-white/10 dark:text-zinc-200', border: 'border-l-[#222326] dark:border-l-[#FACC15]' },
     { id: 'other', label: 'อื่นๆ', color: 'bg-slate-100 text-slate-700 dark:bg-slate-800/60 dark:text-slate-300', border: 'border-l-slate-400' },
   ];
 
@@ -98,7 +98,7 @@ function EmailTemplates() {
 
   if (isLoading) return (
     <div className="flex items-center justify-center py-20">
-      <Loader2 className="animate-spin text-rose-500" size={28} />
+      <Loader2 className="animate-spin text-[#FACC15]" size={28} />
     </div>
   );
 
@@ -112,12 +112,12 @@ function EmailTemplates() {
             placeholder="ค้นหา template..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="pl-9 h-9 rounded-xl text-sm border-slate-200 dark:border-white/10 dark:bg-[#1B1B22] dark:text-white"
+            className="pl-9 h-9 rounded-full text-sm border-black/[0.08] dark:border-white/10 dark:bg-[#1D1E22] dark:text-white"
           />
         </div>
         <Button
           onClick={() => shouldBlockBasic ? openPaywall(isGuestAccount ? 'default' : 'trial_ended') : setIsAdding(true)}
-          className="h-9 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold border-0 shadow-md shadow-rose-500/20 shrink-0"
+          className="h-9 px-4 rounded-full bg-[#222326] hover:bg-[#18181A] text-white dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] text-sm font-semibold border-0 shadow-sm shrink-0"
         >
           <Plus size={14} className="mr-2" /> เพิ่ม Template
         </Button>
@@ -153,7 +153,7 @@ function EmailTemplates() {
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">หมวดหมู่</label>
                     <select value={form.category} onChange={e => setForm({...form, category: e.target.value})}
-                      className="w-full h-9 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] px-3 text-sm text-slate-900 dark:text-white outline-none">
+                      className="w-full h-9 rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1D1E22] px-3 text-sm text-slate-900 dark:text-white outline-none">
                       {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
                     </select>
                   </div>
@@ -172,9 +172,9 @@ function EmailTemplates() {
                 </div>
                 <div className="flex gap-2 pt-1">
                   <Button type="button" variant="ghost" onClick={() => setIsAdding(false)}
-                    className="h-9 px-4 rounded-xl text-sm text-slate-500">ยกเลิก</Button>
+                    className="h-9 px-4 rounded-full text-sm text-slate-500">ยกเลิก</Button>
                   <Button type="submit" disabled={addMutation.isPending}
-                    className="h-9 px-5 rounded-xl bg-rose-600 text-white text-sm border-0">
+                    className="h-9 px-5 rounded-full bg-[#222326] hover:bg-[#18181A] text-white dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] text-sm border-0">
                     {addMutation.isPending ? <Loader2 size={14} className="animate-spin mr-2" /> : null}
                     บันทึก
                   </Button>
@@ -203,7 +203,7 @@ function EmailTemplates() {
           return (
             <motion.div key={t.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
               <Card className={cn(
-                "rounded-[1.5rem] overflow-hidden border-y border-r border-slate-100/80 dark:border-white/[0.06] border-l-4 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-black/30 transition-all duration-300 bg-white/60 dark:bg-[#17171C]/60 backdrop-blur-md group",
+                "rounded-[24px] overflow-hidden border-y border-r border-black/[0.06] dark:border-white/[0.06] border-l-4 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-black/30 transition-all duration-300 bg-[#FAF9F5]/90 dark:bg-[#1D1E22]/80 backdrop-blur-md group",
                 cat.border || "border-l-slate-200"
               )}>
                 <div className="p-4 md:p-5">
@@ -250,7 +250,7 @@ function EmailTemplates() {
                       <div className="px-4 md:px-5 pb-5 border-t border-slate-100/80 dark:border-white/[0.06] pt-4">
                         <pre className="text-[13px] text-slate-600 dark:text-slate-300 whitespace-pre-wrap font-medium leading-relaxed bg-slate-50/80 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] rounded-2xl p-4 shadow-inner">{t.body}</pre>
                         <button onClick={() => handleCopy(t.body, t.id + '-body')}
-                          className="mt-2 flex items-center gap-1.5 text-xs text-rose-600 hover:text-rose-800 font-semibold">
+                          className="mt-2 flex items-center gap-1.5 text-xs text-[#18181A] dark:text-[#FACC15] hover:underline font-semibold">
                           {copiedId === t.id + '-body' ? <Check size={12} /> : <Copy size={12} />}
                           {copiedId === t.id + '-body' ? 'คัดลอกแล้ว!' : 'คัดลอก Body'}
                         </button>
@@ -269,7 +269,7 @@ function EmailTemplates() {
                           <div className="space-y-1">
                             <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">หมวดหมู่</label>
                             <select value={editForm.category} onChange={e => setEditForm({...editForm, category: e.target.value})}
-                              className="w-full h-9 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] px-3 text-sm text-slate-900 dark:text-white outline-none">
+                              className="w-full h-9 rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1D1E22] px-3 text-sm text-slate-900 dark:text-white outline-none">
                               {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
                             </select>
                           </div>
@@ -286,9 +286,9 @@ function EmailTemplates() {
                         </div>
                         <div className="flex gap-2">
                           <Button type="button" variant="ghost" onClick={() => setEditingId(null)}
-                            className="h-9 px-4 rounded-xl text-sm text-slate-500">ยกเลิก</Button>
+                            className="h-9 px-4 rounded-full text-sm text-slate-500">ยกเลิก</Button>
                           <Button onClick={() => handleUpdate(t.id)} disabled={updateMutation.isPending}
-                            className="h-9 px-5 rounded-xl bg-rose-600 text-white text-sm border-0">บันทึก</Button>
+                            className="h-9 px-5 rounded-full bg-[#222326] hover:bg-[#18181A] text-white dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] text-sm border-0">บันทึก</Button>
                         </div>
                       </div>
                     </motion.div>
@@ -354,9 +354,9 @@ function DealCalculator() {
     <div className="space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Inputs */}
-        <div className="lg:col-span-5 space-y-5 bg-white/60 dark:bg-[#17171C]/80 backdrop-blur-xl p-6 rounded-[2rem] border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-black/30 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-rose-400/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
-          <h3 className="text-xs font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-2 relative z-10">
+        <div className="lg:col-span-5 space-y-5 bg-[#FAF9F5]/95 dark:bg-[#1D1E22]/90 backdrop-blur-xl p-6 rounded-[24px] border border-black/[0.07] dark:border-white/10 shadow-lg relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#FACC15]/15 to-transparent rounded-bl-full -z-0 pointer-events-none" />
+          <h3 className="text-xs font-black uppercase tracking-wider text-[#92400E] dark:text-[#FACC15] flex items-center gap-2 relative z-10">
             <Calculator size={14} /> พารามิเตอร์ของดีล
           </h3>
           <div className="space-y-4 relative z-10">
@@ -369,7 +369,7 @@ function DealCalculator() {
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">{f.prefix}</span>
                   <Input type="number" value={f.value} onChange={e => f.setter(e.target.value)}
-                    placeholder={f.placeholder} className="h-12 pl-8 rounded-xl text-base font-bold border border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-white/[0.06] backdrop-blur-md text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500/40 focus:border-rose-400" />
+                    placeholder={f.placeholder} className="h-12 pl-8 rounded-xl text-base font-bold border border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.06] backdrop-blur-md text-slate-900 dark:text-white focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15]" />
                 </div>
               </div>
             ))}
@@ -378,14 +378,14 @@ function DealCalculator() {
                 <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">โอกาสปิด (%)</label>
                 <div className="relative">
                   <Input type="number" min="0" max="100" value={probability} onChange={e => setProbability(e.target.value)}
-                    className="h-12 pr-8 rounded-xl text-base font-bold border border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-white/[0.06] backdrop-blur-md text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500/40 focus:border-rose-400" />
+                    className="h-12 pr-8 rounded-xl text-base font-bold border border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.06] backdrop-blur-md text-slate-900 dark:text-white focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15]" />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
                 </div>
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ระยะเวลา (ด.)</label>
                 <Input type="number" min="1" value={months} onChange={e => setMonths(e.target.value)}
-                  className="h-12 rounded-xl text-base font-bold border border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-white/[0.06] backdrop-blur-md text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500/40 focus:border-rose-400" />
+                  className="h-12 rounded-xl text-base font-bold border border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.06] backdrop-blur-md text-slate-900 dark:text-white focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15]" />
               </div>
             </div>
           </div>
@@ -442,11 +442,11 @@ const TOOLS = [
     icon: Mail,
     title: 'Email Templates',
     subtitle: 'จัดการ template อีเมลสำหรับทุก stage',
-    gradient: 'from-rose-500 to-rose-600',
-    shadowClass: 'shadow-rose-500/30',
+    gradient: 'from-[#222326] to-[#3A3B40]',
+    shadowClass: 'shadow-black/20',
     badges: [
       { label: 'Follow Up', color: 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/40 text-blue-700 dark:text-blue-300' },
-      { label: 'Proposal', color: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300' },
+      { label: 'Proposal', color: 'bg-[#FEF9C3] dark:bg-amber-950/40 border-[#FDE047]/60 dark:border-amber-800/40 text-[#92400E] dark:text-[#FACC15]' },
       { label: 'Closing', color: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/40 text-amber-700 dark:text-amber-300' },
     ],
     desc: 'สร้างและจัดการ email template สำหรับทุกขั้นตอนการขาย พร้อม copy-paste ได้ทันที',
@@ -457,7 +457,7 @@ const TOOLS = [
     icon: Calculator,
     title: 'Deal Calculator',
     subtitle: 'คำนวณกำไร, Margin, ROI และ Forecast',
-    gradient: 'from-emerald-500 to-rose-600',
+    gradient: 'from-emerald-500 to-teal-600',
     shadowClass: 'shadow-emerald-500/30',
     badges: [
       { label: 'ROI Analysis', color: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-300' },
@@ -485,11 +485,11 @@ const TOOLS = [
     icon: HardDrive,
     title: 'คำนวณ RAID',
     subtitle: 'คำนวณพื้นที่ใช้งานได้ vs ความทนทาน',
-    gradient: 'from-amber-500 to-orange-500',
+    gradient: 'from-[#FACC15] to-[#EAB308]',
     shadowClass: 'shadow-amber-500/30',
     badges: [
       { label: 'RAID 0/1/5/6/10', color: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-300' },
-      { label: 'Efficiency %', color: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300' },
+      { label: 'Efficiency %', color: 'bg-[#FEF9C3] dark:bg-amber-950/40 border-[#FDE047]/60 dark:border-amber-800/40 text-[#92400E] dark:text-[#FACC15]' },
     ],
     desc: 'เปรียบเทียบ RAID level ต่างๆ — พื้นที่จริงที่ใช้ได้, fault tolerance และ performance tradeoff',
     component: RaidCalculator,
@@ -499,10 +499,10 @@ const TOOLS = [
     icon: Laptop,
     title: 'คู่มือ Hardware 2026',
     subtitle: 'อ้างอิง spec PC, Server และ Network',
-    gradient: 'from-rose-500 to-rose-500',
-    shadowClass: 'shadow-rose-500/30',
+    gradient: 'from-[#222326] to-[#18181A]',
+    shadowClass: 'shadow-black/25',
     badges: [
-      { label: 'Laptops', color: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300' },
+      { label: 'Laptops', color: 'bg-[#FEF9C3] dark:bg-amber-950/40 border-[#FDE047]/60 dark:border-amber-800/40 text-[#92400E] dark:text-[#FACC15]' },
       { label: 'Servers', color: 'bg-slate-100 dark:bg-white/10 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300' },
       { label: 'Network', color: 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200 dark:border-cyan-800/40 text-cyan-700 dark:text-cyan-300' },
     ],
@@ -514,11 +514,11 @@ const TOOLS = [
     icon: Cloud,
     title: 'คู่มือ Software & Cloud 2026',
     subtitle: 'AWS, Azure, Backup, EDR และ VM',
-    gradient: 'from-orange-500 to-rose-500',
-    shadowClass: 'shadow-orange-500/30',
+    gradient: 'from-amber-500 to-orange-500',
+    shadowClass: 'shadow-amber-500/30',
     badges: [
       { label: 'Cloud/VM', color: 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800/40 text-orange-700 dark:text-orange-300' },
-      { label: 'Security', color: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300' },
+      { label: 'Security', color: 'bg-[#FEF9C3] dark:bg-amber-950/40 border-[#FDE047]/60 dark:border-amber-800/40 text-[#92400E] dark:text-[#FACC15]' },
       { label: 'Backup', color: 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/40 text-blue-700 dark:text-blue-300' },
     ],
     desc: 'ข้อมูลเทรนด์และสเปก Software ระดับ Enterprise ปี 2026 — Cloud Architecture, Zero Trust, EDR, Immutable Backup',
@@ -539,18 +539,18 @@ export default function ToolsPage() {
       className="mesh-bg max-w-[1400px] mx-auto pb-20 px-2 sm:px-4 md:px-6 relative ui-enter"
     >
       {/* Global Ambient Glow for Tools Page */}
-      <div className="absolute top-0 right-0 w-full max-w-3xl h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-rose-300/30 via-rose-100/10 to-transparent -z-10 pointer-events-none blur-3xl" />
-      <div className="absolute top-1/2 left-0 w-full max-w-2xl h-1/2 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-emerald-200/20 via-rose-100/10 to-transparent -z-10 pointer-events-none blur-3xl" />
+      <div className="absolute top-0 right-0 w-full max-w-3xl h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#FACC15]/20 via-amber-100/10 to-transparent -z-10 pointer-events-none blur-3xl" />
+      <div className="absolute top-1/2 left-0 w-full max-w-2xl h-1/2 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-emerald-200/20 via-[#FEF9C3]/15 to-transparent -z-10 pointer-events-none blur-3xl" />
 
       <PageHeader
         icon={Sparkles}
         title="เครื่องมือ"
         description="คำนวณ คาดการณ์ และสร้างเนื้อหา"
-        badge={<span className="text-[10px] font-bold text-rose-500 uppercase tracking-widest mt-1 ml-2">Nova Pipeline</span>}
+        badge={<span className="text-[10px] font-bold text-[#92400E] dark:text-[#FACC15] uppercase tracking-widest mt-1 ml-2">Nova Pipeline</span>}
       />
 
       <label htmlFor="tool-selection" className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200 lg:hidden">เลือกเครื่องมือ</label>
-      <select id="tool-selection" value={activeTab} onChange={e => setActiveTab(e.target.value)} className="mb-5 h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-slate-900 dark:border-white/20 dark:bg-slate-900 dark:text-white lg:hidden">
+      <select id="tool-selection" value={activeTab} onChange={e => setActiveTab(e.target.value)} className="mb-5 h-12 w-full rounded-full border border-black/[0.08] bg-[#FAF9F5] px-4 text-slate-900 dark:border-white/15 dark:bg-[#1D1E22] dark:text-white lg:hidden">
         {TOOLS.map(tool => <option key={tool.key} value={tool.key}>{tool.title}</option>)}
       </select>
       <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
@@ -559,7 +559,7 @@ export default function ToolsPage() {
         <div className="space-y-1">
           {TOOLS.map(tool => {
             const Icon = tool.icon;
-            return <button key={tool.key} type="button" onClick={() => setActiveTab(tool.key)} aria-current={activeTab === tool.key ? 'page' : undefined} className={cn('w-full rounded-xl p-3 text-left transition-colors', activeTab === tool.key ? 'bg-rose-100 text-rose-800 dark:bg-rose-400/15 dark:text-rose-200' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5')}>
+            return <button key={tool.key} type="button" onClick={() => setActiveTab(tool.key)} aria-current={activeTab === tool.key ? 'page' : undefined} className={cn('w-full rounded-2xl p-3 text-left transition-colors cursor-pointer', activeTab === tool.key ? 'bg-[#222326] text-white dark:bg-[#FACC15] dark:text-[#18181A] shadow-sm' : 'text-slate-600 hover:bg-black/[0.04] dark:text-slate-300 dark:hover:bg-white/5')}>
               <span className="flex items-center gap-3 text-sm font-semibold"><Icon size={17} />{tool.title}</span>
               <span className="mt-1 block pl-7 text-xs leading-5 opacity-75">{tool.subtitle}</span>
             </button>;
@@ -575,16 +575,16 @@ export default function ToolsPage() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -16, scale: 0.98 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-lg bg-white/90 dark:bg-[#17171C]/90 backdrop-blur-3xl overflow-hidden relative"
+          className="rounded-[28px] border border-black/[0.08] dark:border-white/10 shadow-lg bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 backdrop-blur-3xl overflow-hidden relative"
         >
           {/* Glass glare effect */}
           <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent z-10" />
 
           <div className={`h-1.5 bg-gradient-to-r ${activeTool.gradient} relative z-10`} />
 
-          <div className="px-5 py-5 md:px-6 border-b border-slate-100 dark:border-white/5 relative bg-gradient-to-b from-white/40 dark:from-white/[0.02] to-transparent">
+          <div className="px-5 py-5 md:px-6 border-b border-black/[0.06] dark:border-white/5 relative bg-gradient-to-b from-white/40 dark:from-white/[0.02] to-transparent">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5 relative z-10">
-              <div className={cn("w-14 h-14 rounded-2xl bg-gradient-to-br flex items-center justify-center text-white shadow-md shrink-0", activeTool.gradient, activeTool.shadowClass || "shadow-rose-500/30")}>
+              <div className={cn("w-14 h-14 rounded-2xl bg-gradient-to-br flex items-center justify-center text-white shadow-md shrink-0", activeTool.gradient, activeTool.shadowClass || "shadow-black/20")}>
                 <activeTool.icon size={26} strokeWidth={2.5} />
               </div>
               <div className="flex-1 min-w-0">

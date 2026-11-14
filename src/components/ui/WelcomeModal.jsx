@@ -20,7 +20,7 @@ const TOUR_STEPS = [
     description: 'คุณกำลังอยู่ใน Sandbox Mode — ข้อมูลตัวอย่างระดับ Enterprise ของบริษัทชั้นนำของไทยพร้อมให้สำรวจแล้ว',
     features: [
       { icon: LayoutDashboard, label: 'Command Center', desc: 'Dashboard real-time พร้อมกราฟวิเคราะห์', color: 'text-blue-500 bg-blue-50' },
-      { icon: Target, label: 'Sales Pipeline', desc: 'Kanban board ลากวางได้', color: 'text-rose-500 bg-rose-50' },
+      { icon: Target, label: 'Sales Pipeline', desc: 'Kanban board ลากวางได้', color: 'text-[#18181A] dark:text-[#FACC15] bg-[#FEF9C3] dark:bg-[#FACC15]/15' },
       { icon: Users, label: 'Customer Intelligence', desc: 'ประเมิน health score อัตโนมัติ', color: 'text-emerald-500 bg-emerald-50' },
       { icon: Bot, label: 'AI Copilot', desc: 'วิเคราะห์ดีลและแนะนำกลยุทธ์', color: 'text-amber-500 bg-amber-50' },
     ],
@@ -102,7 +102,7 @@ export default function WelcomeModal() {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen} className="max-w-lg">
-      <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto rounded-[2rem] border-white/80 bg-white p-0 shadow-2xl dark:border-white/10 dark:bg-[#101522]">
+      <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto rounded-[28px] border-black/[0.06] bg-[#FAF9F5] p-0 shadow-2xl dark:border-white/[0.08] dark:bg-[#1A1B1F]">
           <DialogTitle className="sr-only">{current.title}</DialogTitle>
           <motion.div
             key={step}
@@ -111,7 +111,7 @@ export default function WelcomeModal() {
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
           >
             {/* Gradient header */}
-            <div className="h-2 bg-gradient-to-r from-rose-500 via-rose-500 to-pink-500" />
+            <div className="h-1.5 bg-[#FACC15]" />
 
             {/* Step progress dots */}
             <div className="flex items-center justify-between px-7 pt-5 pb-1">
@@ -122,9 +122,9 @@ export default function WelcomeModal() {
                     className={cn(
                       'h-1.5 rounded-full transition-all duration-300',
                       i === step
-                        ? 'w-6 bg-rose-600'
+                        ? 'w-6 bg-[#222326] dark:bg-[#FACC15]'
                         : i < step
-                          ? 'w-1.5 bg-rose-300'
+                          ? 'w-1.5 bg-[#FACC15]/70'
                           : 'w-1.5 bg-slate-200'
                     )}
                   />
@@ -145,10 +145,10 @@ export default function WelcomeModal() {
               {/* Emoji + Title */}
               <div className="text-center mb-6">
                 <div className="text-5xl mb-4 select-none">{current.emoji}</div>
-                <h2 className="text-xl font-black text-slate-900 tracking-tight mb-1">
+                <h2 className="text-xl font-black text-[#18181A] dark:text-white tracking-tight mb-1">
                   {current.title}
                 </h2>
-                <p className="text-sm font-semibold text-rose-600 mb-3">{current.subtitle}</p>
+                <p className="text-sm font-semibold text-[#5C5E64] dark:text-[#FACC15] mb-3">{current.subtitle}</p>
                 <p className="text-sm text-slate-500 leading-relaxed">{current.description}</p>
               </div>
 
@@ -173,7 +173,7 @@ export default function WelcomeModal() {
               {current.tips && (
                 <div className="space-y-2 mb-6">
                   {current.tips.map((tip, i) => (
-                    <div key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50/60 border border-rose-100/60">
+                    <div key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FEF9C3]/60 dark:bg-[#FACC15]/10 border border-amber-200/70 dark:border-[#FACC15]/20">
                       <p className="text-xs text-slate-700 leading-relaxed font-medium">{tip}</p>
                     </div>
                   ))}
@@ -225,7 +225,7 @@ export default function WelcomeModal() {
                         handleClose();
                         openPaywall('guest_upgrade');
                       }}
-                      className="w-full py-3 rounded-xl font-black text-white bg-gradient-to-r from-rose-600 to-rose-600 hover:from-rose-500 hover:to-rose-500 shadow-lg shadow-rose-500/25 transition-all hover:scale-[1.02] active:scale-95 text-sm"
+                      className="w-full py-3 rounded-full font-black text-[#18181A] bg-[#FACC15] hover:bg-[#EAB308] shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02] active:scale-95 text-sm"
                     >
                       ✨ สมัครสมาชิกฟรี — ย้ายข้อมูลขึ้น Cloud
                     </button>
@@ -240,7 +240,7 @@ export default function WelcomeModal() {
                   <>
                     <button
                       onClick={() => handleCta(current.cta.route)}
-                      className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition-all flex items-center justify-center gap-1.5 active:scale-95"
+                      className="flex-1 py-2.5 rounded-full text-sm font-bold text-[#18181A] bg-[#FACC15] hover:bg-[#EAB308] transition-all flex items-center justify-center gap-1.5 active:scale-95"
                     >
                       {current.cta.label} <ArrowRight size={15} />
                     </button>
@@ -254,7 +254,7 @@ export default function WelcomeModal() {
                 ) : (
                   <button
                     onClick={handleNext}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition-all flex items-center justify-center gap-1.5 active:scale-95"
+                    className="flex-1 py-2.5 rounded-full text-sm font-bold text-white dark:text-[#18181A] bg-[#222326] dark:bg-[#FACC15] hover:bg-[#111214] dark:hover:bg-[#EAB308] transition-all flex items-center justify-center gap-1.5 active:scale-95"
                   >
                     ถัดไป <ArrowRight size={15} />
                   </button>

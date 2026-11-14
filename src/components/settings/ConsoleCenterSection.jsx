@@ -350,7 +350,7 @@ export function ConsoleCenterSection() {
 
   if (!isOwner) {
     return (
-      <Card className="p-8 rounded-xl bg-white dark:bg-[#17171C]/80 border border-slate-100 dark:border-white/10 shadow-xl flex flex-col items-center justify-center text-center">
+      <Card className="p-8 rounded-[28px] bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-slate-100 dark:border-white/10 shadow-xl flex flex-col items-center justify-center text-center">
         <div className="w-16 h-16 bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 rounded-full flex items-center justify-center mb-6">
           <ShieldAlert size={32} />
         </div>
@@ -371,21 +371,21 @@ export function ConsoleCenterSection() {
             label: 'ผู้สมัครใช้งานทั้งหมด',
             value: stats.total,
             icon: Users,
-            gradient: 'from-rose-600 to-rose-700',
-            shadow: 'shadow-rose-600/10'
+            gradient: 'from-[#222326] to-[#18181A]',
+            shadow: 'shadow-black/15'
           },
           {
             label: 'ผู้ใช้ระดับ PRO',
             value: stats.pro,
             icon: Crown,
-            gradient: 'from-amber-500 to-orange-600',
-            shadow: 'shadow-amber-500/10'
+            gradient: 'from-[#EAB308] to-[#CA8A04]',
+            shadow: 'shadow-amber-500/15'
           },
           {
             label: 'กำลังทดลองใช้ (Active)',
             value: stats.trial,
             icon: Sparkles,
-            gradient: 'from-emerald-500 to-rose-600',
+            gradient: 'from-emerald-600 to-emerald-700',
             shadow: 'shadow-emerald-500/10'
           },
           {
@@ -421,7 +421,7 @@ export function ConsoleCenterSection() {
       </div>
 
       {/* Proportion Bar */}
-      <Card className="p-6 rounded-xl bg-white dark:bg-[#17171C]/80 border border-slate-150 dark:border-white/10 shadow-xl dark:shadow-none space-y-4">
+      <Card className="p-6 rounded-[24px] bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-slate-200/80 dark:border-white/10 shadow-xl dark:shadow-none space-y-4">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <h3 className="text-xs font-semibold text-slate-900 dark:text-white">อัตราส่วนประเภทบัญชีผู้ใช้ (Account Classification Ratio)</h3>
@@ -437,14 +437,14 @@ export function ConsoleCenterSection() {
           {stats.pro > 0 && (
             <div
               style={{ width: `${proPct}%` }}
-              className="bg-gradient-to-r from-amber-400 to-orange-500 h-full transition-all duration-500 cursor-help relative group"
+              className="bg-gradient-to-r from-[#FACC15] to-[#EAB308] h-full transition-all duration-500 cursor-help relative group"
               title={`PRO: ${stats.pro} คน (${proPct.toFixed(1)}%)`}
             />
           )}
           {stats.trial > 0 && (
             <div
               style={{ width: `${trialPct}%` }}
-              className="bg-gradient-to-r from-rose-500 to-rose-600 h-full transition-all duration-500 cursor-help"
+              className="bg-gradient-to-r from-[#222326] to-[#3A3C42] h-full transition-all duration-500 cursor-help"
               title={`TRIAL: ${stats.trial} คน (${trialPct.toFixed(1)}%)`}
             />
           )}
@@ -460,11 +460,11 @@ export function ConsoleCenterSection() {
         {/* Legend */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 shadow-sm shadow-orange-500/10" />
+            <div className="w-2.5 h-2.5 rounded-full bg-[#FACC15] shadow-sm shadow-amber-500/10" />
             <span>PRO ({stats.pro} คน)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-rose-500 to-rose-600 shadow-sm shadow-rose-500/10" />
+            <div className="w-2.5 h-2.5 rounded-full bg-[#222326] dark:bg-white/60 shadow-sm" />
             <span>TRIAL ({stats.trial} คน)</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -475,14 +475,14 @@ export function ConsoleCenterSection() {
       </Card>
 
       {/* Main Console Area */}
-      <Card className="p-8 rounded-xl bg-white dark:bg-[#17171C]/80 border border-slate-150 dark:border-white/10 shadow-xl dark:shadow-none space-y-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-rose-400/5 to-transparent rounded-bl-full pointer-events-none" />
+      <Card className="p-8 rounded-[28px] bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-slate-200/80 dark:border-white/10 shadow-xl dark:shadow-none space-y-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/10 to-transparent rounded-bl-full pointer-events-none" />
 
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <Crown className="text-amber-500 fill-current" size={20} />
+              <Crown className="text-[#EAB308] fill-current" size={20} />
               Console Center (ระบบจัดการสมาชิก)
             </h2>
             <p className="text-xs font-bold text-slate-400 dark:text-slate-500 mt-1">
@@ -498,14 +498,14 @@ export function ConsoleCenterSection() {
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder="ค้นหาชื่อ หรือ อีเมลสมาชิก..."
-                className="pl-9 pr-4 h-10 rounded-xl text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-slate-900 dark:text-white"
+                className="pl-9 pr-4 h-10 rounded-full text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]"
               />
             </div>
 
             {/* Add User Button */}
             <Button
               onClick={() => setIsAddModalOpen(true)}
-              className="h-10 px-4 bg-gradient-to-r from-rose-600 to-rose-600 hover:from-rose-500 hover:to-rose-500 text-white font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-rose-500/20 text-xs shrink-0 border-0 cursor-pointer"
+              className="h-10 px-5 bg-[#222326] hover:bg-[#18181A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] font-bold rounded-full flex items-center gap-2 shadow-lg shadow-black/10 text-xs shrink-0 border-0 cursor-pointer"
             >
               <UserPlus size={15} />
               เพิ่มผู้ใช้ใหม่
@@ -514,7 +514,7 @@ export function ConsoleCenterSection() {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex bg-slate-100 dark:bg-white/[0.06] p-1 rounded-xl w-fit relative z-10">
+        <div className="flex bg-slate-100 dark:bg-white/[0.06] p-1 rounded-full w-fit relative z-10">
           {[
             { id: 'all', label: 'ทั้งหมด' },
             { id: 'pro', label: 'Pro/พรีเมียม' },
@@ -525,9 +525,9 @@ export function ConsoleCenterSection() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "px-4 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer",
+                "px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer",
                 activeTab === tab.id
-                  ? "bg-white dark:bg-white/15 text-rose-700 dark:text-rose-300 shadow-sm"
+                  ? "bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] shadow-sm"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               )}
             >
@@ -540,7 +540,7 @@ export function ConsoleCenterSection() {
         <div className="space-y-3 relative z-10">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 text-slate-400 dark:text-slate-500 gap-2">
-              <RefreshCw className="animate-spin text-rose-600" size={24} />
+              <RefreshCw className="animate-spin text-[#92400E] dark:text-[#FACC15]" size={24} />
               <p className="text-xs font-bold">กำลังโหลดรายชื่อผู้ใช้...</p>
             </div>
           ) : filteredProfiles.length === 0 ? (
@@ -578,9 +578,9 @@ export function ConsoleCenterSection() {
                       isSuspended
                         ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-800/40 text-rose-500 dark:text-rose-400'
                         : isUserPro
-                          ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white'
+                          ? 'bg-gradient-to-br from-[#FACC15] to-[#EAB308] text-[#18181A]'
                           : isUserTrial
-                            ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                            ? 'bg-[#FEF9C3] dark:bg-[#FACC15]/20 text-[#92400E] dark:text-[#FACC15]'
                             : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'
                     )}>
                       {(profile.full_name || profile.email || '?').charAt(0).toUpperCase()}
@@ -591,7 +591,7 @@ export function ConsoleCenterSection() {
                           {profile.full_name || 'ไม่ระบุชื่อ'}
                         </span>
                         {isOwnerAccount && (
-                          <span className="text-[8px] font-semibold px-1.5 py-0.5 rounded bg-rose-600 text-white uppercase tracking-wider">
+                          <span className="text-[8px] font-semibold px-2 py-0.5 rounded-full bg-[#222326] dark:bg-[#FACC15] text-[#FACC15] dark:text-[#18181A] uppercase tracking-wider">
                             OWNER 👑
                           </span>
                         )}
@@ -650,7 +650,7 @@ export function ConsoleCenterSection() {
                     ) : (
                       <button
                         onClick={() => setManagedProfile(profile)}
-                        className="h-9 px-3.5 bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all border border-slate-200 dark:border-white/10 shadow-sm active:scale-95 group-hover:border-rose-200 dark:group-hover:border-rose-500/40 group-hover:text-rose-700 dark:group-hover:text-rose-300 cursor-pointer"
+                        className="h-9 px-3.5 bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-bold rounded-full text-xs flex items-center gap-1.5 transition-all border border-slate-200 dark:border-white/10 shadow-sm active:scale-95 group-hover:border-[#222326]/30 dark:group-hover:border-[#FACC15]/40 group-hover:text-[#18181A] dark:group-hover:text-[#FACC15] cursor-pointer"
                       >
                         <Sliders size={13} />
                         จัดการสมาชิก
@@ -666,12 +666,12 @@ export function ConsoleCenterSection() {
 
       {/* 1. Add User Dialog */}
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent className="max-w-md p-8 rounded-xl border border-slate-200 dark:border-white/10 shadow-2xl relative overflow-hidden bg-white dark:bg-[#17171C]">
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-600 to-rose-600" />
+        <DialogContent className="max-w-md p-8 rounded-[28px] border border-slate-200 dark:border-white/10 shadow-2xl relative overflow-hidden bg-[#FAF9F5] dark:bg-[#1A1B1F]">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#222326] via-[#FACC15] to-[#222326]" />
 
           <DialogHeader className="mb-6">
             <DialogTitle className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <UserPlus className="text-rose-600 dark:text-rose-400" size={20} />
+              <UserPlus className="text-[#92400E] dark:text-[#FACC15]" size={20} />
               เพิ่มผู้ใช้งานใหม่
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-medium">
@@ -686,7 +686,7 @@ export function ConsoleCenterSection() {
                 value={addForm.fullName}
                 onChange={e => setAddForm({ ...addForm, fullName: e.target.value })}
                 placeholder="สมชาย มุ่งมั่น"
-                className="h-10 rounded-xl text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-slate-900 dark:text-white"
+                className="h-10 rounded-xl text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white"
                 required
               />
             </div>
@@ -698,7 +698,7 @@ export function ConsoleCenterSection() {
                 value={addForm.email}
                 onChange={e => setAddForm({ ...addForm, email: e.target.value })}
                 placeholder="somchai@example.com"
-                className="h-10 rounded-xl text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-slate-900 dark:text-white"
+                className="h-10 rounded-xl text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white"
                 required
               />
             </div>
@@ -710,7 +710,7 @@ export function ConsoleCenterSection() {
                 value={addForm.password}
                 onChange={e => setAddForm({ ...addForm, password: e.target.value })}
                 placeholder="••••••••"
-                className="h-10 rounded-xl text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-slate-900 dark:text-white"
+                className="h-10 rounded-xl text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white"
                 required
               />
             </div>
@@ -721,7 +721,7 @@ export function ConsoleCenterSection() {
                 <select
                   value={addForm.planType}
                   onChange={e => setAddForm({ ...addForm, planType: e.target.value })}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-xs font-semibold outline-none cursor-pointer text-slate-600 dark:text-slate-300"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-xs font-semibold outline-none cursor-pointer text-slate-600 dark:text-slate-300"
                 >
                   <option value="pro">Pro (พรีเมียม)</option>
                   <option value="trial">Trial (ทดลองใช้)</option>
@@ -735,7 +735,7 @@ export function ConsoleCenterSection() {
                 <select
                   value={addForm.role}
                   onChange={e => setAddForm({ ...addForm, role: e.target.value })}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-xs font-semibold outline-none cursor-pointer text-slate-600 dark:text-slate-300"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-xs font-semibold outline-none cursor-pointer text-slate-600 dark:text-slate-300"
                 >
                   <option value="member">Member</option>
                   <option value="admin">Admin</option>
@@ -752,7 +752,7 @@ export function ConsoleCenterSection() {
                   max="365"
                   value={addForm.trialDays}
                   onChange={e => setAddForm({ ...addForm, trialDays: parseInt(e.target.value) || 3 })}
-                  className="h-10 rounded-xl text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-slate-900 dark:text-white"
+                  className="h-10 rounded-xl text-xs border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white"
                   required
                 />
               </div>
@@ -763,14 +763,14 @@ export function ConsoleCenterSection() {
                 type="button"
                 variant="ghost"
                 onClick={() => setIsAddModalOpen(false)}
-                className="flex-1 h-11 rounded-xl text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                className="flex-1 h-11 rounded-full text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
                 disabled={isAdding}
               >
                 ยกเลิก
               </Button>
               <Button
                 type="submit"
-                className="flex-1 h-11 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold border-0 shadow-lg shadow-rose-500/20 cursor-pointer"
+                className="flex-1 h-11 rounded-full bg-[#222326] hover:bg-[#18181A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] font-bold border-0 shadow-lg shadow-black/10 cursor-pointer"
                 disabled={isAdding}
               >
                 {isAdding ? <Loader2 size={16} className="animate-spin mx-auto" /> : 'สร้างผู้ใช้'}
@@ -830,12 +830,12 @@ export function ConsoleCenterSection() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 h-full w-full sm:w-[460px] bg-white dark:bg-[#17171C] shadow-2xl z-50 flex flex-col border-l border-slate-100 dark:border-white/10"
+              className="fixed top-0 right-0 h-full w-full sm:w-[460px] bg-[#FAF9F5] dark:bg-[#1A1B1F] shadow-2xl z-50 flex flex-col border-l border-slate-100 dark:border-white/10"
             >
               {/* Drawer Header */}
-              <div className="p-6 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02]">
+              <div className="p-6 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-white/60 dark:bg-white/[0.02]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#FEF9C3] dark:bg-[#FACC15]/20 text-[#92400E] dark:text-[#FACC15] flex items-center justify-center">
                     <Sliders size={18} />
                   </div>
                   <div>
@@ -863,7 +863,7 @@ export function ConsoleCenterSection() {
                       : currentManagedProfile.role === 'admin' || currentManagedProfile.plan_type === 'pro'
                         ? "bg-gradient-to-br from-amber-400 to-orange-500"
                         : currentManagedProfile.plan_type === 'trial'
-                          ? "bg-gradient-to-br from-rose-500 to-rose-600"
+                          ? "bg-gradient-to-br from-[#222326] to-[#3A3C42]"
                           : "bg-slate-300 dark:bg-slate-600"
                   )}>
                     {(currentManagedProfile.full_name || currentManagedProfile.email || '?').charAt(0).toUpperCase()}
@@ -896,7 +896,7 @@ export function ConsoleCenterSection() {
                         </span>
                       )}
 
-                      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 uppercase">
+                      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#222326] dark:bg-[#FACC15]/20 text-[#FACC15] uppercase">
                         {currentManagedProfile.role || 'member'}
                       </span>
                     </div>
@@ -933,7 +933,7 @@ export function ConsoleCenterSection() {
                         value={currentManagedProfile.plan_type || 'free'}
                         onChange={e => handleUpdatePlan(currentManagedProfile.id, e.target.value)}
                         disabled={updateSubscription.isPending}
-                        className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-xs font-semibold outline-none cursor-pointer text-slate-800 dark:text-white focus:border-rose-400 focus:ring-2 focus:ring-rose-100 dark:focus:ring-rose-900/30 transition-all"
+                        className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-xs font-semibold outline-none cursor-pointer text-slate-800 dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15] focus:ring-2 focus:ring-[#FEF9C3] dark:focus:ring-[#FACC15]/20 transition-all"
                       >
                         <option value="pro">Pro (พรีเมียม)</option>
                         <option value="trial">Trial (ทดลองใช้)</option>
@@ -949,7 +949,7 @@ export function ConsoleCenterSection() {
                         value={currentManagedProfile.role || 'member'}
                         onChange={e => handleUpdateRole(currentManagedProfile.id, e.target.value)}
                         disabled={updateRole.isPending}
-                        className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-xs font-semibold outline-none cursor-pointer text-slate-800 dark:text-white focus:border-rose-400 focus:ring-2 focus:ring-rose-100 dark:focus:ring-rose-900/30 transition-all"
+                        className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-xs font-semibold outline-none cursor-pointer text-slate-800 dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15] focus:ring-2 focus:ring-[#FEF9C3] dark:focus:ring-[#FACC15]/20 transition-all"
                       >
                         <option value="member">Member (ผู้ใช้ทั่วไป)</option>
                         <option value="admin">Admin (ผู้ควบคุม)</option>
@@ -960,9 +960,9 @@ export function ConsoleCenterSection() {
 
                 {/* Trial Duration Extension (Show only if plan is trial or free/expired and not suspended) */}
                 {currentManagedProfile.plan_type !== 'pro' && currentManagedProfile.plan_type !== 'suspended' && (
-                  <div className="p-5 rounded-2.5xl border border-rose-100 dark:border-rose-900/40 bg-rose-50/30 dark:bg-rose-950/20 space-y-4">
+                  <div className="p-5 rounded-2xl border border-[#FACC15]/40 dark:border-[#FACC15]/25 bg-[#FEF9C3]/40 dark:bg-[#FACC15]/5 space-y-4">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-lg bg-[#222326] dark:bg-[#FACC15] text-[#FACC15] dark:text-[#18181A] flex items-center justify-center">
                         <Calendar size={14} />
                       </div>
                       <div>
@@ -972,9 +972,9 @@ export function ConsoleCenterSection() {
                     </div>
 
                     {/* Current Expire Info */}
-                    <div className="p-3 bg-white dark:bg-[#1B1B22] rounded-xl border border-rose-100/50 dark:border-rose-900/30 flex justify-between items-center text-xs">
+                    <div className="p-3 bg-white dark:bg-[#1D1E22] rounded-xl border border-slate-200/80 dark:border-white/10 flex justify-between items-center text-xs">
                       <span className="text-slate-500 dark:text-slate-400">วันหมดอายุปัจจุบัน:</span>
-                      <span className="font-bold text-rose-700 dark:text-rose-400">
+                      <span className="font-bold text-[#92400E] dark:text-[#FACC15]">
                         {currentManagedProfile.trial_ends_at
                           ? new Date(currentManagedProfile.trial_ends_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })
                           : 'ยังไม่เริ่มทดลองใช้'}
@@ -994,7 +994,7 @@ export function ConsoleCenterSection() {
                             key={btn.label}
                             onClick={() => handleQuickExtendTrial(currentManagedProfile, btn.val)}
                             disabled={updateSubscription.isPending}
-                            className="h-10 bg-white dark:bg-[#1B1B22] hover:bg-rose-600 dark:hover:bg-rose-600 hover:text-white dark:hover:text-white border border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-300 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center justify-center cursor-pointer"
+                            className="h-10 bg-white dark:bg-[#1D1E22] hover:bg-[#222326] dark:hover:bg-[#FACC15] hover:text-white dark:hover:text-[#18181A] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-[#FACC15] rounded-full text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center justify-center cursor-pointer"
                           >
                             {btn.label}
                           </button>
@@ -1011,12 +1011,12 @@ export function ConsoleCenterSection() {
                             type="date"
                             value={customExpiries[currentManagedProfile.id] || managedTrialEndDateString}
                             onChange={e => setCustomExpiries({ ...customExpiries, [currentManagedProfile.id]: e.target.value })}
-                            className="w-full h-11 px-3 border border-slate-200 dark:border-white/10 rounded-xl text-xs outline-none bg-white dark:bg-[#1B1B22] text-slate-800 dark:text-white focus:border-rose-400 transition-all cursor-pointer"
+                            className="w-full h-11 px-3 border border-slate-200 dark:border-white/10 rounded-xl text-xs outline-none bg-white dark:bg-[#1D1E22] text-slate-800 dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15] transition-all cursor-pointer"
                           />
                         </div>
                         {customExpiries[currentManagedProfile.id] && customExpiries[currentManagedProfile.id] !== managedTrialEndDateString && (
                           <Button
-                            className="h-11 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shrink-0 border-0 flex items-center gap-1.5 cursor-pointer"
+                            className="h-11 px-4 bg-[#222326] hover:bg-[#18181A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] font-bold rounded-full shrink-0 border-0 flex items-center gap-1.5 cursor-pointer"
                             onClick={() => handleCustomExpirySave(currentManagedProfile.id)}
                             disabled={updateSubscription.isPending}
                           >

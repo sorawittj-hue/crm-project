@@ -27,9 +27,9 @@ export default function DateRangePicker({ value, onChange, customFrom, customTo,
     <div className="relative">
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-2 h-9 px-4 rounded-xl bg-white/80 dark:bg-white/[0.06] backdrop-blur-md border border-slate-200/80 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-rose-300 dark:hover:border-rose-500/40 hover:text-rose-600 dark:hover:text-rose-400 transition-all shadow-sm cursor-pointer"
+        className="flex items-center gap-2 h-9 px-4 rounded-full bg-white/90 dark:bg-white/[0.06] backdrop-blur-md border border-black/[0.08] dark:border-white/10 text-xs font-bold text-[#18181A] dark:text-slate-200 hover:border-[#222326]/40 dark:hover:border-[#FACC15]/50 transition-all shadow-sm cursor-pointer"
       >
-        <CalendarDays size={13} className="text-rose-500" />
+        <CalendarDays size={13} className="text-[#222326] dark:text-[#FACC15]" />
         {value === 'custom' && customFrom && customTo
           ? `${customFrom} — ${customTo}`
           : current.label
@@ -46,7 +46,7 @@ export default function DateRangePicker({ value, onChange, customFrom, customTo,
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 4, scale: 0.97 }}
               transition={{ duration: 0.15 }}
-              className="absolute right-0 top-11 z-50 bg-white/95 dark:bg-[#17171C]/95 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-2xl shadow-slate-900/10 dark:shadow-black/40 p-3 min-w-[200px]"
+              className="absolute right-0 top-11 z-50 bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/10 rounded-2xl shadow-2xl shadow-black/15 dark:shadow-black/50 p-3 min-w-[200px]"
             >
               <div className="grid grid-cols-2 gap-1.5 mb-2">
                 {PRESETS.filter(p => p.id !== 'custom').map(preset => (
@@ -56,8 +56,8 @@ export default function DateRangePicker({ value, onChange, customFrom, customTo,
                     className={cn(
                       'px-3 py-2 rounded-xl text-xs font-bold transition-all text-left cursor-pointer',
                       value === preset.id
-                        ? 'bg-gradient-to-r from-rose-600 to-rose-600 text-white shadow-md shadow-rose-500/20'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-300'
+                        ? 'bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] shadow-md shadow-black/10'
+                        : 'text-[#5C5E64] dark:text-slate-400 hover:bg-[#F6F5F0] dark:hover:bg-white/[0.06] hover:text-[#18181A] dark:hover:text-white'
                     )}
                   >
                     {preset.label}
@@ -65,26 +65,26 @@ export default function DateRangePicker({ value, onChange, customFrom, customTo,
                 ))}
               </div>
 
-              <div className="border-t border-slate-100 dark:border-white/[0.06] pt-2 mt-1">
+              <div className="border-t border-black/[0.06] dark:border-white/[0.06] pt-2 mt-1">
                 <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 px-1">กำหนดเอง</p>
                 <div className="space-y-1.5">
                   <input
                     type="date"
                     value={customFrom || ''}
                     onChange={e => { onChange('custom'); onCustomChange?.('from', e.target.value); }}
-                    className="w-full h-8 px-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.05] outline-none focus:border-rose-400 transition-colors"
+                    className="w-full h-8 px-2 rounded-xl border border-black/[0.08] dark:border-white/10 text-xs font-semibold text-[#18181A] dark:text-slate-200 bg-white dark:bg-white/[0.05] outline-none focus:border-[#222326] dark:focus:border-[#FACC15] transition-colors"
                   />
                   <input
                     type="date"
                     value={customTo || ''}
                     onChange={e => { onChange('custom'); onCustomChange?.('to', e.target.value); }}
-                    className="w-full h-8 px-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.05] outline-none focus:border-rose-400 transition-colors"
+                    className="w-full h-8 px-2 rounded-xl border border-black/[0.08] dark:border-white/10 text-xs font-semibold text-[#18181A] dark:text-slate-200 bg-white dark:bg-white/[0.05] outline-none focus:border-[#222326] dark:focus:border-[#FACC15] transition-colors"
                   />
                 </div>
                 {value === 'custom' && (
                   <button
                     onClick={() => setOpen(false)}
-                    className="mt-2 w-full py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                    className="mt-2 w-full py-1.5 rounded-full bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] text-xs font-bold transition-colors cursor-pointer"
                   >
                     ยืนยัน
                   </button>

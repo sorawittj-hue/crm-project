@@ -56,12 +56,12 @@ export default function AIFollowUpModal({ open, onOpenChange, deal }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden bg-white/95 backdrop-blur-3xl border-0 shadow-2xl rounded-[2rem] relative">
-        <div className="h-1.5 bg-gradient-to-r from-rose-600 via-rose-600 to-rose-600" />
+      <DialogContent className="max-w-lg p-0 overflow-hidden backdrop-blur-3xl border border-black/[0.06] dark:border-white/[0.08] shadow-2xl rounded-[28px] relative">
+        <div className="h-1.5 bg-[#FACC15]" />
         <div className="p-7">
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-600 to-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/20">
+              <div className="w-10 h-10 rounded-full bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] flex items-center justify-center shadow-md shadow-black/10">
                 <Bot size={20} />
               </div>
               <div>
@@ -88,8 +88,8 @@ export default function AIFollowUpModal({ open, onOpenChange, deal }) {
                     onClick={() => handleSelectTemplate(t.type)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all border ${
                       templateType === t.type
-                        ? 'bg-gradient-to-r from-rose-600 to-rose-600 text-white border-transparent shadow-md shadow-rose-500/20'
-                        : 'bg-slate-50 text-slate-600 border-slate-200/80 hover:bg-rose-50 hover:text-rose-700'
+                        ? 'bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] border-transparent shadow-md shadow-black/10'
+                        : 'bg-white dark:bg-white/[0.05] text-[#5C5E64] dark:text-slate-300 border-black/[0.08] dark:border-white/10 hover:bg-[#FEF9C3]/60 dark:hover:bg-white/10 hover:text-[#18181A] dark:hover:text-white'
                     }`}
                   >
                     {t.label}
@@ -104,10 +104,10 @@ export default function AIFollowUpModal({ open, onOpenChange, deal }) {
                 rows={7}
                 value={messageDraft}
                 onChange={e => setMessageDraft(e.target.value)}
-                className="bg-slate-50/70 border-slate-200/80 rounded-2xl text-xs font-medium leading-relaxed p-4 focus:bg-white focus:border-rose-400"
+                className="bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 rounded-2xl text-xs font-medium text-[#18181A] dark:text-white leading-relaxed p-4 focus:border-[#222326] dark:focus:border-[#FACC15]"
               />
               {isGenerating && (
-                <div className="absolute inset-0 bg-white/80 backdrop-blur-sm rounded-2xl flex items-center justify-center gap-2 text-rose-600 text-xs font-bold">
+                <div className="absolute inset-0 bg-[#FAF9F5]/85 dark:bg-[#1A1B1F]/85 backdrop-blur-sm rounded-2xl flex items-center justify-center gap-2 text-[#18181A] dark:text-[#FACC15] text-xs font-bold">
                   <RefreshCw size={16} className="animate-spin" />
                   กำลังเรียบเรียงข้อความใหม่...
                 </div>
@@ -121,7 +121,7 @@ export default function AIFollowUpModal({ open, onOpenChange, deal }) {
               <Button
                 type="button"
                 onClick={handleCopy}
-                className="bg-gradient-to-r from-emerald-500 to-rose-600 hover:from-emerald-600 hover:to-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-500/20 flex items-center gap-1.5"
+                className="bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] rounded-full text-xs font-bold shadow-md shadow-black/15 flex items-center gap-1.5"
               >
                 {copied ? <Check size={15} /> : <Copy size={15} />}
                 {copied ? 'คัดลอกข้อความแล้ว!' : 'คัดลอกข้อความนำไปใช้'}

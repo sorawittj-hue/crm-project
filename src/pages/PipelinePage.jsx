@@ -342,8 +342,8 @@ export default function PipelinePage() {
       className="mesh-bg max-w-[1600px] mx-auto space-y-6 pb-20 px-2 sm:px-4 md:px-6 mt-4 relative overflow-hidden ui-enter"
     >
       {/* Ambient Glowing Orbs */}
-      <div className="absolute top-[-5%] left-[-10%] w-[50%] h-[600px] rounded-full bg-rose-500/10 blur-[130px] pointer-events-none" />
-      <div className="absolute top-[20%] right-[-5%] w-[40%] h-[500px] rounded-full bg-rose-500/10 blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-5%] left-[-10%] w-[50%] h-[600px] rounded-full bg-[#FACC15]/10 blur-[130px] pointer-events-none" />
+      <div className="absolute top-[20%] right-[-5%] w-[40%] h-[500px] rounded-full bg-amber-300/10 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[20%] w-[30%] h-[400px] rounded-full bg-amber-400/5 blur-[100px] pointer-events-none" />
       
       {/* HEADER */}
@@ -358,35 +358,35 @@ export default function PipelinePage() {
               aria-label="ค้นหาดีล" placeholder="ค้นหาดีล บริษัท หรือผู้ติดต่อ..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 h-11 w-full rounded-2xl border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.05] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#1B1B22] focus:border-rose-400 shadow-sm transition-all"
+              className="pl-10 h-11 w-full rounded-full border-black/[0.08] dark:border-white/10 bg-white/80 dark:bg-white/[0.05] text-[#18181A] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#1D1E22] focus:border-[#222326] dark:focus:border-[#FACC15] shadow-sm transition-all"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
                 aria-label="ล้างคำค้นหา"
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-700 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 hover:text-[#18181A] dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
               >
                 <X size={14} />
               </button>
             )}
             {searchTerm !== debouncedSearchTerm && (
-              <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 text-rose-500 animate-spin" size={15} />
+              <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 text-[#222326] dark:text-[#FACC15] animate-spin" size={15} />
             )}
           </div>
         }
       >
-          <div className="flex bg-white/70 dark:bg-white/[0.06] backdrop-blur-sm p-1 rounded-2xl border border-slate-200/80 dark:border-white/10 mr-2 shadow-xs">
+          <div className="flex bg-[#FAF9F5]/90 dark:bg-white/[0.06] backdrop-blur-sm p-1 rounded-full border border-black/[0.08] dark:border-white/10 mr-2 shadow-xs">
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               aria-pressed={boardType === 'pipeline'}
               onClick={() => setBoardType('pipeline')}
               className={cn(
-                'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
                 boardType === 'pipeline'
-                  ? 'bg-rose-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-white/10'
+                  ? 'bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] shadow-sm'
+                  : 'text-[#5C5E64] dark:text-slate-400 hover:text-[#18181A] dark:hover:text-white hover:bg-white/80 dark:hover:bg-white/10'
               )}
             >
               <Briefcase size={14} /> Pipeline
@@ -397,27 +397,27 @@ export default function PipelinePage() {
               aria-pressed={boardType === 'renewals'}
               onClick={() => setBoardType('renewals')}
               className={cn(
-                'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
                 boardType === 'renewals'
                   ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-white/10'
+                  : 'text-[#5C5E64] dark:text-slate-400 hover:text-[#18181A] dark:hover:text-white hover:bg-white/80 dark:hover:bg-white/10'
               )}
             >
               <Calendar size={14} /> Renewals
             </motion.button>
           </div>
 
-          <div className="flex bg-white/70 dark:bg-white/[0.06] backdrop-blur-sm p-1 rounded-2xl border border-slate-200/80 dark:border-white/10 mr-2 shadow-xs">
+          <div className="flex bg-[#FAF9F5]/90 dark:bg-white/[0.06] backdrop-blur-sm p-1 rounded-full border border-black/[0.08] dark:border-white/10 mr-2 shadow-xs">
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               aria-pressed={viewMode === 'kanban'}
               onClick={() => setViewMode('kanban')}
               className={cn(
-                'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
                 viewMode === 'kanban'
-                  ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
+                  ? 'bg-white dark:bg-white/15 text-[#18181A] dark:text-white shadow-sm'
+                  : 'text-[#5C5E64] dark:text-slate-400 hover:text-[#18181A] dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
               )}
             >
               <LayoutGrid size={14} /> Kanban
@@ -428,10 +428,10 @@ export default function PipelinePage() {
               aria-pressed={viewMode === 'list'}
               onClick={() => setViewMode('list')}
               className={cn(
-                'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
                 viewMode === 'list'
-                  ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
+                  ? 'bg-white dark:bg-white/15 text-[#18181A] dark:text-white shadow-sm'
+                  : 'text-[#5C5E64] dark:text-slate-400 hover:text-[#18181A] dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
               )}
             >
               <List size={14} /> List
@@ -442,10 +442,10 @@ export default function PipelinePage() {
           <button
             onClick={() => setMyDealsOnly(v => !v)}
             className={cn(
-              'h-10 px-4 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer',
+              'h-10 px-4 rounded-full text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer',
               myDealsOnly
-                ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60 shadow-xs'
-                : 'bg-white/70 dark:bg-white/[0.06] text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/10 hover:bg-white dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white shadow-xs'
+                ? 'bg-[#FEF9C3] dark:bg-[#FACC15]/15 text-[#18181A] dark:text-[#FACC15] border-amber-300 dark:border-[#FACC15]/40 shadow-xs'
+                : 'bg-white/80 dark:bg-white/[0.06] text-[#5C5E64] dark:text-slate-400 border-black/[0.08] dark:border-white/10 hover:bg-white dark:hover:bg-white/10 hover:text-[#18181A] dark:hover:text-white shadow-xs'
             )}
           >
             <User size={14} /> ดีลของฉัน
@@ -478,7 +478,7 @@ export default function PipelinePage() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 8 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 mt-1.5 w-56 bg-white dark:bg-[#17171C] border border-slate-200/80 dark:border-white/10 rounded-xl shadow-xl py-1.5 z-50 origin-top-right backdrop-blur-xl"
+                    className="absolute right-0 mt-1.5 w-56 bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-black/[0.08] dark:border-white/10 rounded-2xl shadow-xl py-1.5 z-50 origin-top-right backdrop-blur-xl"
                   >
                     <button
                       onClick={() => {
@@ -490,7 +490,7 @@ export default function PipelinePage() {
                           setQuickError(null);
                         }
                       }}
-                      className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-white/[0.06] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full text-left px-3.5 py-2.5 hover:bg-black/5 dark:hover:bg-white/[0.06] text-xs font-semibold text-[#18181A] dark:text-slate-300 flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <Zap size={12} className="text-amber-500 fill-amber-500" />
                       <span>Quick Add (บันทึกด่วน)</span>
@@ -504,9 +504,9 @@ export default function PipelinePage() {
                           setIsScanOpen(true);
                         }
                       }}
-                      className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-white/[0.06] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full text-left px-3.5 py-2.5 hover:bg-black/5 dark:hover:bg-white/[0.06] text-xs font-semibold text-[#18181A] dark:text-slate-300 flex items-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Sliders size={12} className="text-rose-500" />
+                      <Sliders size={12} className="text-[#222326] dark:text-[#FACC15]" />
                       <span>สแกนใบเสนอราคา (PDF)</span>
                     </button>
                     <button
@@ -518,9 +518,9 @@ export default function PipelinePage() {
                           setIsVoiceModalOpen(true);
                         }
                       }}
-                      className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-white/[0.06] text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full text-left px-3.5 py-2.5 hover:bg-black/5 dark:hover:bg-white/[0.06] text-xs font-semibold text-[#18181A] dark:text-slate-300 flex items-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Mic size={12} className="text-rose-500" />
+                      <Mic size={12} className="text-[#222326] dark:text-[#FACC15]" />
                       <span>สั่งงานด้วยเสียง (Voice)</span>
                     </button>
                   </motion.div>
@@ -531,7 +531,7 @@ export default function PipelinePage() {
 
           <Button
             onClick={() => shouldBlockBasic ? openPaywall(isGuestAccount ? 'default' : 'trial_ended') : setIsAddModalOpen(true)}
-            className="h-10 px-5 rounded-xl bg-gradient-to-r from-rose-600 via-rose-600 to-rose-600 hover:from-rose-500 hover:via-rose-500 hover:to-rose-500 text-white text-sm font-bold shadow-[0_8px_20px_rgba(215, 47, 89,0.3)] hover:shadow-[0_12px_25px_rgba(215, 47, 89,0.4)] border-0 flex items-center gap-2 transition-all duration-300 ring-1 ring-white/20 group ml-auto"
+            className="h-10 px-5 rounded-full bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] text-sm font-bold shadow-md shadow-black/15 border-0 flex items-center gap-2 transition-all duration-300 group ml-auto"
           >
             <Plus size={16} strokeWidth={3} className="transition-transform duration-300 group-hover:rotate-90" /> เพิ่มดีลใหม่
           </Button>
@@ -541,7 +541,7 @@ export default function PipelinePage() {
 
       {/* QUICK ADD DIALOG */}
       <Dialog open={isQuickAddOpen} onOpenChange={(v) => { setIsQuickAddOpen(v); if (!v) { setQuickDeal({ company: '', title: '', value: '', expected_close_date: '' }); setQuickError(null); } }}>
-        <DialogContent className="max-w-sm p-0 overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#17171C]">
+        <DialogContent className="max-w-sm p-0 overflow-hidden rounded-[28px] border border-black/[0.06] dark:border-white/[0.08] bg-[#FAF9F5] dark:bg-[#1A1B1F]">
           {/* Amber top ribbon */}
           <div className="h-1.5 bg-gradient-to-r from-amber-400 to-orange-500" />
           <div className="p-6">
@@ -582,7 +582,7 @@ export default function PipelinePage() {
                   type="date"
                   value={quickDeal.expected_close_date}
                   onChange={e => setQuickDeal(q => ({ ...q, expected_close_date: e.target.value }))}
-                  className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.05] px-3 outline-none focus:border-amber-400 focus:bg-white dark:focus:bg-[#1B1B22] transition-all text-sm font-semibold text-slate-900 dark:text-white"
+                  className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.05] px-3 outline-none focus:border-amber-400 focus:bg-white dark:focus:bg-[#1D1E22] transition-all text-sm font-semibold text-slate-900 dark:text-white"
                 />
               </div>
               {quickError && (
@@ -681,38 +681,38 @@ export default function PipelinePage() {
         className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3"
       >
         {/* Active Pipeline */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg dark:border-white/10 dark:bg-[#17171C]/90 card-glow-overlay card-lift depth-2">
+        <div className="rounded-[24px] border border-black/[0.06] bg-[#FAF9F5]/90 backdrop-blur-xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg dark:border-white/[0.08] dark:bg-[#1A1B1F]/90 card-glow-overlay card-lift depth-2">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">มูลค่าดีลที่กำลังดำเนินการ</p>
-              <p className="mt-1 text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+              <p className="mt-1 text-2xl font-black tracking-tight text-[#18181A] dark:text-white">
                 {new Intl.NumberFormat('th-TH', { notation: 'compact', maximumFractionDigits: 1 }).format(pipelinePulse.activeValue)}
                 <span className="ml-1 text-xs font-bold text-slate-400">THB</span>
               </p>
               <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{pipelinePulse.activeCount} ดีลที่เปิดอยู่</p>
             </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FEF9C3] text-[#18181A] dark:bg-[#FACC15]/15 dark:text-[#FACC15]">
               <TrendingUp size={18} aria-hidden="true" />
             </div>
           </div>
         </div>
 
         {/* ดีลในมุมมองนี้ */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg dark:border-white/10 dark:bg-[#17171C]/90 card-glow-overlay card-lift depth-2">
+        <div className="rounded-[24px] border border-black/[0.06] bg-[#FAF9F5]/90 backdrop-blur-xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg dark:border-white/[0.08] dark:bg-[#1A1B1F]/90 card-glow-overlay card-lift depth-2">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">ดีลในมุมมองนี้</p>
-              <p className="mt-1 text-2xl font-black tracking-tight text-slate-900 dark:text-white">{filteredDeals.length}</p>
+              <p className="mt-1 text-2xl font-black tracking-tight text-[#18181A] dark:text-white">{filteredDeals.length}</p>
               <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">ดีลที่ตรงกับตัวกรอง</p>
             </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">
               <Briefcase size={18} aria-hidden="true" />
             </div>
           </div>
         </div>
 
         {/* ดีลที่ควรติดตาม */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg dark:border-white/10 dark:bg-[#17171C]/90 card-glow-overlay card-lift depth-2">
+        <div className="rounded-[24px] border border-black/[0.06] bg-[#FAF9F5]/90 backdrop-blur-xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg dark:border-white/[0.08] dark:bg-[#1A1B1F]/90 card-glow-overlay card-lift depth-2">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">ดีลที่ควรติดตาม</p>
@@ -734,43 +734,43 @@ export default function PipelinePage() {
 
       {/* ADD ASSET MODAL */}
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent className="max-w-4xl lg:max-w-5xl p-0 border border-slate-200/80 dark:border-white/10 shadow-2xl overflow-hidden rounded-[2rem] bg-white/95 dark:bg-[#17171C]/95 backdrop-blur-2xl">
-          {/* Top Gradient Ribbon */}
-          <div className="h-2 bg-gradient-to-r from-rose-600 via-rose-600 to-rose-600" />
+        <DialogContent className="max-w-4xl lg:max-w-5xl p-0 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl overflow-hidden rounded-[28px] bg-[#FAF9F5]/98 dark:bg-[#1A1B1F]/98 backdrop-blur-2xl">
+          {/* Top Ribbon */}
+          <div className="h-1.5 bg-[#FACC15]" />
           
           <div className="p-8 overflow-y-auto max-h-[88vh]">
-            <div className="flex items-center gap-4 mb-6 pb-5 border-b border-rose-100/50">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-50 to-rose-50 border border-rose-100 flex items-center justify-center shrink-0 shadow-sm shadow-rose-500/5">
-                <Plus size={22} className="text-rose-600" />
+            <div className="flex items-center gap-4 mb-6 pb-5 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <div className="w-12 h-12 rounded-full bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center shrink-0 shadow-sm">
+                <Plus size={22} className="text-[#FACC15] dark:text-[#18181A]" />
               </div>
               <div>
-                <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <h2 className="text-xl font-black text-[#18181A] dark:text-white tracking-tight flex items-center gap-2">
                   เพิ่มดีลการขายใหม่ 
-                  <Sparkles size={16} className="text-amber-400 fill-amber-400/10" />
+                  <Sparkles size={16} className="text-[#FACC15] fill-[#FACC15]/20" />
                 </h2>
                 <p className="text-xs text-slate-400 font-semibold mt-0.5">กรอกรายละเอียดดีลการขายและรับคำแนะนำเชิงกลยุทธ์จาก AI ทันที</p>
               </div>
             </div>
 
             {/* Wizard Steps Header */}
-            <div className="flex items-center gap-6 border-b border-rose-100/50 pb-4 mb-6">
+            <div className="flex items-center gap-6 border-b border-black/[0.06] dark:border-white/[0.08] pb-4 mb-6">
               <button
                 type="button"
                 onClick={() => setFormTab('details')}
                 className={cn(
                   "flex items-center gap-2 pb-2 text-sm font-bold relative transition-all duration-200",
-                  formTab === 'details' ? "text-rose-600" : "text-slate-400 hover:text-slate-600"
+                  formTab === 'details' ? "text-[#18181A] dark:text-[#FACC15]" : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 )}
               >
                 <div className={cn(
                   "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200",
-                  formTab === 'details' ? "bg-rose-600 text-white" : "bg-slate-100 text-slate-500"
+                  formTab === 'details' ? "bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A]" : "bg-slate-100 dark:bg-white/10 text-slate-500"
                 )}>
                   1
                 </div>
                 <span>ข้อมูลดีลหลัก</span>
                 {formTab === 'details' && (
-                  <motion.div layoutId="activeTabUnderline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-rose-600 rounded-full" />
+                  <motion.div layoutId="activeTabUnderline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FACC15] rounded-full" />
                 )}
               </button>
               <button
@@ -778,7 +778,7 @@ export default function PipelinePage() {
                 onClick={() => setFormTab('contact')}
                 className={cn(
                   "flex items-center gap-2 pb-2 text-sm font-bold relative transition-all duration-200",
-                  formTab === 'contact' ? "text-rose-600" : "text-slate-400 hover:text-slate-600"
+                  formTab === 'contact' ? "text-[#18181A] dark:text-[#FACC15]" : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 )}
               >
                 <div className={cn(
@@ -808,16 +808,16 @@ export default function PipelinePage() {
                       className="space-y-5"
                     >
                       {/* Customer Selector / Linkage */}
-                      <div className="space-y-1.5 bg-slate-50/50 p-4 rounded-2xl border border-rose-100/50 relative z-50">
+                      <div className="space-y-1.5 bg-white/80 dark:bg-white/[0.03] p-4 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] relative z-50">
                         {newDeal.customer_id ? (
-                          <div className="bg-gradient-to-br from-rose-50/80 to-rose-50/80 border border-rose-100 rounded-2xl p-4 flex items-center justify-between gap-4 shadow-sm shadow-rose-500/5 transition-all duration-300">
+                          <div className="bg-[#FEF9C3]/60 dark:bg-[#FACC15]/10 border border-amber-200 dark:border-[#FACC15]/25 rounded-2xl p-4 flex items-center justify-between gap-4 shadow-sm transition-all duration-300">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white font-black text-sm shadow-sm shadow-rose-500/20">
+                              <div className="w-10 h-10 rounded-full bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center text-white dark:text-[#18181A] font-black text-sm shadow-sm">
                                 {(customers.find(c => c.id === newDeal.customer_id)?.name || 'C').charAt(0).toUpperCase()}
                               </div>
                               <div>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">ลูกค้าที่เชื่อมโยง</p>
-                                <p className="text-sm font-extrabold text-slate-900 leading-tight mt-1">
+                                <p className="text-sm font-extrabold text-[#18181A] dark:text-white leading-tight mt-1">
                                   {customers.find(c => c.id === newDeal.customer_id)?.name || 'ไม่พบบัญชีลูกค้า'}
                                 </p>
                                 <p className="text-xs text-slate-500 font-semibold mt-0.5 leading-none">
@@ -840,7 +840,7 @@ export default function PipelinePage() {
                                   contact_email: '',
                                 }));
                               }}
-                              className="h-8 px-2.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 border-rose-100/50 hover:border-rose-100 text-xs font-bold border transition-all"
+                              className="h-8 px-2.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 border-black/[0.08] hover:border-rose-200 text-xs font-bold border transition-all"
                             >
                               ยกเลิกเชื่อมโยง
                             </Button>
@@ -863,7 +863,7 @@ export default function PipelinePage() {
                                 }}
                                 onClick={() => setIsCustomerDropdownOpen(true)}
                                 onFocus={() => setIsCustomerDropdownOpen(true)}
-                                className="w-full h-11 rounded-xl border border-rose-100 bg-white pl-10 pr-10 outline-none focus:border-rose-400 transition-all text-sm font-semibold cursor-pointer"
+                                className="w-full h-11 rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.05] pl-10 pr-10 outline-none focus:border-[#222326] dark:focus:border-[#FACC15] transition-all text-sm font-semibold cursor-pointer"
                               />
                               <button
                                 type="button"
@@ -880,7 +880,7 @@ export default function PipelinePage() {
                             {isCustomerDropdownOpen && (
                               <>
                                 <div className="fixed inset-0 z-10" onClick={() => setIsCustomerDropdownOpen(false)} />
-                                <div className="absolute left-0 right-0 mt-2 max-h-56 overflow-y-auto bg-white border border-rose-100 rounded-xl shadow-2xl z-50 py-2 custom-scrollbar">
+                                <div className="absolute left-0 right-0 mt-2 max-h-56 overflow-y-auto bg-[#FAF9F5] dark:bg-[#1D1E22] border border-black/[0.08] dark:border-white/10 rounded-xl shadow-2xl z-50 py-2 custom-scrollbar">
                                   {filteredCustomers.length === 0 ? (
                                     <div className="px-4 py-6 text-sm text-slate-400 text-center font-medium flex flex-col items-center gap-2">
                                       <span>ไม่มีชื่อลูกค้านี้ในระบบ</span>
@@ -904,14 +904,14 @@ export default function PipelinePage() {
                                             contact_email: c.email || '',
                                           }));
                                         }}
-                                        className="w-full text-left px-4 py-2.5 hover:bg-rose-50 text-xs font-semibold text-slate-700 flex flex-col gap-0.5 border-b border-slate-50 last:border-0 transition-colors"
+                                        className="w-full text-left px-4 py-2.5 hover:bg-[#FEF9C3]/60 dark:hover:bg-white/[0.06] text-xs font-semibold text-slate-700 dark:text-slate-200 flex flex-col gap-0.5 border-b border-black/[0.04] dark:border-white/[0.04] last:border-0 transition-colors"
                                       >
                                         <div className="flex items-center gap-2">
-                                          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-rose-100 to-rose-100 flex items-center justify-center text-[10px] font-bold text-rose-700">
+                                          <div className="w-6 h-6 rounded-full bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center text-[10px] font-bold text-white dark:text-[#18181A]">
                                             {(c.name || 'C').charAt(0).toUpperCase()}
                                           </div>
                                           <div>
-                                            <span className="text-slate-900 font-bold text-sm block leading-none">{c.name}</span>
+                                            <span className="text-[#18181A] dark:text-white font-bold text-sm block leading-none">{c.name}</span>
                                             {c.company && <span className="text-slate-500 text-xs block mt-1 leading-none">{c.company}</span>}
                                           </div>
                                         </div>
@@ -969,7 +969,7 @@ export default function PipelinePage() {
                                   customer_id: matched ? matched.id : "",
                                 });
                               }}
-                              className="h-11 pl-10 rounded-xl border-rose-100 bg-slate-50 text-sm font-bold focus:bg-white focus:border-rose-400"
+                              className="h-11 pl-10 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.05] text-sm font-bold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]"
                             />
                           </div>
                         </div>
@@ -977,7 +977,7 @@ export default function PipelinePage() {
                           <label className="text-xs font-bold text-slate-500">มูลค่าดีล (บาท) *</label>
                           <div className="relative">
                             <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-                              <DollarSign size={16} className="text-rose-500" />
+                              <DollarSign size={16} className="text-[#222326] dark:text-[#FACC15]" />
                             </span>
                             <Input
                               required
@@ -985,7 +985,7 @@ export default function PipelinePage() {
                               placeholder="0"
                               value={newDeal.value}
                               onChange={(e) => setNewDeal({...newDeal, value: e.target.value})}
-                              className="h-11 pl-10 rounded-xl border-rose-100 bg-slate-50 text-sm font-black focus:bg-white text-rose-700 focus:border-rose-400"
+                              className="h-11 pl-10 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.05] text-sm font-black text-[#18181A] dark:text-[#FACC15] focus:border-[#222326] dark:focus:border-[#FACC15]"
                             />
                           </div>
                         </div>
@@ -999,7 +999,7 @@ export default function PipelinePage() {
                             { id: 'lead', label: 'ลูกค้าใหม่', color: 'bg-slate-400', activeBg: 'bg-slate-100 border-slate-400 text-slate-900' },
                             { id: 'contact', label: 'นัดเจอ', color: 'bg-amber-500', activeBg: 'bg-amber-50 border-amber-500 text-amber-900' },
                             { id: 'proposal', label: 'เสนอราคา', color: 'bg-sky-500', activeBg: 'bg-sky-50 border-sky-500 text-sky-900' },
-                            { id: 'negotiation', label: 'กำลังปิด', color: 'bg-rose-500', activeBg: 'bg-rose-50 border-rose-500 text-rose-900' },
+                            { id: 'negotiation', label: 'กำลังปิด', color: 'bg-[#FACC15]', activeBg: 'bg-[#FEF9C3] border-amber-500 text-[#18181A]' },
                             { id: 'won', label: 'ปิดได้', color: 'bg-emerald-500', activeBg: 'bg-emerald-50 border-emerald-500 text-emerald-900' },
                             { id: 'lost', label: 'ปิดไม่ได้', color: 'bg-rose-500', activeBg: 'bg-rose-50 border-rose-500 text-rose-900' }
                           ].map((stage) => {
@@ -1030,13 +1030,13 @@ export default function PipelinePage() {
                                   "flex items-center justify-center gap-1.5 min-h-[2.5rem] py-1.5 px-2 h-auto flex-wrap rounded-xl border text-center transition-all duration-200 text-xs font-semibold relative overflow-hidden",
                                   isActive
                                     ? cn("border-2 shadow-sm", stage.activeBg)
-                                    : "border-rose-100 bg-white text-slate-500 hover:bg-slate-50"
+                                    : "border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.04] text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.08]"
                                 )}
                               >
                                 {isActive && (
                                   <motion.div
                                     layoutId="activeStageGlow"
-                                    className="absolute inset-0 bg-gradient-to-r from-rose-500/5 to-rose-500/5 opacity-50"
+                                    className="absolute inset-0 bg-[#FACC15]/10 opacity-50"
                                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                                   />
                                 )}
@@ -1064,7 +1064,7 @@ export default function PipelinePage() {
                               placeholder="50"
                               value={newDeal.probability}
                               onChange={(e) => setNewDeal({...newDeal, probability: e.target.value})}
-                              className="h-11 pl-10 rounded-xl border-rose-100 bg-slate-50 text-sm font-bold focus:bg-white focus:border-rose-400"
+                              className="h-11 pl-10 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.05] text-sm font-bold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]"
                             />
                           </div>
                         </div>
@@ -1078,7 +1078,7 @@ export default function PipelinePage() {
                               type="date"
                               value={newDeal.expected_close_date}
                               onChange={(e) => setNewDeal({...newDeal, expected_close_date: e.target.value})}
-                              className="w-full h-11 pl-10 rounded-xl border border-rose-100 bg-slate-50 px-3 outline-none focus:border-rose-400 focus:bg-white transition-all text-sm font-bold text-slate-800"
+                              className="w-full h-11 pl-10 rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.05] px-3 outline-none focus:border-[#222326] dark:focus:border-[#FACC15] transition-all text-sm font-bold text-[#18181A] dark:text-white"
                             />
                           </div>
                         </div>
@@ -1092,9 +1092,9 @@ export default function PipelinePage() {
                             id="is_recurring_add"
                             checked={newDeal.is_recurring}
                             onChange={(e) => setNewDeal({ ...newDeal, is_recurring: e.target.checked })}
-                            className="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300 cursor-pointer"
+                            className="w-4 h-4 rounded text-[#222326] focus:ring-[#FACC15] accent-[#222326] border-slate-300 cursor-pointer"
                           />
-                          <label htmlFor="is_recurring_add" className="text-xs font-bold text-slate-600 cursor-pointer">
+                          <label htmlFor="is_recurring_add" className="text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
                             ดีลต่ออายุ (Recurring/SaaS)
                           </label>
                         </div>
@@ -1109,7 +1109,7 @@ export default function PipelinePage() {
                                 type="date"
                                 value={newDeal.renewal_date}
                                 onChange={(e) => setNewDeal({ ...newDeal, renewal_date: e.target.value })}
-                                className="w-full h-11 pl-10 rounded-xl border border-rose-100 bg-slate-50 px-3 outline-none focus:border-rose-400 focus:bg-white transition-all text-sm font-bold text-slate-800"
+                                className="w-full h-11 pl-10 rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.05] px-3 outline-none focus:border-[#222326] dark:focus:border-[#FACC15] transition-all text-sm font-bold text-[#18181A] dark:text-white"
                               />
                             </div>
                           </div>
@@ -1117,19 +1117,19 @@ export default function PipelinePage() {
                       </div>
 
                       {/* Nav Buttons Tab 1 */}
-                      <div className="pt-6 flex gap-3 border-t border-rose-100/50 mt-6">
+                      <div className="pt-6 flex gap-3 border-t border-black/[0.06] dark:border-white/[0.08] mt-6">
                         <Button
                           type="button"
                           variant="ghost"
                           onClick={() => setIsAddModalOpen(false)}
-                          className="flex-1 h-11 rounded-xl text-sm text-slate-500 font-semibold"
+                          className="flex-1 h-11 rounded-full text-sm text-slate-500 font-semibold"
                         >
                           ยกเลิก
                         </Button>
                         <Button
                           type="button"
                           onClick={() => setFormTab('contact')}
-                          className="flex-[2] h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold shadow-md shadow-rose-500/20 flex items-center justify-center gap-2"
+                          className="flex-[2] h-11 bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] rounded-full text-sm font-bold shadow-md shadow-black/15 flex items-center justify-center gap-2"
                         >
                           เพิ่มผู้ติดต่อ <ArrowRight size={16} />
                         </Button>
@@ -1158,7 +1158,7 @@ export default function PipelinePage() {
                             <select
                               value={newDeal.assigned_to}
                               onChange={(e) => setNewDeal({ ...newDeal, assigned_to: e.target.value })}
-                              className="w-full h-11 pl-10 rounded-xl border border-rose-100 bg-slate-50 px-3 outline-none focus:border-rose-400 focus:bg-white transition-all text-sm font-semibold appearance-none"
+                              className="w-full h-11 pl-10 rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1D1E22] px-3 outline-none focus:border-[#222326] dark:focus:border-[#FACC15] transition-all text-sm font-semibold text-[#18181A] dark:text-white appearance-none"
                             >
                               <option value="">— ไม่ระบุ —</option>
                               {teamMembers.map(m => (
@@ -1174,8 +1174,8 @@ export default function PipelinePage() {
 
                       {/* Contacts block */}
                       <div className="space-y-4 pt-2">
-                        <div className="border-b border-rose-100/50 pb-2">
-                          <h4 className="text-xs font-black uppercase tracking-wider text-rose-600">ข้อมูลผู้ติดต่อประสานงาน</h4>
+                        <div className="border-b border-black/[0.06] dark:border-white/[0.08] pb-2">
+                          <h4 className="text-xs font-black uppercase tracking-wider text-[#18181A] dark:text-[#FACC15]">ข้อมูลผู้ติดต่อประสานงาน</h4>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                           <div className="space-y-1">
@@ -1188,7 +1188,7 @@ export default function PipelinePage() {
                                 placeholder="ระบุชื่อจริง/ชื่อเล่น"
                                 value={newDeal.contact}
                                 onChange={(e) => setNewDeal({...newDeal, contact: e.target.value})}
-                                className="h-11 pl-10 rounded-xl border-rose-100 bg-slate-50 text-sm font-medium focus:bg-white focus:border-rose-400"
+                                className="h-11 pl-10 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.05] text-sm font-medium focus:border-[#222326] dark:focus:border-[#FACC15]"
                               />
                             </div>
                           </div>
@@ -1202,7 +1202,7 @@ export default function PipelinePage() {
                                 placeholder="เช่น 089-XXX-XXXX"
                                 value={newDeal.contact_phone}
                                 onChange={(e) => setNewDeal({...newDeal, contact_phone: e.target.value})}
-                                className="h-11 pl-10 rounded-xl border-rose-100 bg-slate-50 text-sm font-medium focus:bg-white focus:border-rose-400"
+                                className="h-11 pl-10 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.05] text-sm font-medium focus:border-[#222326] dark:focus:border-[#FACC15]"
                               />
                             </div>
                           </div>
@@ -1217,7 +1217,7 @@ export default function PipelinePage() {
                                 placeholder="เช่น name@company.com"
                                 value={newDeal.contact_email}
                                 onChange={(e) => setNewDeal({...newDeal, contact_email: e.target.value})}
-                                className="h-11 pl-10 rounded-xl border-rose-100 bg-slate-50 text-sm font-medium focus:bg-white focus:border-rose-400"
+                                className="h-11 pl-10 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-white/[0.05] text-sm font-medium focus:border-[#222326] dark:focus:border-[#FACC15]"
                               />
                             </div>
                           </div>
@@ -1231,19 +1231,19 @@ export default function PipelinePage() {
                       )}
 
                       {/* Nav Buttons Tab 2 */}
-                      <div className="pt-6 flex gap-3 border-t border-rose-100/50 mt-6">
+                      <div className="pt-6 flex gap-3 border-t border-black/[0.06] dark:border-white/[0.08] mt-6">
                         <Button
                           type="button"
                           variant="ghost"
                           onClick={() => setFormTab('details')}
-                          className="flex-1 h-11 rounded-xl text-sm text-slate-500 font-semibold flex items-center justify-center gap-2"
+                          className="flex-1 h-11 rounded-full text-sm text-slate-500 font-semibold flex items-center justify-center gap-2"
                         >
                           <ArrowLeft size={16} /> ย้อนกลับ
                         </Button>
                         <Button
                           type="submit"
                           disabled={addDealMutation.isPending}
-                          className="flex-[2] h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold shadow-md shadow-rose-500/20 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                          className="flex-[2] h-11 bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] rounded-full text-sm font-bold shadow-md shadow-black/15 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
                           {addDealMutation.isPending && <Loader2 size={14} className="animate-spin" />}
                           {addDealMutation.isPending ? 'กำลังบันทึก...' : 'บันทึกดีล'}
@@ -1255,7 +1255,7 @@ export default function PipelinePage() {
               </div>
 
               {/* Right Column: Live Card Preview & AI Guidance (5 cols) */}
-              <div className="xl:col-span-5 bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-white/[0.03] dark:to-white/[0.01] p-6 rounded-3xl border border-rose-100/60 dark:border-white/10 flex flex-col justify-between space-y-6 max-h-[78vh] overflow-y-auto">
+              <div className="xl:col-span-5 bg-white/80 dark:bg-white/[0.03] p-6 rounded-3xl border border-black/[0.06] dark:border-white/10 flex flex-col justify-between space-y-6 max-h-[78vh] overflow-y-auto">
                 <div className="space-y-6">
                   <div>
                     <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
@@ -1270,7 +1270,7 @@ export default function PipelinePage() {
                     "rounded-[1.25rem] shadow-sm p-5 space-y-4 pointer-events-none relative overflow-hidden group transition-all",
                     Number(newDeal.value) >= 1000000 
                       ? "bg-gradient-to-br from-amber-50/80 via-white to-yellow-50/40 border border-amber-200/80 shadow-amber-500/5" 
-                      : "bg-white border border-rose-100/65"
+                      : "bg-white dark:bg-[#1D1E22] border border-black/[0.06] dark:border-white/10"
                   )}>
                     {Number(newDeal.value) >= 1000000 && (
                        <div className="absolute top-0 right-0 px-2.5 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 text-[9px] font-black tracking-widest rounded-bl-xl uppercase shadow-sm shadow-amber-500/20">
@@ -1280,7 +1280,7 @@ export default function PipelinePage() {
                     {/* Header */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                        <div className="w-7 h-7 rounded-[0.4rem] bg-rose-600 flex items-center justify-center text-xs font-black text-white shrink-0 shadow-sm shadow-rose-500/20">
+                        <div className="w-7 h-7 rounded-full bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center text-xs font-black text-white dark:text-[#18181A] shrink-0 shadow-sm">
                           {(newDeal.assigned_to ? (teamMembers.find(t => t.id === newDeal.assigned_to)?.name?.charAt(0).toUpperCase() || 'U') : 'U')}
                         </div>
                         <p className="text-[11px] font-bold text-slate-500 truncate flex-1 tracking-wide uppercase">
@@ -1293,14 +1293,14 @@ export default function PipelinePage() {
                         "w-2 h-2 rounded-full ring-4 ring-offset-0 mt-1.5 mr-1 shrink-0 transition-all duration-300",
                         newDeal.stage === 'won' ? 'bg-emerald-500 ring-emerald-100' :
                         newDeal.stage === 'lost' ? 'bg-rose-500 ring-rose-100' :
-                        newDeal.stage === 'negotiation' ? 'bg-rose-500 ring-rose-100' :
+                        newDeal.stage === 'negotiation' ? 'bg-[#FACC15] ring-amber-100' :
                         newDeal.stage === 'proposal' ? 'bg-sky-500 ring-sky-100' :
                         newDeal.stage === 'contact' ? 'bg-amber-500 ring-amber-100' : 'bg-slate-400 ring-slate-100'
                       )} />
                     </div>
 
                     {/* TITLE */}
-                    <h4 className="text-sm font-bold leading-tight line-clamp-2 tracking-tight text-slate-900 min-h-[2.5rem]">
+                    <h4 className="text-sm font-bold leading-tight line-clamp-2 tracking-tight text-slate-900 dark:text-white min-h-[2.5rem]">
                       {newDeal.title || 'กรอกชื่อดีลเพื่อสร้างพรีวิว'}
                     </h4>
 
@@ -1312,9 +1312,9 @@ export default function PipelinePage() {
                       )}>
                         {new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB', maximumFractionDigits: 0 }).format(Number(newDeal.value) || 0)}
                       </span>
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-rose-100/50">
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/10">
                         <TrendingUp size={11} className={Number(newDeal.probability) >= 70 ? 'text-emerald-500' : 'text-slate-400'} />
-                        <span className="text-[10px] font-black text-slate-600">{newDeal.probability || '50'}%</span>
+                        <span className="text-[10px] font-black text-slate-600 dark:text-slate-300">{newDeal.probability || '50'}%</span>
                       </div>
                     </div>
                   </div>
@@ -1352,7 +1352,7 @@ export default function PipelinePage() {
                         );
                       } else if (val > 0) {
                         priorityChip = (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-[10px] font-black text-rose-400 tracking-wider uppercase">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FACC15]/15 border border-[#FACC15]/30 text-[10px] font-black text-[#FACC15] tracking-wider uppercase">
                             💼 Standard Deal
                           </span>
                         );
@@ -1387,7 +1387,7 @@ export default function PipelinePage() {
                             <ul className="space-y-2 text-slate-350 font-medium text-xs leading-snug">
                               {tips.map((tip, idx) => (
                                 <li key={idx} className="flex items-start gap-1.5">
-                                  <span className="text-rose-400 mt-0.5 shrink-0">•</span>
+                                  <span className="text-[#FACC15] mt-0.5 shrink-0">•</span>
                                   <span>{tip}</span>
                                 </li>
                               ))}
@@ -1405,23 +1405,23 @@ export default function PipelinePage() {
       </Dialog>
       {/* SYNC MODAL */}
       <Dialog open={isScanOpen} onOpenChange={setIsScanOpen}>
-        <DialogContent className="max-w-xl p-0 overflow-hidden rounded-2xl bg-white dark:bg-[#17171C] border border-slate-200/80 dark:border-white/10 shadow-2xl">
+        <DialogContent className="max-w-xl p-0 overflow-hidden rounded-[28px] bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-black/[0.06] dark:border-white/[0.08] shadow-2xl">
           {/* Scanner ribbon */}
-          <div className="h-1.5 bg-gradient-to-r from-rose-500 via-rose-500 to-blue-500" />
+          <div className="h-1.5 bg-[#FACC15]" />
           <div className="p-8">
             <div className="flex items-center gap-4 mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white shadow-lg shadow-rose-500/20 shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center text-[#FACC15] dark:text-[#18181A] shadow-lg shrink-0">
                  <ScanLine size={26} />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-slate-900">AI Quote Scanner</h2>
+                <h2 className="text-xl font-bold text-[#18181A] dark:text-white">AI Quote Scanner</h2>
                 <p className="text-sm text-slate-400 mt-0.5">วิเคราะห์และดึงข้อมูลดีลจากไฟล์ PDF อัตโนมัติ</p>
               </div>
             </div>
             
             <Suspense fallback={
               <div className="flex flex-col items-center justify-center p-12 gap-4">
-                <Loader2 className="animate-spin text-rose-500" size={28} />
+                <Loader2 className="animate-spin text-[#222326] dark:text-[#FACC15]" size={28} />
                 <p className="text-sm text-slate-400">กำลังโหลด AI Scanner...</p>
               </div>
             }>

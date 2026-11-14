@@ -59,8 +59,8 @@ const STAGE_WORKFLOW = {
     reminder: '⚠️ Proposal เกิน 7 วันไม่มีตอบรับ = เสี่ยงหลุดสูงมาก ต้องโทรจิกทันที',
   },
   negotiation: {
-    label: 'กำลังปิด', color: 'bg-rose-50/50 border-rose-200', headerColor: 'text-rose-700',
-    dot: 'bg-rose-500',
+    label: 'กำลังปิด', color: 'bg-[#FEF9C3]/60 border-amber-200', headerColor: 'text-[#18181A]',
+    dot: 'bg-[#FACC15]',
     steps: [
       { text: 'ยืนยันเงื่อนไขและราคาสุดท้ายกับผู้มีอำนาจ', key: 'confirm' },
       { text: 'ส่ง PO / Contract ให้ลูกค้าเซ็น', key: 'contract' },
@@ -99,14 +99,14 @@ const STAGE_BADGE = {
   lead:        { label: 'ลูกค้าใหม่',  cls: 'bg-slate-100 text-slate-700 border-slate-200' },
   contact:     { label: 'นัดเจอ',      cls: 'bg-amber-50 text-amber-700 border-amber-200' },
   proposal:    { label: 'เสนอราคา',   cls: 'bg-sky-50 text-sky-700 border-sky-200' },
-  negotiation: { label: 'กำลังปิด',   cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+  negotiation: { label: 'กำลังปิด',   cls: 'bg-[#FEF9C3] text-[#18181A] border-amber-300' },
   won:         { label: '🎉 ปิดได้',   cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   lost:        { label: 'ปิดไม่ได้',  cls: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
 const ACTIVITY_TYPES = [
   { id: 'call',    label: 'โทรหา',     icon: Phone,         color: 'bg-blue-50 text-blue-600 border-blue-200' },
-  { id: 'email',   label: 'อีเมล',     icon: Mail,          color: 'bg-rose-50 text-rose-600 border-rose-200' },
+  { id: 'email',   label: 'อีเมล',     icon: Mail,          color: 'bg-[#FEF9C3] text-[#18181A] border-amber-300' },
   { id: 'meeting', label: 'ประชุม',    icon: Clock,         color: 'bg-amber-50 text-amber-600 border-amber-200' },
   { id: 'note',    label: 'บันทึก',    icon: FileText,      color: 'bg-slate-50 text-slate-600 border-slate-200' },
   { id: 'task',    label: 'นัดติดตาม', icon: CalendarClock, color: 'bg-orange-50 text-orange-700 border-orange-200' },
@@ -372,18 +372,18 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
       className="max-w-xl"
       placement="right"
     >
-      <DialogContent showCloseButton={false} className="h-dvh max-h-none max-w-xl rounded-l-[28px] rounded-r-none border-l border-slate-200/80 bg-white p-0 shadow-[0_0_60px_rgba(0,0,0,0.42)] dark:border-white/10 dark:bg-[#17171C]">
+      <DialogContent showCloseButton={false} className="h-dvh max-h-none max-w-xl rounded-l-[28px] rounded-r-none border-l border-black/[0.06] bg-[#FAF9F5] p-0 shadow-[0_0_60px_rgba(0,0,0,0.42)] dark:border-white/[0.08] dark:bg-[#1A1B1F]">
         <div className="flex h-full flex-col overflow-hidden">
             {/* ─── HEADER ─── */}
             <div className={cn(
-              'relative shrink-0 px-6 pt-6 pb-6 border-b border-slate-100/80 dark:border-white/5 overflow-hidden',
-              deal.stage === 'lead' ? 'bg-gradient-to-br from-slate-50 via-white to-slate-100/50 dark:from-white/[0.04] dark:to-transparent' :
+              'relative shrink-0 px-6 pt-6 pb-6 border-b border-black/[0.06] dark:border-white/[0.08] overflow-hidden',
+              deal.stage === 'lead' ? 'bg-gradient-to-br from-slate-50 via-[#FAF9F5] to-slate-100/50 dark:from-white/[0.04] dark:to-transparent' :
               deal.stage === 'contact' ? 'bg-gradient-to-br from-amber-50 via-orange-50/20 to-amber-100/40 dark:from-amber-950/30 dark:to-transparent' :
               deal.stage === 'proposal' ? 'bg-gradient-to-br from-sky-50 via-blue-50/20 to-sky-50/40 dark:from-sky-950/30 dark:to-transparent' :
-              deal.stage === 'negotiation' ? 'bg-gradient-to-br from-amber-50 via-yellow-50/30 to-amber-100/40 dark:from-amber-500/15 dark:to-transparent' :
+              deal.stage === 'negotiation' ? 'bg-gradient-to-br from-[#FEF9C3]/60 via-amber-50/30 to-amber-100/40 dark:from-[#FACC15]/15 dark:to-transparent' :
               deal.stage === 'won' ? 'bg-gradient-to-br from-emerald-50 via-emerald-50/20 to-emerald-100/40 dark:from-emerald-950/30 dark:to-transparent' :
               deal.stage === 'lost' ? 'bg-gradient-to-br from-rose-50 via-red-50/20 to-rose-100/40 dark:from-rose-950/30 dark:to-transparent' :
-              'bg-white dark:bg-[#17171C]'
+              'bg-[#FAF9F5] dark:bg-[#1A1B1F]'
             )}>
               {/* Decorative gradient orb */}
               <div className={cn(
@@ -408,7 +408,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                     onClick={handleCloneDeal}
                     disabled={isCloning}
                     title="โคลนดีลนี้"
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-600 dark:hover:text-white hover:bg-white/80 dark:hover:bg-white/10 transition-all shrink-0 bg-white/40 dark:bg-white/5 backdrop-blur-sm shadow-sm border border-white/50 dark:border-white/10"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-[#18181A] dark:hover:text-[#FACC15] hover:bg-white/80 dark:hover:bg-white/10 transition-all shrink-0 bg-white/40 dark:bg-white/5 backdrop-blur-sm shadow-sm border border-white/50 dark:border-white/10"
                   >
                     {isCloning ? <Loader2 size={14} className="animate-spin" /> : <Copy size={14} />}
                   </button>
@@ -448,7 +448,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                         type="number"
                         autoFocus
                         defaultValue={deal.value}
-                        className="text-lg font-black w-full border-b-2 border-rose-400 bg-transparent outline-none text-slate-900 dark:text-white"
+                        className="text-lg font-black w-full border-b-2 border-[#FACC15] bg-transparent outline-none text-slate-900 dark:text-white"
                         onBlur={(e) => {
                           const val = parseFloat(e.target.value);
                           if (!isNaN(val) && val !== deal.value) {
@@ -460,12 +460,12 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                       />
                     ) : (
                       <p
-                        className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight cursor-pointer hover:text-rose-600 dark:hover:text-rose-400 transition-colors group flex items-center gap-1"
+                        className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight cursor-pointer hover:text-amber-700 dark:hover:text-[#FACC15] transition-colors group flex items-center gap-1"
                         onClick={() => setEditingField('value')}
                         title="คลิกเพื่อแก้ไข"
                       >
                         {formatCurrency(deal.value)}
-                        <span className="opacity-0 group-hover:opacity-100 text-xs text-rose-400">✏️</span>
+                        <span className="opacity-0 group-hover:opacity-100 text-xs text-amber-500">✏️</span>
                       </p>
                     )}
                   </div>
@@ -482,7 +482,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                         defaultValue={deal.probability}
                         min="0"
                         max="100"
-                        className="text-lg font-black w-full border-b-2 border-rose-400 bg-transparent outline-none text-slate-900 dark:text-white"
+                        className="text-lg font-black w-full border-b-2 border-[#FACC15] bg-transparent outline-none text-slate-900 dark:text-white"
                         onBlur={(e) => {
                           const val = parseFloat(e.target.value);
                           if (!isNaN(val) && val !== deal.probability && val >= 0 && val <= 100) {
@@ -494,12 +494,12 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                       />
                     ) : (
                       <p
-                        className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight cursor-pointer hover:text-rose-600 dark:hover:text-rose-400 transition-colors group flex items-center gap-1"
+                        className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight cursor-pointer hover:text-amber-700 dark:hover:text-[#FACC15] transition-colors group flex items-center gap-1"
                         onClick={() => setEditingField('probability')}
                         title="คลิกเพื่อแก้ไข"
                       >
                         {deal.probability}%
-                        <span className="opacity-0 group-hover:opacity-100 text-xs text-rose-400">✏️</span>
+                        <span className="opacity-0 group-hover:opacity-100 text-xs text-amber-500">✏️</span>
                       </p>
                     )}
                   </div>
@@ -509,7 +509,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                       animate={{ width: `${deal.probability}%` }}
                       className={cn('h-full rounded-full shadow-sm',
                         deal.probability >= 70 ? 'bg-emerald-500' :
-                        deal.probability >= 40 ? 'bg-rose-500' : 'bg-amber-500'
+                        deal.probability >= 40 ? 'bg-[#FACC15]' : 'bg-amber-500'
                       )}
                     />
                   </div>
@@ -523,7 +523,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                         type="date"
                         autoFocus
                         defaultValue={deal.expected_close_date ? deal.expected_close_date.slice(0, 10) : ''}
-                        className="text-sm font-bold w-full border-b-2 border-rose-400 bg-transparent outline-none text-slate-900 dark:text-white"
+                        className="text-sm font-bold w-full border-b-2 border-[#FACC15] bg-transparent outline-none text-slate-900 dark:text-white"
                         onBlur={(e) => {
                           const val = e.target.value;
                           if (val !== (deal.expected_close_date ? deal.expected_close_date.slice(0, 10) : '')) {
@@ -535,12 +535,12 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                       />
                     ) : (
                       <p
-                        className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate cursor-pointer hover:text-rose-600 dark:hover:text-rose-400 transition-colors group flex items-center gap-1"
+                        className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate cursor-pointer hover:text-amber-700 dark:hover:text-[#FACC15] transition-colors group flex items-center gap-1"
                         onClick={() => setEditingField('expected_close_date')}
                         title="คลิกเพื่อแก้ไข"
                       >
                         {deal.expected_close_date ? new Date(deal.expected_close_date).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' }) : '-'}
-                        <span className="opacity-0 group-hover:opacity-100 text-xs text-rose-400">✏️</span>
+                        <span className="opacity-0 group-hover:opacity-100 text-xs text-amber-500">✏️</span>
                       </p>
                     )}
                   </div>
@@ -599,7 +599,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                   }}
                   disabled={isDuplicating}
                   aria-label="ทำสำเนาดีล"
-                  className="w-11 h-11 rounded-xl bg-white/60 backdrop-blur-sm border border-white/60 text-slate-400 hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-all flex items-center justify-center shrink-0 shadow-sm"
+                  className="w-11 h-11 rounded-xl bg-white/60 backdrop-blur-sm border border-white/60 text-slate-400 hover:bg-[#222326] dark:hover:bg-[#FACC15] hover:text-white dark:hover:text-[#18181A] hover:border-transparent transition-all flex items-center justify-center shrink-0 shadow-sm"
                   title="Duplicate Deal"
                 >
                   <Sparkles size={18} />
@@ -615,7 +615,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
             </div>
 
             {/* ─── TAB BAR ─── */}
-            <div className="shrink-0 flex border-b border-slate-100 dark:border-white/5 bg-white dark:bg-[#17171C] overflow-x-auto no-scrollbar">
+            <div className="shrink-0 flex border-b border-black/[0.06] dark:border-white/[0.08] bg-[#FAF9F5] dark:bg-[#1A1B1F] overflow-x-auto no-scrollbar">
               {TABS.map(tab => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -675,8 +675,8 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                               className={cn(
                                 'flex items-center justify-center gap-2 h-11 rounded-xl text-sm font-semibold transition-all border',
                                 showEmailTemplatesPanel
-                                  ? 'bg-rose-600 text-white border-rose-600 shadow-md shadow-rose-500/20'
-                                  : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-100'
+                                  ? 'bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] border-transparent shadow-md shadow-black/15'
+                                  : 'bg-[#FEF9C3]/70 hover:bg-[#FEF9C3] dark:bg-[#FACC15]/15 dark:hover:bg-[#FACC15]/25 text-[#18181A] dark:text-[#FACC15] border-amber-300/60 dark:border-[#FACC15]/30'
                               )}
                             >
                               <Mail size={14} /> ส่งอีเมล
@@ -691,16 +691,16 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
-                              className="bg-rose-50/40 border border-rose-100 rounded-2xl p-4 space-y-3 overflow-hidden"
+                              className="bg-[#FEF9C3]/40 dark:bg-[#FACC15]/10 border border-amber-200/70 dark:border-[#FACC15]/20 rounded-2xl p-4 space-y-3 overflow-hidden"
                             >
                               <div className="flex items-center justify-between">
-                                <h4 className="text-xs font-black uppercase tracking-wider text-rose-700">ส่งอีเมลด้วย Template</h4>
+                                <h4 className="text-xs font-black uppercase tracking-wider text-[#18181A] dark:text-[#FACC15]">ส่งอีเมลด้วย Template</h4>
                                 <button onClick={() => { setShowEmailTemplatesPanel(false); setSelectedTemplateId(''); }} className="text-slate-400 hover:text-slate-600 text-xs font-semibold">ปิด</button>
                               </div>
                               <select
                                 value={selectedTemplateId}
                                 onChange={e => setSelectedTemplateId(e.target.value)}
-                                className="w-full h-10 rounded-xl bg-white border border-slate-200 px-3 text-sm font-semibold outline-none focus:border-rose-400"
+                                className="w-full h-10 rounded-xl bg-white dark:bg-[#1D1E22] border border-black/[0.08] dark:border-white/10 px-3 text-sm font-semibold text-[#18181A] dark:text-white outline-none focus:border-[#222326] dark:focus:border-[#FACC15]"
                               >
                                 <option value="">— เลือกเทมเพลต —</option>
                                 {emailTemplates.map(t => (
@@ -745,7 +745,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                                         window.open(`mailto:${deal.contact_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
                                         onUpdate(deal.id, { last_activity: new Date().toISOString() });
                                       }}
-                                        className="flex-1 h-9 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                                        className="flex-1 h-9 rounded-full bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] text-xs font-bold transition-all flex items-center justify-center gap-1.5">
                                         <Send size={13} /> เปิดแอปเมล
                                       </button>
                                     </div>
@@ -760,28 +760,28 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
 
                     {/* AI Next Best Action Suggestion */}
                     {!['won', 'lost'].includes(deal.stage) && (
-                      <div className="bg-gradient-to-br from-rose-50 to-rose-50 border border-rose-100 rounded-2xl p-4 space-y-2.5 shadow-sm">
+                      <div className="bg-[#FEF9C3]/55 dark:bg-[#FACC15]/10 border border-amber-300/60 dark:border-[#FACC15]/25 rounded-2xl p-4 space-y-2.5 shadow-sm">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5">
-                            <Sparkles size={14} className="text-rose-600 animate-pulse" />
-                            <span className="text-xs font-black uppercase tracking-widest text-rose-800">แนะนำขั้นตอนถัดไป (AI)</span>
+                            <Sparkles size={14} className="text-[#18181A] dark:text-[#FACC15] animate-pulse" />
+                            <span className="text-xs font-black uppercase tracking-widest text-[#18181A] dark:text-[#FACC15]">แนะนำขั้นตอนถัดไป (AI)</span>
                           </div>
                           <button
                             type="button"
                             onClick={handleFetchNextBestAction}
                             disabled={loadingRecommendation}
-                            className="text-[10px] font-bold text-rose-600 hover:text-rose-800 transition-colors"
+                            className="text-[10px] font-bold text-[#18181A] dark:text-[#FACC15] hover:opacity-75 transition-colors"
                           >
                             {loadingRecommendation ? 'กำลังวิเคราะห์...' : 'รีเฟรช 🔄'}
                           </button>
                         </div>
                         {loadingRecommendation ? (
                           <div className="flex items-center gap-2 py-1.5 text-xs text-slate-400 font-semibold">
-                            <Loader2 size={12} className="animate-spin text-rose-500" />
+                            <Loader2 size={12} className="animate-spin text-[#222326] dark:text-[#FACC15]" />
                             <span>กำลังให้ AI ประเมินการกระทำที่ดีที่สุด...</span>
                           </div>
                         ) : nextActionRecommendation ? (
-                          <p className="text-xs font-bold text-slate-700 leading-relaxed bg-white/70 p-2.5 rounded-xl border border-rose-100/30">
+                          <p className="text-xs font-bold text-[#18181A] dark:text-slate-200 leading-relaxed bg-white/80 dark:bg-white/[0.06] p-2.5 rounded-xl border border-amber-200/50 dark:border-white/10">
                             {nextActionRecommendation}
                           </p>
                         ) : (
@@ -789,7 +789,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                             <button
                               type="button"
                               onClick={handleFetchNextBestAction}
-                              className="text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg border border-dashed border-rose-300 bg-white"
+                              className="text-xs font-bold text-[#18181A] dark:text-[#FACC15] hover:bg-[#FEF9C3] dark:hover:bg-[#FACC15]/20 px-3.5 py-1.5 rounded-full border border-dashed border-amber-400/70 bg-white dark:bg-white/[0.06]"
                             >
                               วิเคราะห์ Next Best Action ✨
                             </button>
@@ -836,7 +836,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                             <div key={field.key} className="flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold text-slate-500 shrink-0">{field.label}</span>
                               <span
-                                className="text-sm font-bold text-slate-700 text-right cursor-pointer hover:text-rose-600 transition-colors"
+                                className="text-sm font-bold text-[#18181A] dark:text-slate-200 text-right cursor-pointer hover:text-amber-700 dark:hover:text-[#FACC15] transition-colors"
                                 onClick={() => {
                                   const val = prompt(`แก้ไข ${field.label}:`, deal?.metadata?.custom_fields?.[field.key] || '');
                                   if (val !== null && onUpdate) {
@@ -864,18 +864,18 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                 {activeTab === 'activities' && (
                   <motion.div key="activities" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="p-6 space-y-6">
                     {/* Log activity box */}
-                    <div className="bg-slate-50 rounded-2xl border border-slate-100 p-4 space-y-3">
+                    <div className="bg-white/80 dark:bg-white/[0.04] rounded-2xl border border-black/[0.06] dark:border-white/10 p-4 space-y-3">
                       <div className="flex items-center gap-2">
-                        <Activity size={13} className="text-rose-600" />
-                        <p className="text-[10px] font-black uppercase tracking-wider text-slate-700">บันทึกกิจกรรม</p>
+                        <Activity size={13} className="text-[#222326] dark:text-[#FACC15]" />
+                        <p className="text-[10px] font-black uppercase tracking-wider text-[#18181A] dark:text-white">บันทึกกิจกรรม</p>
                       </div>
                       <div className="flex gap-1.5 flex-wrap">
                         {ACTIVITY_TYPES.filter(t => t.id !== 'task').map(t => {
                           const Icon = t.icon;
                           return (
                             <button key={t.id} type="button" onClick={() => setActiveType(t.id)}
-                              className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all',
-                                activeType === t.id ? t.color : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
+                              className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all',
+                                activeType === t.id ? t.color : 'bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 text-slate-500 dark:text-slate-300 hover:border-black/20'
                               )}>
                               <Icon size={12} /> {t.label}
                             </button>
@@ -885,11 +885,11 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                       <Textarea
                         placeholder="บันทึกรายละเอียด..."
                         value={noteText} onChange={e => setNoteText(e.target.value)}
-                        className="rounded-xl bg-white border-slate-200 resize-none min-h-[80px] text-sm focus:border-rose-400"
+                        className="rounded-xl bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 resize-none min-h-[80px] text-sm text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]"
                       />
                       <Button
                         onClick={handleLogActivity} disabled={addActivityMutation.isPending}
-                        className="w-full h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold flex items-center justify-center gap-2 border-0 shadow-md shadow-rose-500/20"
+                        className="w-full h-10 rounded-full bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] text-sm font-bold flex items-center justify-center gap-2 border-0 shadow-md shadow-black/15"
                       >
                         {addActivityMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                         บันทึก Activity
@@ -1013,19 +1013,19 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                 {/* ── AI TAB ── */}
                 {activeTab === 'ai' && (
                   <motion.div key="ai" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="p-6 space-y-4">
-                    <div className="bg-gradient-to-br from-rose-50 to-rose-50 border border-rose-100 rounded-2xl p-5">
+                    <div className="bg-[#FEF9C3]/45 dark:bg-white/[0.04] border border-amber-200/70 dark:border-white/10 rounded-[24px] p-5">
                       <div className="flex items-center justify-between mb-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white shadow-md">
+                          <div className="w-10 h-10 rounded-full bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center text-[#FACC15] dark:text-[#18181A] shadow-md">
                             <Sparkles size={18} />
                           </div>
                           <div>
-                            <h3 className="text-sm font-bold text-rose-800">AI Sales Strategy</h3>
-                            <p className="text-[10px] text-rose-400 font-bold uppercase tracking-widest">Powered by Gemini</p>
+                            <h3 className="text-sm font-bold text-[#18181A] dark:text-white">AI Sales Strategy</h3>
+                            <p className="text-[10px] text-[#5C5E64] dark:text-[#FACC15] font-bold uppercase tracking-widest">Powered by Gemini</p>
                           </div>
                         </div>
                         <Button variant="ghost" size="sm" onClick={handleAIAnalysis} disabled={isAnalyzing}
-                          className="text-xs font-bold text-rose-600 hover:bg-rose-100 rounded-xl px-3">
+                          className="text-xs font-bold text-[#18181A] dark:text-[#FACC15] hover:bg-[#FEF9C3] dark:hover:bg-white/10 rounded-full px-3">
                           {isAnalyzing ? <Loader2 size={13} className="animate-spin" /> : 'วิเคราะห์ใหม่'}
                         </Button>
                       </div>
@@ -1033,29 +1033,29 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                       <AnimatePresence mode="wait">
                         {isAnalyzing ? (
                           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="py-10 flex flex-col items-center gap-4">
-                            <div className="w-10 h-10 border-4 border-rose-200 border-t-rose-600 rounded-full animate-spin" />
-                            <p className="text-xs font-bold text-rose-500 uppercase tracking-widest">กำลังวิเคราะห์...</p>
+                            <div className="w-10 h-10 border-4 border-amber-200 border-t-[#222326] dark:border-t-[#FACC15] rounded-full animate-spin" />
+                            <p className="text-xs font-bold text-[#5C5E64] dark:text-[#FACC15] uppercase tracking-widest">กำลังวิเคราะห์...</p>
                           </motion.div>
                         ) : aiAnalysis ? (
                           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative">
                             <div className={cn("space-y-4 transition-all duration-500", isGuestAccount && "blur-[6px] opacity-60 pointer-events-none")}>
                               <div className="grid grid-cols-2 gap-3">
-                                <div className="bg-white rounded-xl p-4 border border-rose-100 shadow-sm text-center">
+                                <div className="bg-white dark:bg-[#1D1E22] rounded-xl p-4 border border-black/[0.06] dark:border-white/10 shadow-sm text-center">
                                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Win Likelihood</p>
-                                  <span className="text-3xl font-black text-slate-900">{aiAnalysis.win_likelihood}%</span>
+                                  <span className="text-3xl font-black text-[#18181A] dark:text-white">{aiAnalysis.win_likelihood}%</span>
                                 </div>
-                                <div className="bg-white rounded-xl p-4 border border-rose-100 shadow-sm text-center">
+                                <div className="bg-white dark:bg-[#1D1E22] rounded-xl p-4 border border-black/[0.06] dark:border-white/10 shadow-sm text-center">
                                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">ความเสี่ยง</p>
                                   <span className={cn('text-sm font-black', aiAnalysis.risk_level === 'high' ? 'text-rose-600' : aiAnalysis.risk_level === 'medium' ? 'text-amber-600' : 'text-emerald-600')}>
                                     {aiAnalysis.risk_level === 'high' ? '🔴 สูง' : aiAnalysis.risk_level === 'medium' ? '🟡 ปานกลาง' : '🟢 ต่ำ'}
                                   </span>
                                 </div>
                               </div>
-                              <div className="bg-white rounded-xl p-4 border border-rose-100 shadow-sm space-y-2">
+                              <div className="bg-white dark:bg-[#1D1E22] rounded-xl p-4 border border-black/[0.06] dark:border-white/10 shadow-sm space-y-2">
                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">กลยุทธ์แนะนำ</p>
-                                <p className="text-sm text-slate-700 leading-relaxed font-medium whitespace-pre-line">{aiAnalysis.strategy}</p>
+                                <p className="text-sm text-[#18181A] dark:text-slate-200 leading-relaxed font-medium whitespace-pre-line">{aiAnalysis.strategy}</p>
                               </div>
-                              <div className="bg-rose-600 rounded-xl p-4 text-white shadow-lg shadow-rose-500/20">
+                              <div className="bg-[#222326] dark:bg-[#FACC15] rounded-2xl p-4 text-white dark:text-[#18181A] shadow-lg shadow-black/15">
                                 <p className="text-[10px] font-bold uppercase tracking-widest opacity-70 mb-1">Next Step สำคัญ</p>
                                 <p className="text-sm font-bold">{aiAnalysis.next_step}</p>
                               </div>
@@ -1103,36 +1103,36 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                         <div className="space-y-1.5">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ชื่อดีล</label>
                           <Input value={localEdit.title} onChange={e => setField('title', e.target.value)} onBlur={() => saveField('title', localEdit.title)}
-                            className="rounded-xl h-11 bg-white border-slate-200 font-bold focus:border-rose-400" />
+                            className="rounded-xl h-11 bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 font-bold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]" />
                         </div>
                         <div className="space-y-1.5">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ชื่อบริษัท</label>
                           <Input value={localEdit.company} onChange={e => setField('company', e.target.value)} onBlur={() => saveField('company', localEdit.company)}
-                            className="rounded-xl h-11 bg-white border-slate-200 font-bold focus:border-rose-400" />
+                            className="rounded-xl h-11 bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 font-bold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]" />
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1.5">
                             <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">มูลค่า (บาท)</label>
                             <Input type="number" value={localEdit.value} onChange={e => setField('value', e.target.value)} onBlur={() => saveField('value', localEdit.value)}
-                              className="rounded-xl h-11 bg-white border-slate-200 font-bold focus:border-rose-400 text-rose-700" />
+                              className="rounded-xl h-11 bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 font-bold focus:border-[#222326] dark:focus:border-[#FACC15] text-[#18181A] dark:text-[#FACC15]" />
                           </div>
                           <div className="space-y-1.5">
                             <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">โอกาส (%)</label>
                             <Input type="number" min="0" max="100" value={localEdit.probability} onChange={e => setField('probability', e.target.value)} onBlur={() => saveField('probability', localEdit.probability)}
-                              className="rounded-xl h-11 bg-white border-slate-200 font-bold focus:border-rose-400" />
+                              className="rounded-xl h-11 bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 font-bold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]" />
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1.5">
                             <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">วันคาดว่าจะปิด</label>
                             <input type="date" value={localEdit.expected_close_date} onChange={e => setField('expected_close_date', e.target.value)} onBlur={() => saveField('expected_close_date', localEdit.expected_close_date || null)}
-                              className="w-full h-11 rounded-xl bg-white border border-slate-200 px-3 outline-none text-sm font-bold text-slate-800 focus:border-rose-400 transition-all" />
+                              className="w-full h-11 rounded-xl bg-white dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/10 px-3 outline-none text-sm font-bold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15] transition-all" />
                           </div>
                           {['won', 'lost'].includes(deal.stage) && (
                             <div className="space-y-1.5">
                               <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">วันปิดจริง</label>
                               <input type="date" value={localEdit.actual_close_date || ''} onChange={e => setField('actual_close_date', e.target.value)} onBlur={() => saveField('actual_close_date', localEdit.actual_close_date ? new Date(localEdit.actual_close_date + 'T12:00:00').toISOString() : null)}
-                                className="w-full h-11 rounded-xl bg-white border border-slate-200 px-3 outline-none text-sm font-bold text-slate-800 focus:border-rose-400 transition-all" />
+                                className="w-full h-11 rounded-xl bg-white dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/10 px-3 outline-none text-sm font-bold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15] transition-all" />
                             </div>
                           )}
                         </div>
@@ -1150,7 +1150,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                               else { setField('stage', s); onUpdate(deal.id, { stage: s }); }
                             }}
                             disabled={deal.stage === 'won' || deal.stage === 'lost'}
-                            className="w-full h-11 rounded-xl bg-white border border-slate-200 px-3 font-semibold outline-none text-sm focus:border-rose-400 transition-all disabled:opacity-50"
+                            className="w-full h-11 rounded-xl bg-white dark:bg-[#1D1E22] border border-black/[0.08] dark:border-white/10 px-3 font-semibold outline-none text-sm text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15] transition-all disabled:opacity-50"
                           >
                             {STAGES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
                           </select>
@@ -1166,9 +1166,9 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                                 setField('is_recurring', val);
                                 saveField('is_recurring', val);
                               }}
-                              className="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300 cursor-pointer"
+                              className="w-4 h-4 rounded text-[#222326] focus:ring-[#FACC15] accent-[#222326] border-slate-300 cursor-pointer"
                             />
-                            <label htmlFor="is_recurring_edit" className="text-xs font-bold text-slate-655 cursor-pointer">
+                            <label htmlFor="is_recurring_edit" className="text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
                               ดีลต่ออายุ (Recurring)
                             </label>
                           </div>
@@ -1180,7 +1180,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                                 value={localEdit.renewal_date}
                                 onChange={e => setField('renewal_date', e.target.value)}
                                 onBlur={() => saveField('renewal_date', localEdit.renewal_date || null)}
-                                className="w-full h-11 rounded-xl bg-white border border-slate-200 px-3 outline-none text-sm font-bold text-slate-800 focus:border-rose-400 transition-all"
+                                className="w-full h-11 rounded-xl bg-white dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/10 px-3 outline-none text-sm font-bold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15] transition-all"
                               />
                             </div>
                           )}
@@ -1197,18 +1197,18 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                         <div className="space-y-1.5">
                           <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ชื่อผู้ติดต่อ</label>
                           <Input placeholder="ชื่อผู้ติดต่อ" value={localEdit.contact} onChange={e => setField('contact', e.target.value)} onBlur={() => saveField('contact', localEdit.contact)}
-                            className="rounded-xl h-11 bg-white border-slate-200 focus:border-rose-400" />
+                            className="rounded-xl h-11 bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]" />
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1.5">
                             <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">เบอร์โทร</label>
                             <Input placeholder="0XX-XXX-XXXX" value={localEdit.contact_phone} onChange={e => setField('contact_phone', e.target.value)} onBlur={() => saveField('contact_phone', localEdit.contact_phone)}
-                              className="rounded-xl h-11 bg-white border-slate-200 focus:border-rose-400" />
+                              className="rounded-xl h-11 bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]" />
                           </div>
                           <div className="space-y-1.5">
                             <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">อีเมล</label>
                             <Input placeholder="email@company.com" value={localEdit.contact_email} onChange={e => setField('contact_email', e.target.value)} onBlur={() => saveField('contact_email', localEdit.contact_email)}
-                              className="rounded-xl h-11 bg-white border-slate-200 focus:border-rose-400" />
+                              className="rounded-xl h-11 bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]" />
                           </div>
                         </div>
                       </div>

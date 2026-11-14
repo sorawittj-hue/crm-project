@@ -46,9 +46,9 @@ const SOFTWARE_DB = {
   cybersecurity: {
     key: 'cybersecurity',
     icon: ShieldCheck,
-    gradient: 'from-rose-500 to-pink-600',
-    bgGradient: 'from-rose-50/40 to-pink-50/40',
-    borderColor: 'border-rose-200/50',
+    gradient: 'from-[#FACC15] to-[#EAB308]',
+    bgGradient: 'from-[#FEF9C3]/50 to-amber-50/40',
+    borderColor: 'border-[#FACC15]/50',
     title: "Cybersecurity (EDR & ZTNA)",
     categories: [
       {
@@ -82,8 +82,8 @@ const SOFTWARE_DB = {
   backup: {
     key: 'backup',
     icon: DatabaseBackup,
-    gradient: 'from-blue-600 to-rose-600',
-    bgGradient: 'from-blue-50/40 to-rose-50/40',
+    gradient: 'from-blue-600 to-cyan-600',
+    bgGradient: 'from-blue-50/40 to-cyan-50/40',
     borderColor: 'border-blue-200/50',
     title: "Data Backup & Recovery",
     categories: [
@@ -118,9 +118,9 @@ const SOFTWARE_DB = {
   virtualization: {
     key: 'virtualization',
     icon: Box,
-    gradient: 'from-rose-600 to-rose-600',
-    bgGradient: 'from-rose-50/40 to-rose-50/40',
-    borderColor: 'border-rose-200/50',
+    gradient: 'from-[#222326] to-[#3A3B40]',
+    bgGradient: 'from-[#FEF9C3]/40 to-amber-50/30',
+    borderColor: 'border-[#FACC15]/40',
     title: "Virtualization (VM & HCI)",
     categories: [
       {
@@ -150,7 +150,7 @@ export default function SoftwareCloudGuide() {
     <div className="space-y-8 relative">
       {/* Background Orbs */}
       <div className="absolute -top-40 -left-20 w-96 h-96 bg-orange-400/10 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute top-20 -right-20 w-80 h-80 bg-rose-400/10 blur-[100px] rounded-full pointer-events-none" />
+      <div className="absolute top-20 -right-20 w-80 h-80 bg-[#FACC15]/10 blur-[100px] rounded-full pointer-events-none" />
 
       {/* Top Level Category Selector */}
       <div className="flex flex-wrap gap-3 mb-8 relative z-10">
@@ -249,7 +249,7 @@ export default function SoftwareCloudGuide() {
               transition={{ duration: 0.3 }}
               className="h-full"
             >
-              <div className="bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-2xl rounded-[2.5rem] border border-slate-200/80 dark:border-white/10 p-6 md:p-10 shadow-[0_20px_60px_rgb(0,0,0,0.06)] ring-1 ring-slate-900/5 dark:ring-white/5 h-full flex flex-col relative overflow-hidden">
+              <div className="bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/90 backdrop-blur-2xl rounded-[28px] border border-black/[0.08] dark:border-white/10 p-6 md:p-10 shadow-[0_20px_60px_rgb(0,0,0,0.06)] ring-1 ring-black/[0.04] dark:ring-white/5 h-full flex flex-col relative overflow-hidden">
                 <div className="absolute top-0 right-0 p-8 opacity-5 dark:opacity-10 pointer-events-none">
                   <currentProfile.icon size={120} />
                 </div>

@@ -62,7 +62,7 @@ const CustomTooltip = ({ active, payload }) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="bg-white/95 dark:bg-[#1B1B22]/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-slate-200/80 dark:border-white/10 flex flex-col gap-1 z-50 min-w-[170px]">
+      <div className="bg-[#FAF9F5]/95 dark:bg-[#1D1E22]/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-black/[0.08] dark:border-white/10 flex flex-col gap-1 z-50 min-w-[170px]">
         <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
           {data.fullMonth} {data.year}
         </p>
@@ -236,7 +236,7 @@ export default function SalesTrackingPage() {
       className="mesh-bg max-w-[1600px] mx-auto space-y-6 pb-20 px-4 md:px-6 mt-4 relative overflow-hidden"
     >
       {/* Ambient background glows */}
-      <div className="absolute top-[-5%] left-[-10%] w-[50%] h-[600px] rounded-full bg-rose-500/10 blur-[130px] pointer-events-none" />
+      <div className="absolute top-[-5%] left-[-10%] w-[50%] h-[600px] rounded-full bg-[#FACC15]/10 blur-[130px] pointer-events-none" />
       <div className="absolute top-[30%] right-[-5%] w-[40%] h-[500px] rounded-full bg-emerald-500/10 blur-[120px] pointer-events-none" />
 
       {/* PAGE HEADER */}
@@ -245,7 +245,7 @@ export default function SalesTrackingPage() {
         title={`ติดตามยอดขายประจำปี ${currentYear + 543}`}
         description="วิเคราะห์เป้าหมาย ยอดขายรายเดือน และยอดรวมสะสมแบบเรียลไทม์"
         rightContent={
-          <div className="flex flex-wrap items-center gap-2 bg-white/80 dark:bg-white/[0.06] backdrop-blur-md p-1.5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm">
+          <div className="flex flex-wrap items-center gap-2 bg-[#FAF9F5]/90 dark:bg-white/[0.06] backdrop-blur-md p-1.5 rounded-full border border-black/[0.08] dark:border-white/10 shadow-sm">
             <select
               aria-label="ปีที่แสดงยอดขาย"
               value={currentYear}
@@ -254,7 +254,7 @@ export default function SalesTrackingPage() {
                 setEditingMonth(null);
                 setEditValues({});
               }}
-              className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200"
+              className="h-9 rounded-full border border-black/[0.08] bg-white px-3.5 text-sm font-semibold text-slate-700 dark:border-white/10 dark:bg-[#1D1E22] dark:text-slate-200"
             >
               {Array.from(
                 { length: 5 },
@@ -271,9 +271,9 @@ export default function SalesTrackingPage() {
               aria-pressed={chartType === "bar"}
               onClick={() => setChartType("bar")}
               className={cn(
-                "px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer",
+                "px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer",
                 chartType === "bar"
-                  ? "bg-gradient-to-r from-rose-600 to-rose-600 text-white shadow-md shadow-rose-500/20"
+                  ? "bg-[#222326] text-white dark:bg-[#FACC15] dark:text-[#18181A] shadow-sm"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white",
               )}
             >
@@ -285,9 +285,9 @@ export default function SalesTrackingPage() {
               aria-pressed={chartType === "area"}
               onClick={() => setChartType("area")}
               className={cn(
-                "px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer",
+                "px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer",
                 chartType === "area"
-                  ? "bg-gradient-to-r from-rose-600 to-rose-600 text-white shadow-md shadow-rose-500/20"
+                  ? "bg-[#222326] text-white dark:bg-[#FACC15] dark:text-[#18181A] shadow-sm"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white",
               )}
             >
@@ -348,12 +348,12 @@ export default function SalesTrackingPage() {
       </div>
 
       {/* CHART SECTION */}
-      <div className="p-6 rounded-3xl bg-white/90 dark:bg-[#17171C]/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_-4px_rgba(0,0,0,0.6)] space-y-4">
+      <div className="p-6 rounded-[28px] bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 backdrop-blur-xl border border-black/[0.07] dark:border-white/10 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_-4px_rgba(0,0,0,0.6)] space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h3 className="text-base md:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
               <BarChart3
-                className="text-rose-600 dark:text-rose-400"
+                className="text-[#18181A] dark:text-[#FACC15]"
                 size={20}
               />
               ยอดขายรายเดือนตลอดปี {currentYear + 543}
@@ -502,7 +502,7 @@ export default function SalesTrackingPage() {
           return (
             <div
               key={q.id}
-              className="p-5 rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#17171C] shadow-sm space-y-3 transition-shadow hover:shadow-md relative overflow-hidden"
+              className="p-5 rounded-[24px] border border-black/[0.07] bg-[#FAF9F5] dark:border-white/10 dark:bg-[#1A1B1F] shadow-sm space-y-3 transition-shadow hover:shadow-md relative overflow-hidden"
             >
               <div className="relative z-10 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -560,7 +560,7 @@ export default function SalesTrackingPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <Calendar className="text-rose-600 dark:text-rose-400" size={18} />
+            <Calendar className="text-[#18181A] dark:text-[#FACC15]" size={18} />
             จัดการยอดขายรายเดือน
           </h3>
           <p className="text-xs text-slate-400 font-medium hidden sm:block">
@@ -579,10 +579,10 @@ export default function SalesTrackingPage() {
               <div
                 key={m.month}
                 className={cn(
-                  "p-5 rounded-3xl border transition-all duration-300 bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-xl relative overflow-hidden group",
+                  "p-5 rounded-[24px] border transition-all duration-300 bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/90 backdrop-blur-xl relative overflow-hidden group",
                   m.isCurrentMonth
                     ? "border-emerald-400 dark:border-emerald-500/50 ring-2 ring-emerald-400/20 shadow-md shadow-emerald-500/10"
-                    : "border-slate-200/80 dark:border-white/10 hover:border-rose-300 dark:hover:border-rose-500/40 hover:shadow-md",
+                    : "border-black/[0.07] dark:border-white/10 hover:border-[#FACC15] dark:hover:border-[#FACC15]/50 hover:shadow-md",
                 )}
               >
                 <div className="flex items-center justify-between mb-3">
@@ -606,7 +606,7 @@ export default function SalesTrackingPage() {
                           [m.month]: m.amount,
                         }));
                       }}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-rose-50 dark:hover:bg-white/10 hover:text-rose-600 dark:hover:text-white transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:bg-[#FEF9C3] dark:hover:bg-white/10 hover:text-[#18181A] dark:hover:text-[#FACC15] transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
                       title="แก้ไขยอดขาย"
                     >
                       <Edit2 size={13} />
@@ -625,7 +625,7 @@ export default function SalesTrackingPage() {
                           [m.month]: e.target.value,
                         }))
                       }
-                      className="h-10 text-sm font-black border-rose-300 focus:border-rose-500 rounded-xl"
+                      className="h-10 text-sm font-black border-[#FDE047] focus:border-[#FACC15] rounded-xl"
                       placeholder="ระบุจำนวนเงิน"
                       autoFocus
                     />
@@ -634,7 +634,7 @@ export default function SalesTrackingPage() {
                         size="sm"
                         onClick={() => handleSaveMonth(m.month)}
                         disabled={upsertSale.isPending}
-                        className="flex-1 h-8 rounded-xl bg-rose-600 text-white font-bold text-xs"
+                        className="flex-1 h-8 rounded-full bg-[#222326] text-white hover:bg-[#18181A] dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] font-bold text-xs"
                       >
                         {upsertSale.isPending ? (
                           <Loader2 size={12} className="animate-spin" />
@@ -667,7 +667,7 @@ export default function SalesTrackingPage() {
                         <div
                           className={cn(
                             "h-full rounded-full transition-all duration-500",
-                            m.isCurrentMonth ? "bg-emerald-500" : "bg-rose-600",
+                            m.isCurrentMonth ? "bg-emerald-500" : "bg-[#222326] dark:bg-[#FACC15]",
                           )}
                           style={{ width: `${progressMonth}%` }}
                         />

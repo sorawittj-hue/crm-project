@@ -125,20 +125,20 @@ export function PipelineSection() {
   };
 
   return (
-    <Card className="p-8 rounded-xl bg-white/60 dark:bg-[#17171C]/80  border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-none relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-rose-400/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
+    <Card className="p-8 rounded-[28px] bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-none relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/15 to-transparent rounded-bl-full -z-0 pointer-events-none" />
       <div className="flex items-center justify-between mb-8 relative z-10">
         <div>
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">ขั้นตอนดีล (Pipeline Stages)</h2>
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-bold mr-2">{stages.length} ขั้นตอน</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FEF9C3] dark:bg-[#FACC15]/20 text-[#92400E] dark:text-[#FACC15] text-xs font-bold mr-2">{stages.length} ขั้นตอน</span>
             ปรับแต่งลำดับขั้นตอนของคุณ
           </p>
         </div>
         <button
           onClick={handleAdd}
           disabled={isSaving || isLoading || editingId}
-          className="flex items-center gap-2 px-4 py-2 bg-slate-900 dark:bg-rose-600 text-white rounded-xl text-sm font-bold hover:bg-slate-800 dark:hover:bg-rose-700 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+          className="flex items-center gap-2 px-5 py-2.5 bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] rounded-full text-sm font-bold hover:bg-[#18181A] dark:hover:bg-[#EAB308] transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
         >
           <Plus size={16} />
           เพิ่มขั้นตอน
@@ -147,13 +147,13 @@ export function PipelineSection() {
 
       <div className="relative z-10">
         {isLoading ? (
-          <div className="flex justify-center p-8"><Loader2 className="animate-spin text-rose-600" /></div>
+          <div className="flex justify-center p-8"><Loader2 className="animate-spin text-[#92400E] dark:text-[#FACC15]" /></div>
         ) : (
           <DragDropContext onDragEnd={handleDragEnd}>
             <Droppable droppableId="pipeline-stages">
               {(provided) => (
                 <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-3 relative min-h-[100px]">
-                  <div className="absolute left-[33px] top-6 bottom-6 w-px bg-gradient-to-b from-rose-200 via-rose-200 to-rose-200 dark:from-rose-800 dark:via-rose-800 dark:to-rose-800" />
+                  <div className="absolute left-[33px] top-6 bottom-6 w-px bg-gradient-to-b from-[#FACC15]/50 via-slate-200 to-[#FACC15]/50 dark:from-[#FACC15]/40 dark:via-white/10 dark:to-[#FACC15]/40" />
 
                   {stages.map((s, i) => {
                     const style = getStageStyle(s.color);
@@ -166,8 +166,8 @@ export function PipelineSection() {
                             ref={provided.innerRef}
                             {...provided.draggableProps}
                             className={cn(
-                              'flex items-center gap-3 p-3 pl-2 rounded-2xl bg-white dark:bg-[#1B1B22] border border-slate-100 dark:border-white/10 shadow-sm transition-all relative',
-                              snapshot.isDragging ? 'shadow-xl ring-2 ring-rose-500/20 z-50 scale-[1.02]' : 'hover:shadow-md'
+                              'flex items-center gap-3 p-3 pl-2 rounded-2xl bg-white dark:bg-[#1D1E22] border border-slate-100 dark:border-white/10 shadow-sm transition-all relative',
+                              snapshot.isDragging ? 'shadow-xl ring-2 ring-[#FACC15]/40 z-50 scale-[1.02]' : 'hover:shadow-md'
                             )}
                           >
                             <div {...provided.dragHandleProps} className="text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 cursor-grab active:cursor-grabbing p-1">
@@ -175,7 +175,7 @@ export function PipelineSection() {
                             </div>
 
                             <div className="relative z-10 flex-shrink-0">
-                              <div className={cn('w-[10px] h-[10px] rounded-full ring-4 ring-white dark:ring-[#1B1B22] shadow-sm', style.dot)} />
+                              <div className={cn('w-[10px] h-[10px] rounded-full ring-4 ring-white dark:ring-[#1D1E22] shadow-sm', style.dot)} />
                             </div>
 
                             {isEditing ? (
@@ -185,7 +185,7 @@ export function PipelineSection() {
                                   value={editForm.label}
                                   onChange={(e) => setEditForm({ ...editForm, label: e.target.value })}
                                   onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit(s.id)}
-                                  className="flex-1 bg-white dark:bg-[#17171C] border border-slate-200 dark:border-white/10 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-700 dark:text-white focus:ring-2 focus:ring-rose-500 focus:border-transparent outline-none"
+                                  className="flex-1 bg-white dark:bg-[#1A1B1F] border border-slate-200 dark:border-white/10 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-700 dark:text-white focus:ring-2 focus:ring-[#FACC15] focus:border-transparent outline-none"
                                   autoFocus
                                   placeholder="ชื่อขั้นตอน"
                                 />
@@ -216,7 +216,7 @@ export function PipelineSection() {
                                   <span className={cn('px-2.5 py-1 rounded-full text-[11px] font-bold', style.badge)}>
                                     Step {i + 1}
                                   </span>
-                                  <button onClick={() => { setEditingId(s.id); setEditForm({ label: s.label, color: s.color || 'indigo' }); }} className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded-lg hover:bg-white/50 dark:hover:bg-white/10 transition-colors cursor-pointer">
+                                  <button onClick={() => { setEditingId(s.id); setEditForm({ label: s.label, color: s.color || 'indigo' }); }} className="text-slate-400 hover:text-[#92400E] dark:hover:text-[#FACC15] p-1.5 rounded-lg hover:bg-white/50 dark:hover:bg-white/10 transition-colors cursor-pointer">
                                     <Edit2 size={16} />
                                   </button>
                                   <button onClick={() => handleDelete(s.id)} className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded-lg hover:bg-white/50 dark:hover:bg-white/10 transition-colors disabled:opacity-30 cursor-pointer" disabled={stages.length <= 1}>
@@ -242,7 +242,7 @@ export function PipelineSection() {
         <Info size={14} className="text-slate-400 dark:text-slate-500 mt-0.5 shrink-0" />
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
           {isSaving ? (
-            <span className="flex items-center gap-2"><Loader2 size={12} className="animate-spin text-rose-600" /> กำลังบันทึกข้อมูล...</span>
+            <span className="flex items-center gap-2"><Loader2 size={12} className="animate-spin text-[#92400E] dark:text-[#FACC15]" /> กำลังบันทึกข้อมูล...</span>
           ) : (
             'การเปลี่ยนแปลงจะถูกบันทึกอัตโนมัติ การลบขั้นตอนที่กำลังใช้งานอาจมีผลกระทบกับดีลที่อยู่ในขั้นตอนนี้'
           )}

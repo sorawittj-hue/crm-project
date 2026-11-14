@@ -46,8 +46,8 @@ export default function FocusDealsCard({ focusDeals, onOpenDeal }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 flex items-center justify-center">
-          <Target size={18} className="text-rose-600 dark:text-rose-400" strokeWidth={2.5} />
+        <div className="w-10 h-10 rounded-2xl bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center">
+          <Target size={18} className="text-[#FACC15] dark:text-[#18181A]" strokeWidth={2.5} />
         </div>
         <div>
           <h3 className="text-sm md:text-base font-bold text-slate-900 dark:text-white tracking-tight">Top Focus Deals</h3>
@@ -63,20 +63,20 @@ export default function FocusDealsCard({ focusDeals, onOpenDeal }) {
             animate={{ opacity: 1, y: 0 }} 
             transition={{ delay: i * 0.05 }}
             className={cn(
-              "flex flex-col rounded-2xl border transition-all duration-300 cursor-pointer overflow-hidden group",
-              "bg-white/80 dark:bg-[#17171C]/80 backdrop-blur-xl border-slate-200/80 dark:border-white/10 shadow-sm",
-              "hover:border-rose-400 dark:hover:border-rose-500/50 hover:shadow-lg dark:hover:shadow-rose-950/30"
+              "flex flex-col rounded-[24px] border transition-all duration-300 cursor-pointer overflow-hidden group",
+              "bg-[#FAF9F5] dark:bg-[#1A1B1F] border-slate-200/80 dark:border-white/10 shadow-sm",
+              "hover:border-[#222326]/40 dark:hover:border-[#FACC15]/50 hover:shadow-lg dark:hover:shadow-black/40"
             )}
             onClick={() => onOpenDeal(deal)}
           >
             <div className="p-4 flex-1">
               <div className="flex justify-between items-start mb-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/20 px-2 py-0.5 rounded-md border border-rose-200 dark:border-rose-500/30">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#92400E] dark:text-[#FACC15] bg-[#FEF9C3] dark:bg-[#FACC15]/15 px-2.5 py-0.5 rounded-full border border-[#FACC15]/40 dark:border-[#FACC15]/30">
                   Score: {Math.round(deal.focusScore).toLocaleString()}
                 </span>
                 <span className="text-xs font-bold text-slate-400 dark:text-slate-500">{deal.stage}</span>
               </div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white line-clamp-1 group-hover:text-rose-600 dark:group-hover:text-rose-300 transition-colors">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white line-clamp-1 group-hover:text-[#92400E] dark:group-hover:text-[#FACC15] transition-colors">
                 {deal.title}
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">{deal.company}</p>
@@ -105,13 +105,13 @@ export default function FocusDealsCard({ focusDeals, onOpenDeal }) {
                       "p-3 rounded-xl border relative text-xs leading-relaxed font-medium pr-6",
                       explanations[deal.id].disabled 
                         ? "bg-slate-50 dark:bg-white/[0.03] border-slate-200 dark:border-white/10 text-slate-500" 
-                        : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/50 text-rose-900 dark:text-rose-200"
+                        : "bg-[#FEF9C3]/60 dark:bg-[#FACC15]/10 border-[#FACC15]/40 dark:border-[#FACC15]/30 text-[#18181A] dark:text-[#FEF9C3]"
                     )}
                   >
                     {explanations[deal.id].disabled ? (
                       <Info size={14} className="text-slate-400 absolute top-3 right-3" />
                     ) : (
-                      <Sparkles size={14} className="text-rose-500 absolute top-3 right-3" />
+                      <Sparkles size={14} className="text-[#92400E] dark:text-[#FACC15] absolute top-3 right-3" />
                     )}
                     <p>{explanations[deal.id].text}</p>
                   </motion.div>
@@ -119,7 +119,7 @@ export default function FocusDealsCard({ focusDeals, onOpenDeal }) {
                   <button
                     onClick={(e) => handleExplain(e, deal)}
                     disabled={explainingId === deal.id}
-                    className="w-full py-2.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.04] text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-200 dark:hover:border-rose-800/50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2.5 rounded-full border border-slate-200/80 dark:border-white/10 bg-white dark:bg-white/[0.04] text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-[#FEF9C3] dark:hover:bg-[#FACC15]/15 hover:text-[#18181A] dark:hover:text-[#FACC15] hover:border-[#FACC15]/50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     {explainingId === deal.id ? (
                       <>

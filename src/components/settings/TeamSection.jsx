@@ -13,18 +13,18 @@ import { useSubscription } from '../../hooks/useSubscription';
 import { useAppStore } from '../../store/useAppStore';
 
 const MEMBER_COLORS = [
-  { value: 'bg-rose-600', label: 'ม่วง' },
-  { value: 'bg-rose-600', label: 'น้ำเงินเข้ม' },
+  { value: 'bg-[#222326]',  label: 'ชาร์โคล' },
+  { value: 'bg-[#EAB308]',  label: 'เหลืองอำพัน' },
   { value: 'bg-blue-600',   label: 'น้ำเงิน' },
   { value: 'bg-emerald-600',label: 'เขียว' },
   { value: 'bg-amber-500',  label: 'เหลือง' },
   { value: 'bg-orange-600', label: 'ส้ม' },
   { value: 'bg-rose-600',   label: 'แดง' },
-  { value: 'bg-pink-600',   label: 'ชมพู' },
+  { value: 'bg-teal-600',   label: 'เขียวอมฟ้า' },
   { value: 'bg-slate-700',  label: 'เทา' },
 ];
 
-const EMPTY_MEMBER = { name: '', role: '', goal: '', color: 'bg-rose-600' };
+const EMPTY_MEMBER = { name: '', role: '', goal: '', color: 'bg-[#222326]' };
 
 export function TeamSection() {
   const { data: teamMembers = [] } = useTeam();
@@ -82,13 +82,13 @@ export function TeamSection() {
 
   return (
     <div className="space-y-4">
-      <Card className="p-8 rounded-xl bg-white/60 dark:bg-[#17171C]/80  border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-none relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-rose-400/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
+      <Card className="p-8 rounded-[28px] bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-none relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/15 to-transparent rounded-bl-full -z-0 pointer-events-none" />
         <div className="flex items-center justify-between mb-8 relative z-10">
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight relative z-10 flex items-center gap-2">
               ทีมงาน
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300">{teamMembers.length} คน</span>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF9C3] dark:bg-[#FACC15]/20 text-[#92400E] dark:text-[#FACC15]">{teamMembers.length} คน</span>
             </h2>
             <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1 relative z-10">จัดการสมาชิกและเป้าหมายรายบุคคล</p>
           </div>
@@ -101,7 +101,7 @@ export function TeamSection() {
                 setNewMember(EMPTY_MEMBER);
               }
             }}
-            className="h-9 px-4 rounded-xl text-xs bg-rose-600 hover:bg-rose-700 text-white border-0 shadow-md shadow-rose-500/20 font-bold flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-4 rounded-full text-xs bg-[#222326] hover:bg-[#18181A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] border-0 shadow-md shadow-black/10 font-bold flex items-center gap-1.5 cursor-pointer"
           >
             <Plus size={13} className="mr-1.5" /> เพิ่มสมาชิก
           </Button>
@@ -111,7 +111,7 @@ export function TeamSection() {
           {teamMembers.map((m) => (
             <div
               key={m.id}
-              className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] hover:bg-gradient-to-r hover:from-rose-50/40 hover:to-white dark:hover:from-white/[0.06] dark:hover:to-white/[0.04] hover:border-rose-100 dark:hover:border-rose-500/20 hover:shadow-sm transition-all group"
+              className="flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] hover:bg-gradient-to-r hover:from-[#FEF9C3]/40 hover:to-white dark:hover:from-white/[0.06] dark:hover:to-white/[0.04] hover:border-[#FACC15]/40 dark:hover:border-[#FACC15]/20 hover:shadow-sm transition-all group"
             >
               {editingMemberId === m.id ? (
                 <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -119,26 +119,26 @@ export function TeamSection() {
                     placeholder="ชื่อ"
                     value={editMemberForm.name ?? m.name}
                     onChange={(e) => setEditMemberForm({ ...editMemberForm, name: e.target.value })}
-                    className="h-9 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm"
+                    className="h-9 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm"
                   />
                   <Input
                     placeholder="ตำแหน่ง"
                     value={editMemberForm.role ?? m.role}
                     onChange={(e) => setEditMemberForm({ ...editMemberForm, role: e.target.value })}
-                    className="h-9 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm"
+                    className="h-9 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm"
                   />
                   <Input
                     type="number"
                     placeholder="เป้าหมาย (บาท)"
                     value={editMemberForm.goal ?? m.goal}
                     onChange={(e) => setEditMemberForm({ ...editMemberForm, goal: e.target.value })}
-                    className="h-9 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm"
+                    className="h-9 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm"
                   />
                   <div className="flex gap-2">
                     <select
                       value={editMemberForm.color ?? m.color}
                       onChange={(e) => setEditMemberForm({ ...editMemberForm, color: e.target.value })}
-                      className="flex-1 h-9 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-slate-900 dark:text-white px-2 text-xs outline-none cursor-pointer"
+                      className="flex-1 h-9 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white px-2 text-xs outline-none cursor-pointer"
                     >
                       {MEMBER_COLORS.map((c) => (
                         <option key={c.value} value={c.value}>{c.label}</option>
@@ -160,8 +160,8 @@ export function TeamSection() {
                 </div>
               ) : (
                 <>
-                  <div className={cn('p-0.5 rounded-xl shrink-0', m.color ? m.color.replace('bg-', 'bg-gradient-to-br from-').concat('/80 to-', m.color.replace('bg-', '')) : 'bg-gradient-to-br from-rose-500 to-rose-700')}>
-                    <div className={cn('w-10 h-10 rounded-[10px] flex items-center justify-center text-white font-bold text-base border border-white/20', m.color || 'bg-rose-600')}>
+                  <div className={cn('p-0.5 rounded-xl shrink-0', m.color ? m.color.replace('bg-', 'bg-gradient-to-br from-').concat('/80 to-', m.color.replace('bg-', '')) : 'bg-gradient-to-br from-[#222326] to-[#18181A]')}>
+                    <div className={cn('w-10 h-10 rounded-[10px] flex items-center justify-center text-white font-bold text-base border border-white/20', m.color || 'bg-[#222326]')}>
                       {m.name.charAt(0)}
                     </div>
                   </div>
@@ -182,7 +182,7 @@ export function TeamSection() {
                           setEditMemberForm({ name: m.name, role: m.role, goal: m.goal, color: m.color });
                         }
                       }}
-                      className="w-8 h-8 rounded-xl bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-500/40 transition-all cursor-pointer"
+                      className="w-8 h-8 rounded-xl bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-400 hover:text-[#18181A] dark:hover:text-[#FACC15] hover:border-[#222326]/30 dark:hover:border-[#FACC15]/40 transition-all cursor-pointer"
                     >
                       <Pencil size={13} />
                     </button>
@@ -224,7 +224,7 @@ export function TeamSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
           >
-            <Card className="p-6 rounded-2xl bg-white dark:bg-[#17171C] border border-rose-200 dark:border-rose-500/30 shadow-sm">
+            <Card className="p-6 rounded-[24px] bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-[#FACC15]/40 dark:border-[#FACC15]/30 shadow-sm">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4">เพิ่มสมาชิกใหม่</h3>
               <form onSubmit={handleAddMember} className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -235,7 +235,7 @@ export function TeamSection() {
                       placeholder="เช่น คุณสมชาย"
                       value={newMember.name}
                       onChange={(e) => setNewMember({ ...newMember, name: e.target.value })}
-                      className="h-10 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm"
+                      className="h-10 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -244,7 +244,7 @@ export function TeamSection() {
                       placeholder="เช่น นักขาย"
                       value={newMember.role}
                       onChange={(e) => setNewMember({ ...newMember, role: e.target.value })}
-                      className="h-10 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm"
+                      className="h-10 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -254,7 +254,7 @@ export function TeamSection() {
                       placeholder="0"
                       value={newMember.goal}
                       onChange={(e) => setNewMember({ ...newMember, goal: e.target.value })}
-                      className="h-10 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm"
+                      className="h-10 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm"
                     />
                   </div>
                   <div className="space-y-1">
@@ -268,7 +268,7 @@ export function TeamSection() {
                           className={cn(
                             'w-7 h-7 rounded-lg transition-all cursor-pointer',
                             c.value,
-                            newMember.color === c.value ? 'ring-2 ring-offset-2 ring-rose-400 scale-110' : 'opacity-60 hover:opacity-100'
+                            newMember.color === c.value ? 'ring-2 ring-offset-2 ring-[#FACC15] scale-110' : 'opacity-60 hover:opacity-100'
                           )}
                         />
                       ))}
@@ -280,14 +280,14 @@ export function TeamSection() {
                     type="button"
                     variant="ghost"
                     onClick={() => setAddingMember(false)}
-                    className="flex-1 h-10 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 text-sm cursor-pointer"
+                    className="flex-1 h-10 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 text-sm cursor-pointer"
                   >
                     ยกเลิก
                   </Button>
                   <Button
                     type="submit"
                     disabled={addMember.isPending}
-                    className="flex-[2] h-10 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold border-0 shadow-md shadow-rose-500/20 flex items-center justify-center gap-2 cursor-pointer"
+                    className="flex-[2] h-10 bg-[#222326] hover:bg-[#18181A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] rounded-full text-sm font-semibold border-0 shadow-md shadow-black/10 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {addMember.isPending && <Loader2 size={13} className="animate-spin" />}
                     <Plus size={13} /> เพิ่มสมาชิก

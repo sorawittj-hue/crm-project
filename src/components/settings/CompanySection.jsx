@@ -47,8 +47,8 @@ export function CompanySection() {
   };
 
   return (
-    <Card className="p-8 rounded-xl bg-white/60 dark:bg-[#17171C]/80  border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-8 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-rose-400/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
+    <Card className="p-8 rounded-[28px] bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 border border-black/[0.07] dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-none space-y-8 relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
       <div className="flex items-center justify-between relative z-10">
         <div>
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight relative z-10">บริษัท</h2>
@@ -57,7 +57,7 @@ export function CompanySection() {
         {!companyForm && (
           <Button
             onClick={initCompanyForm}
-            className="h-9 px-4 rounded-xl text-sm bg-rose-600 hover:bg-rose-700 text-white border-0 shadow-md shadow-rose-500/20 cursor-pointer"
+            className="h-9 px-4 rounded-full text-sm bg-[#222326] hover:bg-[#18181A] text-white dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] border-0 shadow-sm cursor-pointer"
           >
             <Pencil size={13} className="mr-1.5" /> แก้ไข
           </Button>
@@ -90,7 +90,7 @@ export function CompanySection() {
               placeholder="เช่น บริษัท XYZ จำกัด"
               value={companyForm.company_name}
               onChange={(e) => setCompanyForm({ ...companyForm, company_name: e.target.value })}
-              className="h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm"
+              className="h-11 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -99,7 +99,7 @@ export function CompanySection() {
               placeholder="เช่น Technology, Manufacturing"
               value={companyForm.company_industry}
               onChange={(e) => setCompanyForm({ ...companyForm, company_industry: e.target.value })}
-              className="h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm"
+              className="h-11 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -107,7 +107,7 @@ export function CompanySection() {
             <select
               value={companyForm.currency}
               onChange={(e) => setCompanyForm({ ...companyForm, currency: e.target.value })}
-              className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-slate-900 dark:text-white px-3 text-sm outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100 dark:focus:ring-rose-900/30 transition-all appearance-none cursor-pointer"
+              className="w-full h-11 rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white px-3 text-sm outline-none focus:border-[#FACC15] focus:ring-2 focus:ring-[#FACC15]/20 transition-all appearance-none cursor-pointer"
             >
               <option value="THB">THB — บาทไทย</option>
               <option value="USD">USD — ดอลลาร์</option>
@@ -115,9 +115,9 @@ export function CompanySection() {
             </select>
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-xl border border-rose-150 dark:border-rose-900/40 bg-rose-50/50 dark:bg-rose-950/30 mt-4">
+          <div className="flex items-center justify-between p-4 rounded-2xl border border-black/[0.08] dark:border-white/10 bg-black/[0.025] dark:bg-white/[0.03] mt-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white dark:bg-white/10 text-rose-500 dark:text-rose-400 flex items-center justify-center shadow-sm border border-rose-100 dark:border-rose-800/40">
+              <div className="w-10 h-10 rounded-xl bg-[#FEF9C3] dark:bg-[#FACC15]/15 text-[#18181A] dark:text-[#FACC15] flex items-center justify-center shadow-sm border border-[#FDE047]/60 dark:border-[#FACC15]/30">
                 <Bot size={20} />
               </div>
               <div>
@@ -132,7 +132,7 @@ export function CompanySection() {
                 checked={companyForm.disable_ai}
                 onChange={(e) => setCompanyForm({ ...companyForm, disable_ai: e.target.checked })}
               />
-              <div className="w-11 h-6 bg-slate-200 dark:bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-500"></div>
+              <div className="w-11 h-6 bg-slate-200 dark:bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#222326] dark:peer-checked:bg-[#FACC15]"></div>
             </label>
           </div>
 
@@ -141,14 +141,14 @@ export function CompanySection() {
               type="button"
               variant="ghost"
               onClick={() => setCompanyForm(null)}
-              className="flex-1 h-10 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 text-sm cursor-pointer"
+              className="flex-1 h-10 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/10 text-sm cursor-pointer"
             >
               ยกเลิก
             </Button>
             <Button
               type="submit"
               disabled={savingCompany}
-              className="flex-[2] h-10 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold border-0 shadow-md shadow-rose-500/20 flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-[2] h-10 bg-[#222326] hover:bg-[#18181A] text-white dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] rounded-full text-sm font-semibold border-0 shadow-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               {savingCompany && <Loader2 size={13} className="animate-spin" />}
               <Save size={13} /> บันทึก

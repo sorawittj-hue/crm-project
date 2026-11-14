@@ -157,12 +157,12 @@ export function BackupSection() {
 
   return (
     <div className="space-y-6">
-      <Card className="p-8 rounded-xl bg-white/60 dark:bg-[#17171C]/80  border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-rose-400/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
+      <Card className="p-8 rounded-[28px] bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 border border-black/[0.07] dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-none space-y-8 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
         <div className="flex items-center justify-between relative z-10">
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <Database className="text-rose-600 dark:text-rose-400" size={24} /> จัดการข้อมูล
+              <Database className="text-[#18181A] dark:text-[#FACC15]" size={24} /> จัดการข้อมูล
             </h2>
             <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">สำรอง กู้คืน และจัดการข้อมูลทั้งหมดในพื้นที่ทำงานของคุณ</p>
           </div>
@@ -186,7 +186,7 @@ export function BackupSection() {
               <Button
                 onClick={handleExport}
                 disabled={isExporting}
-                className="w-full h-11 bg-slate-900 dark:bg-rose-600 hover:bg-slate-800 dark:hover:bg-rose-700 text-white rounded-xl shadow-md text-xs font-semibold cursor-pointer"
+                className="w-full h-11 bg-[#222326] dark:bg-[#FACC15] hover:bg-[#18181A] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] rounded-full shadow-sm text-xs font-semibold cursor-pointer"
               >
                 {isExporting ? <Loader2 size={16} className="animate-spin mr-2" /> : <HardDriveDownload size={16} className="mr-2" />}
                 ดาวน์โหลด JSON
@@ -204,7 +204,7 @@ export function BackupSection() {
           </div>
 
           {/* Import Box */}
-          <div className="p-6 rounded-[1.5rem] bg-gradient-to-br from-emerald-50/50 to-white dark:from-emerald-950/30 dark:to-[#1B1B22] border border-emerald-100/50 dark:border-emerald-800/30 shadow-sm space-y-4 flex flex-col justify-between hover:shadow-md transition-all">
+          <div className="p-6 rounded-[1.5rem] bg-gradient-to-br from-emerald-50/50 to-white dark:from-emerald-950/30 dark:to-[#1D1E22] border border-emerald-100/50 dark:border-emerald-800/30 shadow-sm space-y-4 flex flex-col justify-between hover:shadow-md transition-all">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
@@ -245,7 +245,7 @@ export function BackupSection() {
         {/* Auto Backup Section */}
         <div className="relative z-10 pt-4 border-t border-slate-100 dark:border-white/[0.06]">
           <div className="flex items-center gap-2 mb-4">
-            <CalendarClock size={18} className="text-rose-600 dark:text-rose-400" />
+            <CalendarClock size={18} className="text-[#18181A] dark:text-[#FACC15]" />
             <h3 className="font-bold text-slate-800 dark:text-white">ประวัติการสำรองข้อมูลอัตโนมัติ (Auto-Backup)</h3>
           </div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-4">
@@ -254,7 +254,7 @@ export function BackupSection() {
 
           <div className="bg-slate-50/50 dark:bg-white/[0.02] rounded-2xl border border-slate-100 dark:border-white/[0.06] overflow-hidden">
             {isLoadingHistory ? (
-              <div className="p-8 text-center"><Loader2 size={24} className="animate-spin text-rose-600 mx-auto" /></div>
+              <div className="p-8 text-center"><Loader2 size={24} className="animate-spin text-[#FACC15] mx-auto" /></div>
             ) : autoBackups.length === 0 ? (
               <div className="p-8 text-center text-slate-400 dark:text-slate-500 text-sm font-medium">ยังไม่มีประวัติการสำรองข้อมูลอัตโนมัติ</div>
             ) : (
@@ -267,7 +267,7 @@ export function BackupSection() {
                       <div className="flex items-center gap-4">
                         <div className={cn(
                           "w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xs",
-                          isToday ? "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300" : "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400"
+                          isToday ? "bg-[#FEF9C3] dark:bg-[#FACC15]/15 text-[#18181A] dark:text-[#FACC15]" : "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400"
                         )}>
                           {isToday ? 'วันนี้' : dateObj.toLocaleDateString('th-TH', { weekday: 'short' })}
                         </div>
@@ -282,7 +282,7 @@ export function BackupSection() {
                         variant="ghost"
                         disabled={isRestoring}
                         onClick={() => handleRestoreAutoBackup(bkp.data)}
-                        className="text-xs h-8 px-3 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold cursor-pointer"
+                        className="text-xs h-8 px-3 rounded-full text-[#18181A] dark:text-[#FACC15] hover:bg-[#FEF9C3] dark:hover:bg-white/10 font-bold cursor-pointer"
                       >
                         <RefreshCcw size={12} className="mr-1.5" /> กู้คืน
                       </Button>

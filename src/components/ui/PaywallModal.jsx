@@ -121,7 +121,7 @@ export default function PaywallModal() {
 
   return (
     <Dialog open={isPaywallOpen} onOpenChange={handleClose} className="max-w-4xl">
-      <DialogContent className="overflow-hidden p-0 border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#17171C] sm:rounded-3xl shadow-2xl">
+      <DialogContent className="overflow-hidden p-0 border border-black/[0.06] dark:border-white/[0.08] bg-[#FAF9F5] dark:bg-[#1A1B1F] sm:rounded-[28px] shadow-2xl">
         <AnimatePresence mode="wait">
 
           {/* ── SUCCESS SCREEN ── */}
@@ -171,9 +171,9 @@ export default function PaywallModal() {
               className="flex flex-col md:flex-row"
             >
               {/* ── LEFT COLUMN: Benefits ── */}
-              <div className="w-full md:w-5/12 bg-slate-900 p-8 text-white relative overflow-hidden flex flex-col justify-between">
-                <div className="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-rose-600/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute bottom-0 left-0 -mb-20 -ml-16 w-48 h-48 bg-rose-600/15 rounded-full blur-3xl pointer-events-none" />
+              <div className="w-full md:w-5/12 bg-[#222326] p-8 text-white relative overflow-hidden flex flex-col justify-between">
+                <div className="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-[#FACC15]/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute bottom-0 left-0 -mb-20 -ml-16 w-48 h-48 bg-[#FACC15]/10 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="relative z-10">
                   <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center mb-5">
@@ -191,7 +191,7 @@ export default function PaywallModal() {
                   <div className="space-y-4">
                     {PRO_BENEFITS.map(({ icon: Icon, label, desc }) => (
                       <div key={label} className="flex gap-3 items-start">
-                        <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 mt-0.5 text-rose-400">
+                        <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 mt-0.5 text-[#FACC15]">
                           <Icon size={15} />
                         </div>
                         <div>
@@ -223,13 +223,13 @@ export default function PaywallModal() {
               </div>
 
               {/* ── RIGHT COLUMN ── */}
-              <div className="w-full md:w-7/12 p-8 lg:p-10 bg-white dark:bg-[#17171C]">
+              <div className="w-full md:w-7/12 p-8 lg:p-10 bg-[#FAF9F5] dark:bg-[#1A1B1F]">
 
                 {/* GUEST UPGRADE */}
                 {isGuestUpgrade ? (
                   <div className="flex flex-col h-full">
                     <div className="mb-5">
-                      <span className="text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest bg-rose-50 dark:bg-rose-950/50 border border-rose-200/60 dark:border-rose-800/40 px-2 py-1 rounded-md">
+                      <span className="text-[10px] font-black text-[#18181A] dark:text-[#FACC15] uppercase tracking-widest bg-[#FEF9C3] dark:bg-[#FACC15]/15 border border-amber-300/60 dark:border-[#FACC15]/30 px-2.5 py-1 rounded-full">
                         Sandbox → Cloud
                       </span>
                       <h2 className="text-xl font-black text-slate-900 dark:text-white mt-3 tracking-tight">สมัครสมาชิก Nova Pipeline</h2>
@@ -241,7 +241,7 @@ export default function PaywallModal() {
                       <div className="grid grid-cols-3 font-black uppercase tracking-wider text-[10px]">
                         <div className="bg-slate-50 dark:bg-white/[0.04] px-3 py-2 text-slate-500 dark:text-slate-400">ฟีเจอร์</div>
                         <div className="bg-slate-100/80 dark:bg-white/[0.08] px-3 py-2 text-slate-600 dark:text-slate-300 text-center">Sandbox</div>
-                        <div className="bg-rose-600 px-3 py-2 text-white text-center">หลังสมัคร ✓</div>
+                        <div className="bg-[#222326] dark:bg-[#FACC15] px-3 py-2 text-white dark:text-[#18181A] text-center font-black">หลังสมัคร ✓</div>
                       </div>
                       {[
                         { label: 'ที่เก็บข้อมูล', sandbox: '🌐 เบราว์เซอร์', pro: '☁️ Cloud' },
@@ -252,7 +252,7 @@ export default function PaywallModal() {
                         <div key={i} className="grid grid-cols-3 border-t border-slate-100 dark:border-white/[0.06]">
                           <div className="px-3 py-2 font-semibold text-slate-700 dark:text-slate-300">{row.label}</div>
                           <div className="px-3 py-2 text-slate-500 dark:text-slate-400 text-center bg-slate-50/50 dark:bg-white/[0.02]">{row.sandbox}</div>
-                          <div className="px-3 py-2 text-rose-700 dark:text-rose-300 font-bold text-center bg-rose-50/40 dark:bg-rose-950/30">{row.pro}</div>
+                          <div className="px-3 py-2 text-[#18181A] dark:text-[#FACC15] font-bold text-center bg-[#FEF9C3]/60 dark:bg-[#FACC15]/10">{row.pro}</div>
                         </div>
                       ))}
                     </div>
@@ -267,7 +267,7 @@ export default function PaywallModal() {
                           </motion.div>
                         ) : (
                           <>
-                            <Loader2 size={36} className="text-rose-500 animate-spin mb-4" />
+                            <Loader2 size={36} className="text-[#222326] dark:text-[#FACC15] animate-spin mb-4" />
                             <p className="font-bold text-slate-900 dark:text-white text-sm mb-1">
                               {migrationStep?.label || 'กำลังย้ายข้อมูล...'}
                             </p>
@@ -308,7 +308,7 @@ export default function PaywallModal() {
                               type={type}
                               value={formData[field]}
                               onChange={e => setFormData(p => ({ ...p, [field]: e.target.value }))}
-                              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none transition-all text-sm font-medium"
+                              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/10 text-[#18181A] dark:text-white rounded-xl focus:ring-2 focus:ring-[#FACC15]/30 focus:border-[#222326] dark:focus:border-[#FACC15] outline-none transition-all text-sm font-medium"
                               placeholder={placeholder}
                               required
                             />
@@ -319,7 +319,7 @@ export default function PaywallModal() {
                           <button
                             type="submit"
                             disabled={registering}
-                            className="w-full h-11 bg-gradient-to-r from-rose-600 to-rose-600 hover:from-rose-700 hover:to-rose-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-rose-500/20 disabled:opacity-50 active:scale-95 text-sm cursor-pointer"
+                            className="w-full h-11 bg-[#FACC15] hover:bg-[#EAB308] text-[#18181A] font-black rounded-full flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50 active:scale-95 text-sm cursor-pointer"
                           >
                             {registering
                               ? <><Loader2 size={16} className="animate-spin" /> กำลังสร้างบัญชี...</>
@@ -337,7 +337,7 @@ export default function PaywallModal() {
                 ) : isDefault ? (
                   /* DEFAULT: Go to login */
                   <div className="h-full flex flex-col justify-center items-center text-center">
-                    <div className="w-16 h-16 bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-full flex items-center justify-center mb-5">
+                    <div className="w-16 h-16 bg-[#FEF9C3] dark:bg-[#FACC15]/15 text-[#222326] dark:text-[#FACC15] rounded-full flex items-center justify-center mb-5">
                       <Sparkles size={32} />
                     </div>
                     <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2">เข้าสู่ระบบ / สมัครสมาชิก</h2>
@@ -346,7 +346,7 @@ export default function PaywallModal() {
                     </p>
                     <button
                       onClick={() => { closePaywall(); signOut(); }}
-                      className="w-full max-w-xs h-12 bg-gradient-to-r from-rose-600 to-rose-600 hover:from-rose-500 hover:to-rose-500 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
+                      className="w-full max-w-xs h-12 bg-[#FACC15] hover:bg-[#EAB308] text-[#18181A] font-black rounded-full flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
                     >
                       <LogIn size={18} /> ไปหน้าเข้าสู่ระบบ
                     </button>
@@ -360,7 +360,7 @@ export default function PaywallModal() {
                   <div className="flex flex-col h-full">
                     <div className="flex justify-between items-end mb-7 pb-6 border-b border-slate-100 dark:border-white/10">
                       <div>
-                        <span className="text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest bg-rose-50 dark:bg-rose-950/50 border border-rose-200/60 dark:border-rose-800/40 px-2 py-1 rounded-md">Pro Plan</span>
+                        <span className="text-[10px] font-black text-[#18181A] dark:text-[#FACC15] uppercase tracking-widest bg-[#FEF9C3] dark:bg-[#FACC15]/15 border border-amber-300/60 dark:border-[#FACC15]/30 px-2.5 py-1 rounded-full">Pro Plan</span>
                         <h2 className="text-xl font-black text-slate-900 dark:text-white mt-2.5">สมัครสมาชิกรายเดือน</h2>
                       </div>
                       <div className="text-right">
@@ -370,7 +370,7 @@ export default function PaywallModal() {
                     </div>
 
                     <div className="flex-1 flex flex-col items-center justify-center mb-6">
-                      <div className="bg-white dark:bg-[#1B1B22] border-2 border-slate-200/80 dark:border-white/10 rounded-2xl p-5 shadow-xl shadow-slate-200/50 dark:shadow-black/40 flex flex-col items-center text-center relative overflow-hidden w-full max-w-[220px]">
+                      <div className="bg-white dark:bg-[#1D1E22] border-2 border-slate-200/80 dark:border-white/10 rounded-2xl p-5 shadow-xl shadow-slate-200/50 dark:shadow-black/40 flex flex-col items-center text-center relative overflow-hidden w-full max-w-[220px]">
                         <div className="absolute top-0 left-0 right-0 bg-[#113566] text-white py-1.5 text-[10px] font-bold tracking-widest flex items-center justify-center">
                           PROMPTPAY
                         </div>
@@ -378,7 +378,7 @@ export default function PaywallModal() {
                           <img src="/promptpay_qr.png" alt="PromptPay QR Code" className="w-full h-full object-contain" />
                         </div>
                         <p className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-0.5">สแกนเพื่อชำระเงิน</p>
-                        <p className="text-lg font-black text-rose-700 dark:text-rose-400">299.00 บาท</p>
+                        <p className="text-lg font-black text-[#18181A] dark:text-[#FACC15]">299.00 บาท</p>
                       </div>
                     </div>
 
@@ -386,7 +386,7 @@ export default function PaywallModal() {
                       <button
                         onClick={handleConfirmPayment}
                         disabled={confirming}
-                        className="w-full h-12 bg-slate-900 dark:bg-rose-600 hover:bg-slate-800 dark:hover:bg-rose-700 text-white font-bold rounded-xl flex items-center justify-center gap-2.5 transition-all shadow-lg disabled:opacity-50 active:scale-95 cursor-pointer"
+                        className="w-full h-12 bg-[#222326] dark:bg-[#FACC15] hover:bg-[#111214] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] font-black rounded-full flex items-center justify-center gap-2.5 transition-all shadow-lg disabled:opacity-50 active:scale-95 cursor-pointer"
                       >
                         {confirming
                           ? <><Loader2 size={18} className="animate-spin" /> กำลังตรวจสอบ...</>

@@ -109,7 +109,7 @@ function SystemStatusBanner({ deals, customers, activities, effectiveTarget, nav
         'mb-3 rounded-xl border px-3 py-2.5 transition-colors',
         legacyDataMode
           ? 'border-amber-200 bg-amber-50/90 text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-100'
-          : 'border-slate-200 bg-white/80 text-slate-900 dark:border-white/10 dark:bg-[#17171C]/80 dark:text-white'
+          : 'border-slate-200 bg-white/80 text-slate-900 dark:border-white/10 dark:bg-[#1A1B1F]/90 dark:text-white'
       )}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -220,7 +220,7 @@ function TrialBanner({ isTrialActive, isExpired, trialDaysLeft, trialMsLeft, isG
       initial={{ opacity: 0, y: -10, height: 0 }}
       animate={{ opacity: 1, y: 0, height: 'auto' }}
       exit={{ opacity: 0, y: -10, height: 0 }}
-      className="nova-trial-banner relative mb-3 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#17171C]"
+      className="nova-trial-banner relative mb-3 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#1A1B1F]"
     >
       <div aria-hidden="true" className={cn('absolute inset-y-0 left-0 w-1', theme.bar)} />
 
@@ -701,7 +701,7 @@ export default function AppLayout() {
             <button
               type="button"
               onClick={() => navigate('/command')}
-              className="flex items-center gap-2 h-11 pl-2 pr-4 rounded-full bg-white/85 dark:bg-[#1D1E22]/85 backdrop-blur-md border border-black/[0.06] dark:border-white/10 shadow-[0_6px_22px_-8px_rgba(24,24,26,0.08)] hover:bg-white dark:hover:bg-[#222328] transition-all cursor-pointer group"
+              className="flex items-center gap-2 h-11 pl-2 pr-4 rounded-full bg-white/75 dark:bg-[#1D1E22]/85 backdrop-blur-md border border-black/[0.12] dark:border-white/15 shadow-[0_6px_22px_-8px_rgba(24,24,26,0.08)] hover:bg-white dark:hover:bg-[#222328] transition-all cursor-pointer group"
             >
               <span className="w-7 h-7 rounded-full bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center text-[#FACC15] dark:text-[#18181A] transition-transform group-hover:scale-105">
                 <Zap size={13} className="fill-current" />
@@ -801,13 +801,14 @@ export default function AppLayout() {
               title="ตั้งค่า"
               aria-label="ตั้งค่า"
               className={cn(
-                "hidden md:flex items-center justify-center w-10 h-10 rounded-full border transition-all cursor-pointer shadow-2xs backdrop-blur-md",
+                "hidden md:flex items-center justify-center gap-1.5 h-10 w-10 xl:w-auto xl:px-3.5 rounded-full border transition-all cursor-pointer shadow-2xs backdrop-blur-md text-xs font-semibold",
                 location.pathname === '/settings'
                   ? "bg-[#222326] text-[#FACC15] border-[#222326] dark:bg-[#FACC15] dark:text-[#18181A]"
-                  : "bg-white/85 dark:bg-[#1D1E22]/85 border-black/[0.06] dark:border-white/10 text-zinc-600 dark:text-zinc-300 hover:border-amber-400/60"
+                  : "bg-white/85 dark:bg-[#1D1E22]/85 border-black/[0.06] dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:border-amber-400/60"
               )}
             >
-              <Settings size={15} />
+              <Settings size={14} />
+              <span className="hidden xl:inline">ตั้งค่า</span>
             </button>
 
             {/* Theme Toggle Pill */}

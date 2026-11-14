@@ -119,15 +119,15 @@ export default function VoiceToDealModal({ open, onOpenChange, onSaveDeal }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 overflow-hidden rounded-2xl border-0 bg-white shadow-2xl">
-        <div className="h-1.5 bg-gradient-to-r from-rose-500 to-rose-500" />
+      <DialogContent className="max-w-md p-0 overflow-hidden rounded-[28px] border border-black/[0.06] dark:border-white/[0.08] shadow-2xl">
+        <div className="h-1.5 bg-[#FACC15]" />
         <div className="p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
-              <Mic size={18} className="text-rose-600" />
+            <div className="w-10 h-10 rounded-full bg-[#FEF9C3] dark:bg-[#FACC15]/15 flex items-center justify-center shrink-0">
+              <Mic size={18} className="text-[#222326] dark:text-[#FACC15]" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">Voice to Deal</h3>
+              <h3 className="text-base font-bold text-[#18181A] dark:text-white">Voice to Deal</h3>
               <p className="text-xs text-slate-400 mt-0.5">พูดเพื่อสร้างดีล AI จะจัดการให้</p>
             </div>
           </div>
@@ -149,7 +149,7 @@ export default function VoiceToDealModal({ open, onOpenChange, onSaveDeal }) {
                   onTouchEnd={stopRecording}
                   className={cn(
                     "w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 relative",
-                    isRecording ? "bg-rose-50 border-rose-200" : "bg-rose-50 hover:bg-rose-100 border-rose-200",
+                    isRecording ? "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-700/50" : "bg-[#FEF9C3]/70 hover:bg-[#FEF9C3] dark:bg-[#FACC15]/10 dark:hover:bg-[#FACC15]/20 border-[#FACC15]/50",
                     "border-4 cursor-pointer"
                   )}
                 >
@@ -157,11 +157,11 @@ export default function VoiceToDealModal({ open, onOpenChange, onSaveDeal }) {
                     <div className="absolute inset-0 rounded-full animate-ping bg-rose-400 opacity-20" />
                   )}
                   {isProcessing ? (
-                    <Loader2 size={40} className="text-rose-600 animate-spin" />
+                    <Loader2 size={40} className="text-[#222326] dark:text-[#FACC15] animate-spin" />
                   ) : isRecording ? (
                     <StopCircle size={40} className="text-rose-500" />
                   ) : (
-                    <Mic size={40} className="text-rose-600" />
+                    <Mic size={40} className="text-[#222326] dark:text-[#FACC15]" />
                   )}
                 </button>
                 
@@ -212,7 +212,7 @@ export default function VoiceToDealModal({ open, onOpenChange, onSaveDeal }) {
                       type="number"
                       value={parsedData.value}
                       onChange={e => setParsedData({...parsedData, value: e.target.value})}
-                      className="h-10 rounded-xl font-bold text-rose-700"
+                      className="h-10 rounded-xl font-bold text-[#18181A] dark:text-[#FACC15]"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -247,7 +247,7 @@ export default function VoiceToDealModal({ open, onOpenChange, onSaveDeal }) {
                   </Button>
                   <Button
                     onClick={handleSave}
-                    className="flex-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-md shadow-rose-500/20"
+                    className="flex-1 rounded-full bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] font-bold shadow-md shadow-black/15"
                   >
                     บันทึกดีล
                   </Button>

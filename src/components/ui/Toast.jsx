@@ -18,14 +18,14 @@ const toastStyles = {
     icon:      'text-emerald-500 bg-emerald-50',
     text:      'text-slate-800',
     sub:       'text-emerald-600',
-    bar:       'bg-gradient-to-r from-emerald-400 to-rose-400',
+    bar:       'bg-gradient-to-r from-emerald-400 to-emerald-600',
   },
   error: {
     container: 'bg-white border-rose-200 shadow-rose-500/10',
     icon:      'text-rose-500 bg-rose-50',
     text:      'text-slate-800',
     sub:       'text-rose-600',
-    bar:       'bg-gradient-to-r from-rose-400 to-pink-400',
+    bar:       'bg-gradient-to-r from-rose-500 to-red-500',
   },
   warning: {
     container: 'bg-white border-amber-200 shadow-amber-500/10',
@@ -108,7 +108,7 @@ export function ToastProvider({ children }) {
                 <button
                   aria-label="ปิดการแจ้งเตือน"
                   onClick={() => removeToast(toast.id)}
-                  className="shrink-0 w-6 h-6 flex items-center justify-center rounded-lg text-slate-300 hover:text-slate-600 hover:bg-slate-100 transition-all duration-150 mt-0.5"
+                  className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full text-slate-300 hover:text-[#18181A] hover:bg-black/5 transition-all duration-150 mt-0.5"
                 >
                   <X size={13} />
                 </button>

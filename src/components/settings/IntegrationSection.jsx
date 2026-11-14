@@ -40,9 +40,9 @@ const PLUGINS = [
     name: 'Custom Webhook (Zapier/Make)',
     desc: 'ยิงข้อมูล JSON ออกไปยังระบบอื่น เมื่อเกิดเหตุการณ์สำคัญใน CRM',
     icon: Webhook,
-    color: 'bg-rose-500',
-    textColor: 'text-rose-500',
-    glow: 'shadow-rose-500/30',
+    color: 'bg-[#222326]',
+    textColor: 'text-amber-600',
+    glow: 'shadow-amber-500/20',
     fields: [
       { key: 'webhook_url', label: 'Webhook URL', type: 'url', placeholder: 'https://hooks.zapier.com/hooks/catch/...' },
       { key: 'secret_key', label: 'Secret Key (Optional)', type: 'password', placeholder: 'my-super-secret-signature' }
@@ -130,7 +130,7 @@ export function IntegrationSection() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="animate-spin text-rose-600" size={32} />
+        <Loader2 className="animate-spin text-[#92400E] dark:text-[#FACC15]" size={32} />
       </div>
     );
   }
@@ -139,12 +139,12 @@ export function IntegrationSection() {
     <div className="space-y-8">
       <div className="flex flex-col gap-1 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center text-white shadow-lg shadow-rose-500/20 ring-1 ring-white/20">
+          <div className="w-10 h-10 rounded-2xl bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center text-[#FACC15] dark:text-[#18181A] shadow-lg shadow-black/10 ring-1 ring-white/20">
             <Plug size={20} strokeWidth={2.5} />
           </div>
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">ปลั๊กอิน & การเชื่อมต่อ</h2>
-            <p className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-widest mt-0.5">Integrations</p>
+            <p className="text-[10px] font-bold text-[#92400E] dark:text-[#FACC15] uppercase tracking-widest mt-0.5">Integrations</p>
           </div>
         </div>
         <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2 pl-[3.25rem]">
@@ -162,7 +162,7 @@ export function IntegrationSection() {
               key={plugin.id}
               whileHover={{ y: -6, scale: 1.02 }}
               className={cn(
-                "group relative overflow-hidden bg-white/70 dark:bg-[#17171C]/80 backdrop-blur-2xl rounded-xl border transition-all duration-500 cursor-pointer",
+                "group relative overflow-hidden bg-[#FAF9F5] dark:bg-[#1A1B1F] rounded-[24px] border transition-all duration-500 cursor-pointer",
                 isEnabled
                   ? `border-${plugin.textColor.split('-')[1]}-300/50 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.12)] ${plugin.glow}`
                   : "border-white/80 dark:border-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 hover:shadow-[0_15px_35px_rgb(0,0,0,0.06)]"
@@ -225,7 +225,7 @@ export function IntegrationSection() {
         onOpenChange={(isOpen) => { if (!isOpen) setActivePlugin(null); }}
         className="max-w-lg"
       >
-        <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto rounded-xl border-white/50 bg-white/95 p-0 shadow-[0_0_50px_-12px_rgba(0,0,0,0.3)] dark:border-white/10 dark:bg-[#17171C]/95">
+        <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto rounded-[28px] border-white/50 bg-[#FAF9F5] p-0 shadow-[0_0_50px_-12px_rgba(0,0,0,0.3)] dark:border-white/10 dark:bg-[#1A1B1F]">
           {activePlugin && (
             <>
               <div className={cn("h-2 w-full", activePlugin.color)} />
@@ -269,7 +269,7 @@ export function IntegrationSection() {
                             [field.key]: e.target.value
                           }
                         })}
-                        className="font-mono text-sm bg-slate-50/50 dark:bg-[#1B1B22] hover:bg-slate-50 dark:hover:bg-[#1B1B22] focus:bg-white dark:focus:bg-[#1B1B22] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white shadow-inner transition-colors rounded-2xl h-12"
+                        className="font-mono text-sm bg-white dark:bg-[#1D1E22] hover:bg-white dark:hover:bg-[#1D1E22] focus:bg-white dark:focus:bg-[#1D1E22] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white shadow-inner transition-colors rounded-2xl h-12 focus:border-[#222326] dark:focus:border-[#FACC15]"
                       />
                     </div>
                   ))}

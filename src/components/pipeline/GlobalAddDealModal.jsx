@@ -53,14 +53,14 @@ export default function GlobalAddDealModal() {
 
   return (
     <Dialog open={isQuickAddOpen} onOpenChange={closeQuickAdd}>
-      <DialogContent className="max-w-md p-0 overflow-hidden bg-white/95 backdrop-blur-3xl border-0 shadow-2xl rounded-[2rem] relative">
+      <DialogContent className="max-w-md p-0 overflow-hidden backdrop-blur-3xl border border-black/[0.06] dark:border-white/[0.08] shadow-2xl rounded-[28px] relative">
         {/* Header Ribbon */}
-        <div className="h-1.5 bg-gradient-to-r from-rose-500 via-rose-500 to-rose-600" />
+        <div className="h-1.5 bg-[#FACC15]" />
         
         <div className="p-7">
           <DialogHeader>
             <div className="flex items-center gap-3 mb-1">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-600 to-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/20 shrink-0">
+              <div className="w-10 h-10 rounded-full bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] flex items-center justify-center shadow-md shadow-black/10 shrink-0">
                 <Zap size={20} className="fill-current" />
               </div>
               <div>
@@ -82,7 +82,7 @@ export default function GlobalAddDealModal() {
                   placeholder="เช่น ซื้อไลเซนส์ 5 User, ลูกค้า Walk-in"
                   value={form.title}
                   onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                  className="pl-10 h-11 bg-slate-50/60 border-slate-200/80 rounded-xl text-xs font-semibold focus:bg-white focus:border-rose-400"
+                  className="pl-10 h-11 bg-white dark:bg-white/[0.05] border-black/[0.08] dark:border-white/10 rounded-xl text-xs font-semibold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15]"
                 />
               </div>
             </div>
@@ -110,7 +110,7 @@ export default function GlobalAddDealModal() {
                 <select
                   value={form.stage}
                   onChange={e => setForm(f => ({ ...f, stage: e.target.value }))}
-                  className="w-full h-11 bg-slate-50/60 border border-slate-200/80 rounded-xl px-3 text-xs font-semibold outline-none focus:border-rose-400 focus:bg-white"
+                  className="w-full h-11 bg-white dark:bg-[#1D1E22] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 text-xs font-semibold text-[#18181A] dark:text-white outline-none focus:border-[#222326] dark:focus:border-[#FACC15]"
                 >
                   <option value="lead">ลูกค้าใหม่ (Lead)</option>
                   <option value="contact">นัดเจอ (Contact)</option>
@@ -165,7 +165,7 @@ export default function GlobalAddDealModal() {
               <Button
                 type="submit"
                 disabled={addDealMutation.isPending || !form.title || !form.value}
-                className="bg-gradient-to-r from-rose-600 via-rose-600 to-rose-600 hover:from-rose-700 hover:to-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-500/20"
+                className="bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] rounded-full text-xs font-bold shadow-md shadow-black/15"
               >
                 {addDealMutation.isPending ? <Loader2 className="animate-spin mr-1.5" size={15} /> : <CheckCircle2 className="mr-1.5" size={15} />}
                 สร้างดีลใหม่

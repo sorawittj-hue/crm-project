@@ -85,8 +85,8 @@ export default function WinLossModal({ open, targetStage, onClose, onConfirm }) 
         <div className={cn(
           'px-8 pt-8 pb-6 text-white',
           isWon
-            ? 'bg-gradient-to-br from-emerald-500 to-rose-600'
-            : 'bg-gradient-to-br from-rose-500 to-rose-700'
+            ? 'bg-gradient-to-br from-[#222326] via-[#27282C] to-emerald-900'
+            : 'bg-gradient-to-br from-rose-600 to-rose-800'
         )}>
           <motion.div
             initial={{ scale: 0.5, opacity: 0 }}
@@ -110,7 +110,7 @@ export default function WinLossModal({ open, targetStage, onClose, onConfirm }) 
           {/* Preset Chips */}
           <div>
             <div className="flex items-center gap-1.5 mb-2.5">
-              <Sparkles size={12} className="text-rose-500" />
+              <Sparkles size={12} className="text-[#FACC15]" />
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">เลือกเหตุผลด่วน</span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -193,7 +193,7 @@ export default function WinLossModal({ open, targetStage, onClose, onConfirm }) 
               type="date"
               value={closeDate}
               onChange={(e) => setCloseDate(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:border-rose-400 focus:bg-white outline-none transition-all"
+              className="w-full h-11 px-3 rounded-xl bg-white dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/10 text-sm font-semibold text-[#18181A] dark:text-white focus:border-[#222326] dark:focus:border-[#FACC15] outline-none transition-all"
               required
             />
           </div>

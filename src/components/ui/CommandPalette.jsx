@@ -216,11 +216,11 @@ const styles = {
   dialog: {
     width: '100%',
     maxWidth: '600px',
-    backgroundColor: 'white',
-    borderRadius: '16px',
-    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+    backgroundColor: '#FAF9F5',
+    borderRadius: '24px',
+    boxShadow: '0 25px 50px -12px rgba(24, 24, 26, 0.28)',
     overflow: 'hidden',
-    border: '1px solid rgba(0, 0, 0, 0.1)',
+    border: '1px solid rgba(24, 24, 26, 0.08)',
   },
   command: {
     outline: 'none',
@@ -229,7 +229,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     padding: '16px 20px',
-    borderBottom: '1px solid #f0f0f0',
+    borderBottom: '1px solid rgba(24, 24, 26, 0.08)',
     gap: '12px',
   },
   searchIcon: {
@@ -242,15 +242,15 @@ const styles = {
     outline: 'none',
     fontSize: '16px',
     backgroundColor: 'transparent',
-    color: '#333',
+    color: '#18181A',
   },
   kbd: {
     padding: '4px 8px',
     fontSize: '11px',
-    backgroundColor: '#f5f5f5',
-    borderRadius: '4px',
-    border: '1px solid #e0e0e0',
-    color: '#666',
+    backgroundColor: '#EFECE3',
+    borderRadius: '9999px',
+    border: '1px solid rgba(24, 24, 26, 0.08)',
+    color: '#5C5E64',
     fontFamily: 'monospace',
   },
   list: {
@@ -261,7 +261,7 @@ const styles = {
   empty: {
     padding: '24px',
     textAlign: 'center',
-    color: '#999',
+    color: '#8C8E94',
     fontSize: '14px',
   },
   group: {
@@ -272,10 +272,10 @@ const styles = {
     alignItems: 'center',
     gap: '12px',
     padding: '10px 12px',
-    borderRadius: '8px',
+    borderRadius: '14px',
     cursor: 'pointer',
     fontSize: '14px',
-    color: '#333',
+    color: '#18181A',
     transition: 'background-color 0.15s',
   },
   itemIcon: {
@@ -287,16 +287,16 @@ const styles = {
     flex: 1,
   },
   itemSecondary: {
-    color: '#999',
+    color: '#8C8E94',
     fontSize: '13px',
   },
   footer: {
     display: 'flex',
     gap: '16px',
     padding: '12px 20px',
-    borderTop: '1px solid #f0f0f0',
-    backgroundColor: '#fafafa',
+    borderTop: '1px solid rgba(24, 24, 26, 0.08)',
+    backgroundColor: '#F3F1EA',
     fontSize: '12px',
-    color: '#999',
+    color: '#5C5E64',
   },
 };

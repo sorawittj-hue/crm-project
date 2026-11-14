@@ -33,14 +33,21 @@ export const migrateLocalToSupabase = async (userId, onProgress = null) => {
 
     const TOTAL_STEPS = 3;
 
+    const stripManagedFields = (record) => {
+      const clean = { ...record };
+      delete clean.id;
+      delete clean.created_at;
+      delete clean.updated_at;
+      return clean;
+    };
+
     // ── Step 1: Customers ──────────────────────────────────────────────────
     notify(1, TOTAL_STEPS, `กำลังย้ายข้อมูลลูกค้า (${customers.length} รายการ)...`);
     const customerIdMap = {};
 
     for (const c of customers) {
       const oldId = c.id;
-      const { id: _id, created_at: _ca, updated_at: _ua, ...rest } = c;
-      const payload = { ...rest, owner_id: userId };
+      const payload = { ...stripManagedFields(c), owner_id: userId };
 
       const { data, error } = await supabase.from('customers').insert(payload).select('id').single();
       if (!error && data) {
@@ -57,9 +64,8 @@ export const migrateLocalToSupabase = async (userId, onProgress = null) => {
 
     for (const d of deals) {
       const oldId = d.id;
-      const { id: _id, created_at: _ca, updated_at: _ua, ...rest } = d;
       const payload = {
-        ...rest,
+        ...stripManagedFields(d),
         owner_id: userId,
         customer_id: d.customer_id ? (customerIdMap[d.customer_id] ?? null) : null,
       };
@@ -80,9 +86,8 @@ export const migrateLocalToSupabase = async (userId, onProgress = null) => {
     });
 
     for (const a of activities) {
-      const { id: _id, created_at: _ca, updated_at: _ua, ...rest } = a;
       const payload = {
-        ...rest,
+        ...stripManagedFields(a),
         owner_id: userId,
         deal_id: a.deal_id ? (dealIdMap[a.deal_id] ?? null) : null,
       };

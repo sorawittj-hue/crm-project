@@ -23,7 +23,7 @@ const TabsTrigger = React.forwardRef(({ className, ...props }, ref) => (
   <button
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ring-offset-background transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-pink-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-pink-500/25",
+      "inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ring-offset-background transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 text-[#5C5E64] dark:text-slate-400 hover:text-[#18181A] dark:hover:text-white data-[state=active]:bg-[#222326] dark:data-[state=active]:bg-[#FACC15] data-[state=active]:text-white dark:data-[state=active]:text-[#18181A] data-[state=active]:shadow-md data-[state=active]:shadow-black/10",
       className
     )}
     {...props}
@@ -38,7 +38,7 @@ const TabsContent = React.forwardRef(({ className, ...props }, ref) => (
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
     className={cn(
-      "mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2",
+      "mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2",
       className
     )}
     {...props}

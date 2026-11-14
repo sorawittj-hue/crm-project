@@ -41,18 +41,18 @@ export default function RenewalsBoard({ deals, customers, onDealClick }) {
         }
 
         return (
-          <Card key={deal.id} className="p-5 flex flex-col group hover:shadow-xl transition-all duration-300 border-slate-200/60 rounded-2xl cursor-pointer" onClick={() => onDealClick && onDealClick(deal)}>
+          <Card key={deal.id} className="p-5 flex flex-col group hover:shadow-xl transition-all duration-300 bg-[#FAF9F5]/90 dark:bg-[#1A1B1F]/90 border-black/[0.06] dark:border-white/[0.08] rounded-[24px] cursor-pointer" onClick={() => onDealClick && onDealClick(deal)}>
             <div className="flex justify-between items-start mb-4">
-              <div className={cn("px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 border", statusColor)}>
+              <div className={cn("px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 border", statusColor)}>
                 <StatusIcon size={12} strokeWidth={3} />
                 เหลือ {daysLeft} วัน
               </div>
-              <div className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-md">
+              <div className="text-[10px] font-bold text-[#5C5E64] dark:text-slate-400 bg-black/[0.04] dark:bg-white/[0.06] px-2.5 py-1 rounded-full">
                 {deal.customerHealthGrade} Grade
               </div>
             </div>
             
-            <h4 className="font-bold text-slate-900 text-sm mb-1 group-hover:text-rose-600 transition-colors">{deal.title || deal.company}</h4>
+            <h4 className="font-bold text-[#18181A] dark:text-white text-sm mb-1 group-hover:text-amber-700 dark:group-hover:text-[#FACC15] transition-colors">{deal.title || deal.company}</h4>
             <p className="text-xs text-slate-500 font-medium mb-4">{deal.company}</p>
             
             <div className="mt-auto pt-4 border-t border-slate-100 flex items-end justify-between">

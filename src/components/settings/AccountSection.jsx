@@ -13,12 +13,12 @@ import { useAppStore } from '../../store/useAppStore';
 import ConfirmDialog from '../ui/ConfirmDialog';
 
 const AVATAR_COLORS = {
-  violet: { bg: 'bg-gradient-to-br from-rose-500 to-rose-600', ring: 'from-rose-400 to-rose-500', text: 'text-rose-700 dark:text-rose-300 bg-rose-50/50 dark:bg-rose-950/30 border-rose-100/50 dark:border-rose-800/30', dot: 'bg-rose-600' },
-  emerald: { bg: 'bg-gradient-to-br from-emerald-500 to-rose-600', ring: 'from-emerald-400 to-rose-500', text: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-100/50 dark:border-emerald-800/30', dot: 'bg-emerald-600' },
-  amber: { bg: 'bg-gradient-to-br from-amber-400 to-orange-500', ring: 'from-amber-400 to-orange-500', text: 'text-amber-700 dark:text-amber-300 bg-amber-50/50 dark:bg-amber-950/30 border-amber-100/50 dark:border-amber-800/30', dot: 'bg-amber-600' },
-  rose: { bg: 'bg-gradient-to-br from-rose-400 to-pink-500', ring: 'from-rose-400 to-pink-500', text: 'text-rose-700 dark:text-rose-300 bg-rose-50/50 dark:bg-rose-950/30 border-rose-100/50 dark:border-rose-800/30', dot: 'bg-rose-600' },
+  violet: { bg: 'bg-gradient-to-br from-[#222326] to-[#3A3B40]', ring: 'from-[#FACC15] to-[#222326]', text: 'text-[#18181A] dark:text-[#FACC15] bg-[#FEF9C3]/60 dark:bg-[#FACC15]/10 border-[#FDE047]/60 dark:border-[#FACC15]/25', dot: 'bg-[#222326]' },
+  emerald: { bg: 'bg-gradient-to-br from-emerald-500 to-teal-600', ring: 'from-emerald-400 to-teal-500', text: 'text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-100/50 dark:border-emerald-800/30', dot: 'bg-emerald-600' },
+  amber: { bg: 'bg-gradient-to-br from-[#FACC15] to-[#EAB308]', ring: 'from-[#FACC15] to-[#EAB308]', text: 'text-amber-800 dark:text-amber-300 bg-amber-50/50 dark:bg-amber-950/30 border-amber-100/50 dark:border-amber-800/30', dot: 'bg-amber-600' },
+  rose: { bg: 'bg-gradient-to-br from-rose-400 to-rose-500', ring: 'from-rose-400 to-rose-500', text: 'text-rose-700 dark:text-rose-300 bg-rose-50/50 dark:bg-rose-950/30 border-rose-100/50 dark:border-rose-800/30', dot: 'bg-rose-600' },
   blue: { bg: 'bg-gradient-to-br from-blue-500 to-cyan-600', ring: 'from-blue-400 to-cyan-500', text: 'text-blue-700 dark:text-blue-300 bg-blue-50/50 dark:bg-blue-950/30 border-blue-100/50 dark:border-blue-800/30', dot: 'bg-blue-600' },
-  purple: { bg: 'bg-gradient-to-br from-rose-500 to-rose-600', ring: 'from-rose-400 to-rose-500', text: 'text-rose-700 dark:text-rose-300 bg-rose-50/50 dark:bg-rose-950/30 border-rose-100/50 dark:border-rose-800/30', dot: 'bg-rose-600' },
+  purple: { bg: 'bg-gradient-to-br from-[#222326] to-[#3A3C42]', ring: 'from-[#222326] to-[#52525B]', text: 'text-slate-700 dark:text-slate-300 bg-slate-50/50 dark:bg-white/5 border-slate-200/60 dark:border-white/10', dot: 'bg-slate-700' },
 };
 
 export function AccountSection() {
@@ -97,8 +97,8 @@ export function AccountSection() {
 
   return (
     <div className="space-y-6">
-      <Card className="p-8 rounded-xl bg-white/60 dark:bg-[#17171C]/80  border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-rose-400/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
+      <Card className="p-8 rounded-[28px] bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 border border-black/[0.07] dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-none space-y-8 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
         <div className="flex items-center justify-between relative z-10">
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight relative z-10">โปรไฟล์ของคุณ</h2>
@@ -107,7 +107,7 @@ export function AccountSection() {
           {!isEditingProfile && (
             <Button
               onClick={handleOpenEdit}
-              className="h-9 px-4 rounded-xl text-sm bg-rose-600 hover:bg-rose-700 text-white border-0 shadow-md shadow-rose-500/20 cursor-pointer"
+              className="h-9 px-4 rounded-full text-sm bg-[#222326] hover:bg-[#18181A] text-white dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] border-0 shadow-sm cursor-pointer"
             >
               <Pencil size={13} className="mr-1.5" /> แก้ไขข้อมูล
             </Button>
@@ -116,14 +116,14 @@ export function AccountSection() {
 
         <div className="space-y-4 relative z-10">
           {isEditingProfile ? (
-            <form onSubmit={handleSaveProfile} className="space-y-4 p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/10">
+            <form onSubmit={handleSaveProfile} className="space-y-4 p-5 rounded-2xl bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10">
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">ชื่อผู้ใช้งาน</label>
                 <Input
                   value={profileName}
                   onChange={e => setProfileName(e.target.value)}
                   placeholder="เช่น สมชาย มุ่งมั่น"
-                  className="h-10 rounded-xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1B1B22] text-xs font-bold text-slate-800 dark:text-white"
+                  className="h-10 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1D1E22] text-xs font-bold text-slate-800 dark:text-white"
                   required
                 />
               </div>
@@ -140,7 +140,7 @@ export function AccountSection() {
                         onClick={() => setSelectedColor(colorKey)}
                         className={cn(
                           "w-9 h-9 rounded-full border-2 transition-all hover:scale-110 flex items-center justify-center p-[2px] cursor-pointer",
-                          isSelected ? "border-rose-600 scale-105 shadow-md shadow-rose-600/10" : "border-transparent"
+                          isSelected ? "border-[#222326] dark:border-[#FACC15] scale-105 shadow-md" : "border-transparent"
                         )}
                       >
                         <div className={cn("w-full h-full rounded-full shadow-inner", c.bg)} />
@@ -154,14 +154,14 @@ export function AccountSection() {
                   type="button"
                   variant="ghost"
                   onClick={() => setIsEditingProfile(false)}
-                  className="flex-1 h-9 rounded-xl text-slate-500 dark:text-slate-400 text-xs border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                  className="flex-1 h-9 rounded-full text-slate-500 dark:text-slate-400 text-xs border border-black/[0.08] dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10 cursor-pointer"
                   disabled={savingProfile}
                 >
                   ยกเลิก
                 </Button>
                 <Button
                   type="submit"
-                  className="flex-1 h-9 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold border-0 shadow-md shadow-rose-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 h-9 bg-[#222326] hover:bg-[#18181A] text-white dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] rounded-full text-xs font-semibold border-0 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   disabled={savingProfile}
                 >
                   {savingProfile ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />}
@@ -182,7 +182,7 @@ export function AccountSection() {
                 </p>
                 <p className="text-xs text-slate-400 dark:text-slate-500 truncate">{user?.email}</p>
                 <span className={cn('text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-2 inline-flex items-center gap-1 shrink-0',
-                  isAdmin ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/40' : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-white/10'
+                  isAdmin ? 'bg-[#222326] text-[#FACC15] dark:bg-[#FACC15] dark:text-[#18181A] border border-black/10' : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-white/10'
                 )}>
                   {isAdmin ? '⚡ Admin' : 'Member'}
                 </span>
@@ -200,8 +200,8 @@ export function AccountSection() {
       </Card>
 
       {/* Personal Target Card */}
-      <Card className="p-8 rounded-xl bg-white/60 dark:bg-[#17171C]/80  border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-rose-400/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
+      <Card className="p-8 rounded-[28px] bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 border border-black/[0.07] dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-none space-y-8 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
         <div className="flex items-center justify-between relative z-10">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">เป้าหมายยอดขายส่วนตัว</h3>
@@ -210,7 +210,7 @@ export function AccountSection() {
           {personalTargetForm === null && (
             <Button
               onClick={() => setPersonalTargetForm(myProfile?.personal_target ?? 0)}
-              className="h-9 px-4 rounded-xl text-sm bg-rose-600 hover:bg-rose-700 text-white border-0 shadow-md shadow-rose-500/20 cursor-pointer"
+              className="h-9 px-4 rounded-full text-sm bg-[#222326] hover:bg-[#18181A] text-white dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] border-0 shadow-sm cursor-pointer"
             >
               <Pencil size={13} className="mr-1.5" /> แก้ไข
             </Button>
@@ -238,16 +238,16 @@ export function AccountSection() {
                 value={personalTargetForm}
                 onChange={(e) => setPersonalTargetForm(e.target.value)}
                 placeholder="เช่น 5000000"
-                className="h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm font-bold"
+                className="h-11 rounded-xl border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm font-bold"
               />
             </div>
             <div className="flex gap-3">
               <Button type="button" variant="ghost" onClick={() => setPersonalTargetForm(null)}
-                className="flex-1 h-10 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 text-sm cursor-pointer">
+                className="flex-1 h-10 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/10 text-sm cursor-pointer">
                 ยกเลิก
               </Button>
               <Button type="submit" disabled={savingPersonalTarget}
-                className="flex-[2] h-10 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold border-0 shadow-md shadow-rose-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                className="flex-[2] h-10 bg-[#222326] hover:bg-[#18181A] text-white dark:bg-[#FACC15] dark:text-[#18181A] dark:hover:bg-[#EAB308] rounded-full text-sm font-semibold border-0 shadow-sm flex items-center justify-center gap-2 cursor-pointer">
                 {savingPersonalTarget && <Loader2 size={13} className="animate-spin" />}
                 <Save size={13} /> บันทึก
               </Button>
@@ -257,8 +257,8 @@ export function AccountSection() {
       </Card>
 
       {/* Privacy & Legal Card */}
-      <Card className="p-8 rounded-xl bg-white/60 dark:bg-[#17171C]/80  border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-rose-400/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
+      <Card className="p-8 rounded-[28px] bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 border border-black/[0.07] dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-none space-y-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
         <div className="relative z-10">
           <h3 className="text-base font-bold text-slate-900 dark:text-white">การจัดการข้อมูลและความเป็นส่วนตัว</h3>
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">จัดการบัญชีและข้อมูลของคุณตามนโยบาย PDPA</p>

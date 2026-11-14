@@ -27,14 +27,14 @@ export default function CustomerCSVImport({ open, onOpenChange, onImportSuccess 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md rounded-[2rem] p-6 bg-white/95 dark:bg-[#17171C]/95 backdrop-blur-xl border border-white/80 dark:border-white/10 shadow-2xl">
+      <DialogContent className="sm:max-w-md rounded-[28px] p-6 bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-slate-200/80 dark:border-white/10 shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Upload className="text-rose-500" /> นำเข้าข้อมูลลูกค้า (CSV)
+            <Upload className="text-[#92400E] dark:text-[#FACC15]" /> นำเข้าข้อมูลลูกค้า (CSV)
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-4">
-          <div className="border-2 border-dashed border-slate-200 dark:border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors">
+          <div className="border-2 border-dashed border-slate-200 dark:border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:bg-white dark:hover:bg-white/[0.02] transition-colors">
             <input
               type="file"
               accept=".csv"
@@ -43,7 +43,7 @@ export default function CustomerCSVImport({ open, onOpenChange, onImportSuccess 
               id="csv-upload"
             />
             <label htmlFor="csv-upload" className="cursor-pointer flex flex-col items-center gap-3">
-              <div className="w-12 h-12 bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 rounded-full flex items-center justify-center">
+              <div className="w-12 h-12 bg-[#FEF9C3] dark:bg-[#FACC15]/20 text-[#92400E] dark:text-[#FACC15] rounded-full flex items-center justify-center">
                 <FileText size={24} />
               </div>
               <div>
@@ -67,13 +67,13 @@ export default function CustomerCSVImport({ open, onOpenChange, onImportSuccess 
         </div>
         
         <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-white/10">
-          <Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-xl border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer">
+          <Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-full border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer">
             ยกเลิก
           </Button>
           <Button 
             onClick={handleImport} 
             disabled={!file || isUploading}
-            className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white min-w-[120px] cursor-pointer"
+            className="rounded-full bg-[#222326] hover:bg-[#18181A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] min-w-[120px] cursor-pointer"
           >
             {isUploading ? 'กำลังนำเข้า...' : 'เริ่มนำเข้าข้อมูล'}
           </Button>

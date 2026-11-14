@@ -49,7 +49,7 @@ export default function QuickWinModal({ open, onOpenChange }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 overflow-hidden bg-white/95 backdrop-blur-xl border-emerald-100 shadow-2xl">
+      <DialogContent className="max-w-md p-0 overflow-hidden backdrop-blur-xl border border-emerald-500/20 shadow-2xl">
         {/* Header Ribbon */}
         <div className="h-2 bg-gradient-to-r from-emerald-400 to-emerald-600" />
         

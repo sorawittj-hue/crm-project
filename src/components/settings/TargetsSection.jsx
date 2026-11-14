@@ -46,8 +46,8 @@ export function TargetsSection() {
   };
 
   return (
-    <Card className="p-8 rounded-xl bg-white/60 dark:bg-[#17171C]/80  border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-8 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-rose-400/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
+    <Card className="p-8 rounded-[28px] bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-slate-200/80 dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-none space-y-8 relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/15 to-transparent rounded-bl-full -z-0 pointer-events-none" />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
         <div>
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">เป้าหมายยอดขาย</h2>
@@ -56,7 +56,7 @@ export function TargetsSection() {
         {!targetForm && (
           <Button
             onClick={initTargetForm}
-            className="h-9 px-4 rounded-xl text-sm bg-rose-600 hover:bg-rose-700 text-white border-0 shadow-md shadow-rose-500/20 cursor-pointer"
+            className="h-9 px-4 rounded-full text-sm bg-[#222326] hover:bg-[#18181A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] font-semibold border-0 shadow-md shadow-black/10 cursor-pointer"
           >
             <Pencil size={13} className="mr-1.5" /> แก้ไข
           </Button>
@@ -86,7 +86,7 @@ export function TargetsSection() {
               type="number"
               value={targetForm.monthly_target}
               onChange={(e) => setTargetForm({ ...targetForm, monthly_target: e.target.value })}
-              className="h-11 rounded-xl border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1B1B22] text-slate-900 dark:text-white text-sm font-bold"
+              className="h-11 rounded-2xl border-slate-200 dark:border-white/10 bg-white dark:bg-[#1D1E22] text-slate-900 dark:text-white text-sm font-bold focus:border-[#222326] dark:focus:border-[#FACC15] focus:ring-[#FEF9C3] dark:focus:ring-[#FACC15]/20"
             />
           </div>
           <div className="flex gap-3 pt-2">
@@ -101,7 +101,7 @@ export function TargetsSection() {
             <Button
               type="submit"
               disabled={savingTargets}
-              className="flex-[2] h-10 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold border-0 shadow-md shadow-rose-500/20 flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-[2] h-10 bg-[#222326] hover:bg-[#18181A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] rounded-full text-sm font-semibold border-0 shadow-md shadow-black/10 flex items-center justify-center gap-2 cursor-pointer"
             >
               {savingTargets && <Loader2 size={13} className="animate-spin" />}
               <Save size={13} /> บันทึก

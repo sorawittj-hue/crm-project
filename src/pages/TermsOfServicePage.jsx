@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom';
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-white dark:bg-slate-900 dark:text-slate-200 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <div className="bg-slate-900 p-8 text-white">
-          <Link to="/" className="inline-flex items-center text-slate-300 hover:text-white mb-6 transition-colors">
+    <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#141518] py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto bg-white dark:bg-[#1A1B1F] dark:text-slate-200 rounded-[28px] shadow-sm border border-slate-200 dark:border-white/10 overflow-hidden">
+        <div className="bg-[#222326] p-8 text-white">
+          <Link to="/" className="inline-flex items-center text-slate-300 hover:text-[#FACC15] mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4 mr-2" />
             กลับหน้าหลัก
           </Link>
           <div className="flex items-center gap-3">
-            <FileText className="w-8 h-8 text-rose-400" />
+            <FileText className="w-8 h-8 text-[#FACC15]" />
             <h1 className="text-3xl font-bold">ข้อตกลงการใช้งาน (Terms of Service)</h1>
           </div>
           <p className="mt-4 text-slate-400">อัปเดตล่าสุด: มิถุนายน 2026</p>

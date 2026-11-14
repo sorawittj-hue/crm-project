@@ -481,9 +481,10 @@ export default function CommandCenterPage() {
 
   const achievementPct = Math.round(stats?.achievementPercent || 0);
   const clampedGoalPct = Math.min(100, Math.max(0, achievementPct));
-  const gaugeRadius = 64;
-  const gaugeCirc = 2 * Math.PI * gaugeRadius;
-  const gaugeOffset = gaugeCirc - (clampedGoalPct / 100) * gaugeCirc;
+  const innerTickRadius = 54;
+  const outerGaugeRadius = 66;
+  const outerGaugeCirc = 2 * Math.PI * outerGaugeRadius;
+  const outerGaugeOffset = outerGaugeCirc - (clampedGoalPct / 100) * outerGaugeCirc;
 
   const topThreeReps = repLeaderboard.slice(0, 3);
   const totalRepSales = Math.max(
@@ -580,24 +581,22 @@ export default function CommandCenterPage() {
           </div>
 
           {/* 4-Pill Pipeline Proportion Bar (Crextio Hero Strip) */}
-          <div className="space-y-1.5 max-w-[680px]">
-            <div className="flex items-center justify-between text-[11px] font-medium text-zinc-500 dark:text-zinc-400 px-1">
-              {pipelineMix.map((seg) => (
-                <span key={seg.id} className="truncate">
-                  {seg.label} ({seg.count})
+          <div className="flex items-stretch gap-1.5 max-w-[680px]">
+            {pipelineMix.map((seg) => (
+              <div
+                key={seg.id}
+                style={{ width: `${seg.flexPct}%` }}
+                className="flex flex-col gap-1.5 min-w-[56px]"
+              >
+                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate pl-2">
+                  {seg.label}
                 </span>
-              ))}
-            </div>
-            <div className="flex items-center gap-1.5 h-10">
-              {pipelineMix.map((seg) => (
                 <button
-                  key={seg.id}
                   type="button"
                   onClick={() => navigate("/pipeline")}
-                  style={{ width: `${seg.flexPct}%` }}
                   title={`${seg.label}: ${seg.count} ดีล (${seg.pct}%)`}
                   className={cn(
-                    "h-full rounded-full px-3 flex items-center justify-between text-xs font-bold transition-all hover:scale-[1.01] cursor-pointer overflow-hidden min-w-[54px]",
+                    "h-10 w-full rounded-full px-3 flex items-center justify-between text-xs font-bold transition-all hover:scale-[1.01] cursor-pointer overflow-hidden",
                     seg.variant === "charcoal" &&
                       "bg-[#222326] text-white dark:bg-zinc-800",
                     seg.variant === "amber" &&
@@ -605,70 +604,70 @@ export default function CommandCenterPage() {
                     seg.variant === "hatch" &&
                       "crextio-hatch border border-black/[0.08] dark:border-white/15 text-[#18181A] dark:text-white",
                     seg.variant === "outline" &&
-                      "bg-white/75 dark:bg-white/[0.04] border border-black/[0.1] dark:border-white/15 text-zinc-700 dark:text-zinc-300",
+                      "bg-white/75 dark:bg-white/[0.04] border border-black/[0.12] dark:border-white/15 text-zinc-700 dark:text-zinc-300",
                   )}
                 >
                   <span className="tabular-nums">{seg.pct}%</span>
                 </button>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
 
         {/* Right: 3 Giant Typographic Light-Weight KPI Counters */}
-        <div className="flex flex-wrap items-center gap-6 sm:gap-9 xl:gap-11 shrink-0 pt-2 xl:pt-0">
+        <div className="flex flex-wrap items-end gap-6 sm:gap-9 xl:gap-11 shrink-0 pt-2 xl:pt-0">
           <button
             type="button"
             onClick={() => navigate("/pipeline")}
-            className="group flex items-end gap-2.5 text-left cursor-pointer"
+            className="group flex flex-col items-start text-left cursor-pointer"
           >
-            <div>
-              <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                <span className="w-5 h-5 rounded-full bg-white/80 dark:bg-white/10 border border-black/[0.06] flex items-center justify-center text-[#18181A] dark:text-[#FACC15]">
-                  <Briefcase size={11} />
-                </span>
-                <span>ดีลเปิดอยู่</span>
-              </div>
-              <p className="text-4xl sm:text-[46px] font-light tracking-[-0.04em] leading-none text-[#18181A] dark:text-white tabular-nums group-hover:text-amber-600 dark:group-hover:text-[#FACC15] transition-colors">
+            <div className="flex items-end gap-2">
+              <span className="mb-1.5 w-6 h-6 rounded-full bg-white/80 dark:bg-white/10 border border-black/[0.06] flex items-center justify-center text-zinc-600 dark:text-[#FACC15]">
+                <Briefcase size={12} />
+              </span>
+              <span className="text-[44px] sm:text-[52px] font-extralight tracking-[-0.04em] leading-none text-[#18181A] dark:text-white tabular-nums group-hover:text-amber-600 dark:group-hover:text-[#FACC15] transition-colors">
                 {stats?.activeCount || 0}
-              </p>
+              </span>
             </div>
+            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-1.5 pl-8">
+              ดีลเปิดอยู่
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate("/analytics")}
-            className="group flex items-end gap-2.5 text-left cursor-pointer"
+            className="group flex flex-col items-start text-left cursor-pointer"
           >
-            <div>
-              <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                <span className="w-5 h-5 rounded-full bg-[#FEF9C3] dark:bg-amber-400/20 flex items-center justify-center text-[#18181A] dark:text-[#FACC15]">
-                  <TrendingUp size={11} />
-                </span>
-                <span>อัตราปิดสำเร็จ</span>
-              </div>
-              <p className="text-4xl sm:text-[46px] font-light tracking-[-0.04em] leading-none text-[#18181A] dark:text-white tabular-nums group-hover:text-amber-600 dark:group-hover:text-[#FACC15] transition-colors">
+            <div className="flex items-end gap-2">
+              <span className="mb-1.5 w-6 h-6 rounded-full bg-[#FEF9C3] dark:bg-amber-400/20 flex items-center justify-center text-[#18181A] dark:text-[#FACC15]">
+                <TrendingUp size={12} />
+              </span>
+              <span className="text-[44px] sm:text-[52px] font-extralight tracking-[-0.04em] leading-none text-[#18181A] dark:text-white tabular-nums group-hover:text-amber-600 dark:group-hover:text-[#FACC15] transition-colors">
                 {stats?.winRate || 0}%
-              </p>
+              </span>
             </div>
+            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-1.5 pl-8">
+              อัตราปิดสำเร็จ
+            </span>
           </button>
 
           <button
             type="button"
             onClick={openTaskDialog}
-            className="group flex items-end gap-2.5 text-left cursor-pointer"
+            className="group flex flex-col items-start text-left cursor-pointer"
           >
-            <div>
-              <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-                <span className="w-5 h-5 rounded-full bg-[#222326] dark:bg-white/15 flex items-center justify-center text-[#FACC15]">
-                  <Clock size={11} />
-                </span>
-                <span>งานวันนี้</span>
-              </div>
-              <p className="text-4xl sm:text-[46px] font-light tracking-[-0.04em] leading-none text-[#18181A] dark:text-white tabular-nums group-hover:text-amber-600 dark:group-hover:text-[#FACC15] transition-colors">
+            <div className="flex items-end gap-2">
+              <span className="mb-1.5 w-6 h-6 rounded-full bg-[#222326] dark:bg-white/15 flex items-center justify-center text-[#FACC15]">
+                <Clock size={12} />
+              </span>
+              <span className="text-[44px] sm:text-[52px] font-extralight tracking-[-0.04em] leading-none text-[#18181A] dark:text-white tabular-nums group-hover:text-amber-600 dark:group-hover:text-[#FACC15] transition-colors">
                 {dueTasks.length}
-              </p>
+              </span>
             </div>
+            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-1.5 pl-8">
+              งานวันนี้
+            </span>
           </button>
         </div>
       </motion.section>
@@ -1038,8 +1037,8 @@ export default function CommandCenterPage() {
                 ))}
               </div>
 
-              {/* Thin Stem + Dot Bars */}
-              <div className="flex items-end justify-between gap-2 h-[118px] pt-6 px-1">
+              {/* Thin Stem + Bottom Dot Bars (Crextio #25121521 style) */}
+              <div className="flex items-end justify-between gap-2 h-[126px] pt-6 px-1">
                 {stemChartData.length === 0 ? (
                   <p className="text-xs text-zinc-400 m-auto">
                     ยังไม่มีข้อมูลยอดขายรายเดือน
@@ -1051,32 +1050,40 @@ export default function CommandCenterPage() {
                       className="flex-1 flex flex-col items-center justify-end h-full group relative"
                     >
                       {bar.isPeak && (
-                        <span className="absolute -top-1 px-2 py-0.5 rounded-full bg-[#FACC15] text-[#18181A] text-[10px] font-bold whitespace-nowrap shadow-xs tabular-nums">
-                          {formatCompactBaht(bar.displayValue)}
-                        </span>
+                        <div className="absolute -top-1 flex flex-col items-center pointer-events-none">
+                          <span className="px-2 py-0.5 rounded-full bg-[#FACC15] text-[#18181A] text-[10px] font-bold whitespace-nowrap shadow-xs tabular-nums">
+                            {formatCompactBaht(bar.displayValue)}
+                          </span>
+                          <span className="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[4px] border-l-transparent border-r-transparent border-t-[#FACC15]" />
+                        </div>
                       )}
-                      <div className="flex-1 w-full flex items-end justify-center pt-5 pb-1.5">
-                        <motion.div
-                          custom={idx}
-                          variants={stemBarVariants}
-                          style={{ height: `${bar.heightPct}%` }}
-                          title={`${bar.label}: ${formatCurrency(bar.displayValue)}`}
-                          className={cn(
-                            "relative w-[6px] rounded-full origin-bottom transition-colors",
-                            bar.isPeak
-                              ? "bg-[#FACC15]"
-                              : "bg-[#222326]/75 dark:bg-zinc-500 group-hover:bg-[#FACC15]",
-                          )}
-                        >
-                          <span
+                      <div className="flex-1 w-full flex flex-col items-center justify-end pt-6 pb-1.5">
+                        <div className="flex-1 w-full flex items-end justify-center">
+                          <motion.div
+                            custom={idx}
+                            variants={stemBarVariants}
+                            style={{ height: `${bar.heightPct}%` }}
+                            title={`${bar.label}: ${formatCurrency(bar.displayValue)}`}
                             className={cn(
-                              "absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#1E1F23]",
+                              "w-[7px] rounded-full origin-bottom transition-colors",
                               bar.isPeak
                                 ? "bg-[#FACC15]"
-                                : "bg-[#222326] dark:bg-zinc-200 group-hover:bg-[#FACC15]",
+                                : bar.displayValue > 0
+                                  ? "bg-[#222326]/80 dark:bg-zinc-400 group-hover:bg-[#FACC15]"
+                                  : "bg-zinc-200 dark:bg-zinc-700",
                             )}
                           />
-                        </motion.div>
+                        </div>
+                        <span
+                          className={cn(
+                            "mt-2 w-[6px] h-[6px] rounded-full transition-colors shrink-0",
+                            bar.isPeak
+                              ? "bg-[#FACC15]"
+                              : bar.displayValue > 0
+                                ? "bg-[#222326] dark:bg-zinc-200 group-hover:bg-[#FACC15]"
+                                : "bg-zinc-300 dark:bg-zinc-700",
+                          )}
+                        />
                       </div>
                       <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate max-w-full">
                         {bar.label}
@@ -1087,7 +1094,7 @@ export default function CommandCenterPage() {
               </div>
             </motion.section>
 
-            {/* Card 4: Monthly Goal Radial Gauge */}
+            {/* Card 4: Monthly Goal Dual-Layer Ticked Radial Gauge */}
             <motion.section
               variants={bentoCardVariants}
               className="crextio-card p-5 flex flex-col justify-between min-h-[252px]"
@@ -1114,7 +1121,7 @@ export default function CommandCenterPage() {
                 </button>
               </div>
 
-              {/* SVG Ticked Radial Gauge */}
+              {/* Dual-Layer SVG Ticked Radial Gauge */}
               <div className="relative flex items-center justify-center my-2">
                 <svg
                   width="156"
@@ -1122,56 +1129,79 @@ export default function CommandCenterPage() {
                   viewBox="0 0 156 156"
                   className="-rotate-90"
                 >
+                  {/* Inner Dotted Tick Scale */}
                   <circle
                     cx="78"
                     cy="78"
-                    r={gaugeRadius}
+                    r={innerTickRadius}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="6"
+                    strokeDasharray="1.5 5.5"
+                    className="text-zinc-300 dark:text-zinc-700"
+                  />
+                  {/* Outer Track */}
+                  <circle
+                    cx="78"
+                    cy="78"
+                    r={outerGaugeRadius}
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="10"
-                    strokeDasharray="3 5"
-                    className="text-zinc-300 dark:text-zinc-700"
+                    className="text-black/[0.04] dark:text-white/[0.06]"
                   />
+                  {/* Outer Active Amber Arc */}
                   <motion.circle
                     cx="78"
                     cy="78"
-                    r={gaugeRadius}
+                    r={outerGaugeRadius}
                     fill="none"
                     stroke="#FACC15"
                     strokeWidth="10"
                     strokeLinecap="round"
-                    strokeDasharray={gaugeCirc}
-                    initial={{ strokeDashoffset: gaugeCirc }}
-                    animate={{ strokeDashoffset: gaugeOffset }}
+                    strokeDasharray={outerGaugeCirc}
+                    initial={{ strokeDashoffset: outerGaugeCirc }}
+                    animate={{ strokeDashoffset: outerGaugeOffset }}
                     transition={gaugeDrawTransition}
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-3xl font-light tracking-[-0.04em] text-[#18181A] dark:text-white tabular-nums">
+                  <span className="text-[28px] font-light tracking-[-0.04em] text-[#18181A] dark:text-white tabular-nums leading-none">
                     {goal > 0 ? `${achievementPct}%` : "—"}
                   </span>
-                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                    {formatCompactBaht(stats?.wonThisWeekValue || 0)} สัปดาห์นี้
+                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-1">
+                    {formatCompactBaht(stats?.wonThisWeekValue || 0)}
                   </span>
                 </div>
               </div>
 
-              {/* Quick Win + Goal Action Row */}
+              {/* Quick Win Controls: White Circle Pills + Dark Charcoal Anchor */}
               <div className="flex items-center justify-between gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => guardAction(() => setQuickWin(true))}
-                  className="flex-1 h-9 rounded-full bg-[#222326] hover:bg-[#33353A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Plus size={14} />
-                  <span>บันทึกยอดขาย</span>
-                </button>
+                <div className="flex items-center gap-2 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => guardAction(() => setQuickWin(true))}
+                    className="flex-1 h-9 px-3 rounded-full bg-white dark:bg-white/10 hover:bg-[#FEF9C3] border border-black/[0.06] dark:border-white/10 text-[#18181A] dark:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  >
+                    <Plus size={14} />
+                    <span>บันทึกยอด</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/sales")}
+                    title="สรุปยอดขายรายเดือน"
+                    aria-label="สรุปยอดขายรายเดือน"
+                    className="w-9 h-9 rounded-full bg-white dark:bg-white/10 hover:bg-[#FEF9C3] border border-black/[0.06] dark:border-white/10 flex items-center justify-center text-[#18181A] dark:text-white transition-colors cursor-pointer shadow-2xs shrink-0"
+                  >
+                    <TrendingUp size={14} />
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => navigate("/settings")}
                   title="ตั้งค่าเป้าหมาย"
                   aria-label="ตั้งค่าเป้าหมาย"
-                  className="w-9 h-9 rounded-full bg-[#F6F5F0] dark:bg-white/[0.06] hover:bg-[#FEF9C3] dark:hover:bg-white/15 flex items-center justify-center text-[#18181A] dark:text-white transition-colors cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-full bg-[#222326] hover:bg-[#33353A] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-sm"
                 >
                   <Target size={15} />
                 </button>
@@ -1232,61 +1262,88 @@ export default function CommandCenterPage() {
               </div>
             </div>
 
-            {/* 6-Day Mon-Sat Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 flex-1">
-              {timelineColumns.map((col) => (
-                <div
-                  key={col.key}
-                  className="rounded-2xl bg-[#F6F5F0]/70 dark:bg-white/[0.03] border border-dashed border-black/[0.08] dark:border-white/[0.08] p-2.5 flex flex-col gap-2 min-h-[138px]"
-                >
-                  <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-                    <span>{col.short}</span>
-                    {col.items.length > 0 && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#FACC15]" />
-                    )}
-                  </div>
+            {/* Time-Axis + Dotted Day Columns Schedule (Crextio style) */}
+            <div className="flex gap-3 flex-1">
+              <div className="hidden sm:flex flex-col justify-between pt-8 pb-2 text-[10px] font-medium text-zinc-400 dark:text-zinc-500 tabular-nums shrink-0">
+                <span>09:00</span>
+                <span>11:00</span>
+                <span>14:00</span>
+                <span>16:00</span>
+              </div>
 
-                  {col.items.length === 0 ? (
-                    <button
-                      type="button"
-                      onClick={openTaskDialog}
-                      className="mt-auto mb-auto text-[11px] text-zinc-400 hover:text-[#18181A] dark:hover:text-[#FACC15] transition-colors py-3 text-center cursor-pointer"
-                    >
-                      + เพิ่มนัด
-                    </button>
-                  ) : (
-                    <div className="space-y-1.5">
-                      {col.items.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() =>
-                            item.deal ? openDeal(item.deal) : openTaskDialog()
-                          }
-                          className={cn(
-                            "w-full text-left p-2 rounded-2xl transition-all hover:scale-[1.02] cursor-pointer shadow-2xs",
-                            item.dark
-                              ? "bg-[#222326] text-white"
-                              : "bg-white dark:bg-[#2A2B30] text-[#18181A] dark:text-white border border-black/[0.06] dark:border-white/10",
-                          )}
-                        >
-                          <p className="text-[11px] font-semibold leading-tight truncate">
-                            {item.title}
-                          </p>
-                          <p
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 flex-1 min-h-[146px]">
+                {timelineColumns.map((col, colIdx) => (
+                  <div
+                    key={col.key}
+                    className={cn(
+                      "px-2 py-1 flex flex-col gap-2",
+                      colIdx > 0 &&
+                        "border-l border-dashed border-black/[0.08] dark:border-white/[0.08]",
+                    )}
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 px-1 pb-1">
+                      <span>{col.short}</span>
+                      {col.items.length > 0 && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FACC15]" />
+                      )}
+                    </div>
+
+                    {col.items.length === 0 ? (
+                      <button
+                        type="button"
+                        onClick={openTaskDialog}
+                        className="mt-auto mb-auto text-[11px] text-zinc-400 hover:text-[#18181A] dark:hover:text-[#FACC15] transition-colors py-3 text-center cursor-pointer"
+                      >
+                        + เพิ่มนัด
+                      </button>
+                    ) : (
+                      <div className="space-y-2 my-auto">
+                        {col.items.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() =>
+                              item.deal ? openDeal(item.deal) : openTaskDialog()
+                            }
                             className={cn(
-                              "text-[10px] truncate mt-0.5",
-                              item.dark ? "text-[#FACC15]" : "text-zinc-500 dark:text-zinc-400",
+                              "w-full text-left p-2 rounded-2xl transition-all hover:scale-[1.02] cursor-pointer shadow-2xs flex items-center justify-between gap-1.5",
+                              item.dark
+                                ? "bg-[#222326] text-white"
+                                : "bg-white dark:bg-[#2A2B30] text-[#18181A] dark:text-white border border-black/[0.06] dark:border-white/10",
                             )}
                           >
-                            {item.sub}
-                          </p>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[11px] font-semibold leading-tight truncate">
+                                {item.title}
+                              </p>
+                              <p
+                                className={cn(
+                                  "text-[10px] truncate mt-0.5",
+                                  item.dark
+                                    ? "text-white/65"
+                                    : "text-zinc-500 dark:text-zinc-400",
+                                )}
+                              >
+                                {item.sub}
+                              </p>
+                            </div>
+                            <span
+                              className={cn(
+                                "w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0",
+                                item.dark
+                                  ? "bg-[#FACC15] text-[#18181A]"
+                                  : "bg-[#F6F5F0] dark:bg-white/10 text-[#18181A] dark:text-white",
+                              )}
+                            >
+                              {getInitials(item.sub)}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </motion.section>
         </div>
@@ -1318,38 +1375,46 @@ export default function CommandCenterPage() {
               </p>
             ) : (
               <div className="space-y-3">
-                {/* Multi-segment horizontal pill bar */}
-                <div className="flex items-center gap-1 h-4">
+                {/* Multi-segment horizontal pill bar with vertical tick markers */}
+                <div className="flex items-end gap-1">
                   {topThreeReps.map((rep, idx) => {
-                    const share = Math.max(
-                      18,
-                      Math.round(
-                        (Math.max(1, rep.wonMonthValue || rep.pipelineValue) /
-                          totalRepSales) *
-                          100,
-                      ),
+                    const rawShare = Math.round(
+                      (Math.max(1, rep.wonMonthValue || rep.pipelineValue) /
+                        totalRepSales) *
+                        100,
                     );
+                    const widthPct = Math.max(18, rawShare);
                     return (
-                      <button
+                      <div
                         key={rep.id}
-                        type="button"
-                        onClick={() =>
-                          setSelectedRepId((cur) =>
-                            cur === rep.id ? "" : rep.id,
-                          )
-                        }
-                        title={`${rep.name}: ${formatCurrency(rep.wonMonthValue)}`}
-                        style={{
-                          width: `${share}%`,
-                          backgroundColor:
-                            idx === 0
-                              ? "#FACC15"
-                              : idx === 1
-                                ? "#222326"
-                                : "#D4D0C5",
-                        }}
-                        className="h-full rounded-full transition-opacity hover:opacity-85 cursor-pointer"
-                      />
+                        style={{ width: `${widthPct}%` }}
+                        className="flex flex-col gap-1"
+                      >
+                        <div className="flex items-center gap-1 pl-1">
+                          <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 tabular-nums">
+                            {rawShare}%
+                          </span>
+                          <span className="h-2.5 w-px bg-black/15 dark:bg-white/20" />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedRepId((cur) =>
+                              cur === rep.id ? "" : rep.id,
+                            )
+                          }
+                          title={`${rep.name}: ${formatCurrency(rep.wonMonthValue)}`}
+                          style={{
+                            backgroundColor:
+                              idx === 0
+                                ? "#FACC15"
+                                : idx === 1
+                                  ? "#222326"
+                                  : "#D4D0C5",
+                          }}
+                          className="h-5 w-full rounded-full transition-opacity hover:opacity-85 cursor-pointer"
+                        />
+                      </div>
                     );
                   })}
                 </div>
@@ -1401,11 +1466,16 @@ export default function CommandCenterPage() {
             )}
           </motion.section>
 
-          {/* Card 7: Overlapping Dark Charcoal Checklist Card */}
+          {/* Card 7: Overlapping Dark Charcoal Checklist Card with Stacked Card Lip */}
           <motion.section
             variants={bentoCardVariants}
-            className="crextio-dark-card p-5 -mt-4 relative z-10 flex-1 flex flex-col justify-between"
+            className="-mt-4 relative z-10 flex-1 flex flex-col"
           >
+            <div
+              aria-hidden="true"
+              className="h-3 mx-3.5 -mb-1.5 rounded-t-[20px] bg-[#52535A]/65 dark:bg-zinc-700/60"
+            />
+            <div className="crextio-dark-card p-5 flex-1 flex flex-col justify-between relative z-10">
             <div>
               {/* Header with giant ratio */}
               <div className="flex items-start justify-between gap-2 mb-4">
@@ -1490,8 +1560,15 @@ export default function CommandCenterPage() {
                           }
                           className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
                         >
-                          <span className="w-7 h-7 rounded-full bg-white/[0.1] flex items-center justify-center text-[#FACC15] shrink-0">
-                            <CheckCircle2 size={13} />
+                          <span
+                            className={cn(
+                              "w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors",
+                              isDone
+                                ? "bg-white/[0.08] text-white/40"
+                                : "bg-white text-[#18181A]",
+                            )}
+                          >
+                            <CheckCircle2 size={14} />
                           </span>
                           <div className="min-w-0">
                             <p
@@ -1553,6 +1630,7 @@ export default function CommandCenterPage() {
                 ดูเพิ่มเติม ({tasks.length - taskLimit} งาน)
               </button>
             )}
+            </div>
           </motion.section>
         </div>
       </div>
