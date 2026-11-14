@@ -202,7 +202,9 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
     if (!deal) return;
     setLoadingRecommendation(true);
     try {
-      const daysInactive = Math.floor((Date.now() - new Date(deal.last_activity || deal.created_at).getTime()) / 86_400_000);
+      const rawTs = deal.last_activity || deal.lastActivity || deal.updated_at || deal.updatedAt || deal.created_at || deal.createdAt;
+      const parsedMs = rawTs ? new Date(rawTs).getTime() : Date.now();
+      const daysInactive = Number.isFinite(parsedMs) ? Math.max(0, Math.floor((Date.now() - parsedMs) / 86_400_000)) : 0;
       const activityContext = (activities || []).slice(0, 3).map(a => `${a.type}: ${a.title}`).join(', ');
       
       const prompt = `จากดีล "${deal.title}" (มูลค่า ${deal.value} THB, สถานะ ${deal.stage}, ไม่ได้เคลื่อนไหวมา ${daysInactive} วัน, กิจกรรมล่าสุด: ${activityContext || 'ไม่มี'}) 
@@ -996,7 +998,9 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                         )}
                         {['proposal', 'negotiation'].includes(deal.stage) && (() => {
                           if (!currentTime) return null;
-                          const days = Math.floor((currentTime - new Date(deal.last_activity || deal.created_at).getTime()) / 86_400_000);
+                          const rawTs = deal.last_activity || deal.lastActivity || deal.updated_at || deal.updatedAt || deal.created_at || deal.createdAt;
+                          const parsedMs = rawTs ? new Date(rawTs).getTime() : currentTime;
+                          const days = Number.isFinite(parsedMs) ? Math.max(0, Math.floor((currentTime - parsedMs) / 86_400_000)) : 0;
                           if (days < 3) return null;
                           const cls = days >= 7 ? 'bg-rose-600 text-white' : days >= 5 ? 'bg-orange-500 text-white' : 'bg-amber-500 text-white';
                           return (

@@ -10,7 +10,7 @@ import { useAppStore } from '../store/useAppStore';
 
 import { useAddActivity } from '../hooks/useActivities';
 import MonthlyPipeline from '../components/pipeline/MonthlyPipeline';
-import { Plus, Sliders, ScanLine, User, Zap, Loader2, ChevronDown, Search, X, Briefcase, Calendar, Building2, Sparkles, UserCheck, Smile, DollarSign, Check, Phone, Mail, ArrowRight, ArrowLeft, TrendingUp, AlertTriangle, Mic, LayoutGrid, List } from 'lucide-react';
+import { Plus, Sliders, ScanLine, User, Zap, Loader2, ChevronDown, Search, X, Briefcase, Calendar, Building2, Sparkles, UserCheck, Smile, DollarSign, Check, Phone, Mail, ArrowRight, ArrowLeft, TrendingUp, Mic, LayoutGrid, List } from 'lucide-react';
 
 // Lazy-load PDFImporter to avoid bundling pdfjs-dist (~5MB) in initial load
 const PDFImporter = lazy(() => import('../components/pipeline/PDFImporter'));
@@ -24,7 +24,7 @@ import { pageVariants } from '../lib/animations';
 import { cn } from '../lib/utils';
 import PageHeader from '../components/layout/PageHeader';
 
-import { Dialog, DialogContent } from '../components/ui/Dialog';
+import { Dialog, DialogContent, DialogTitle } from '../components/ui/Dialog';
 
 export default function PipelinePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -121,7 +121,7 @@ export default function PipelinePage() {
   const [isToolsOpen, setIsToolsOpen] = useState(false);
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [boardType, setBoardType] = useState(() => searchParams.get('board') === 'renewals' ? 'renewals' : 'pipeline'); // 'pipeline' | 'renewals'
-  const [viewMode, setViewMode] = useState(() => searchParams.get('view') === 'list' ? 'list' : 'kanban'); // 'kanban' | 'list'
+  const [viewMode, setViewMode] = useState(() => ['kanban', 'spotlight', 'list'].includes(searchParams.get('view')) ? searchParams.get('view') : 'kanban'); // 'kanban' | 'spotlight' | 'list'
   const [quickDeal, setQuickDeal] = useState({ company: '', title: '', value: '', expected_close_date: '' });
   const [quickError, setQuickError] = useState(null);
 
@@ -226,23 +226,6 @@ export default function PipelinePage() {
     if (myDealsOnly && currentUserId) result = result.filter(d => d.assigned_to === currentUserId);
     return result;
   }, [deals, debouncedSearchTerm, myDealsOnly, currentUserId]);
-
-  const pipelinePulse = useMemo(() => {
-    const activeDeals = filteredDeals.filter((deal) => !['won', 'lost'].includes(deal.stage));
-    const atRiskDeals = activeDeals.filter((deal) => {
-      const createdAt = deal.createdAt || deal.created_at;
-      if (!createdAt) return false;
-      // eslint-disable-next-line react-hooks/purity
-      return (Date.now() - new Date(createdAt).getTime()) / 86_400_000 > 7;
-    });
-
-    return {
-      activeCount: activeDeals.length,
-      activeValue: activeDeals.reduce((sum, deal) => sum + (Number(deal.value) || 0), 0),
-      atRiskCount: atRiskDeals.length,
-      atRiskValue: atRiskDeals.reduce((sum, deal) => sum + (Number(deal.value) || 0), 0),
-    };
-  }, [filteredDeals]);
 
   const [formError, setFormError] = useState(null);
 
@@ -414,13 +397,27 @@ export default function PipelinePage() {
               aria-pressed={viewMode === 'kanban'}
               onClick={() => setViewMode('kanban')}
               className={cn(
-                'px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-3.5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
                 viewMode === 'kanban'
-                  ? 'bg-white dark:bg-white/15 text-[#18181A] dark:text-white shadow-sm'
+                  ? 'bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] shadow-sm'
                   : 'text-[#5C5E64] dark:text-slate-400 hover:text-[#18181A] dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
               )}
             >
-              <LayoutGrid size={14} /> Kanban
+              <LayoutGrid size={14} /> สมาร์ทบอร์ด
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              aria-pressed={viewMode === 'spotlight'}
+              onClick={() => setViewMode('spotlight')}
+              className={cn(
+                'px-3.5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                viewMode === 'spotlight'
+                  ? 'bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] shadow-sm'
+                  : 'text-[#5C5E64] dark:text-slate-400 hover:text-[#18181A] dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
+              )}
+            >
+              <Sparkles size={14} className={viewMode === 'spotlight' ? 'text-[#FACC15] dark:text-[#18181A]' : 'text-[#A16207] dark:text-[#FACC15]'} /> โฟกัสดีล
             </motion.button>
             <motion.button
               whileHover={{ scale: 1.02 }}
@@ -428,13 +425,13 @@ export default function PipelinePage() {
               aria-pressed={viewMode === 'list'}
               onClick={() => setViewMode('list')}
               className={cn(
-                'px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-3.5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
                 viewMode === 'list'
-                  ? 'bg-white dark:bg-white/15 text-[#18181A] dark:text-white shadow-sm'
+                  ? 'bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] shadow-sm'
                   : 'text-[#5C5E64] dark:text-slate-400 hover:text-[#18181A] dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
               )}
             >
-              <List size={14} /> List
+              <List size={14} /> ตาราง
             </motion.button>
           </div>
 
@@ -550,7 +547,7 @@ export default function PipelinePage() {
                 <Zap size={18} className="text-amber-500 fill-amber-500" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Quick Add Deal</h3>
+                <DialogTitle className="text-base font-bold text-slate-900 dark:text-white">Quick Add Deal</DialogTitle>
                 <p className="text-xs text-slate-400 mt-0.5">เพิ่มดีลด่วน — กรอกแค่สิ่งสำคัญ</p>
               </div>
             </div>
@@ -671,67 +668,6 @@ export default function PipelinePage() {
           />
       </div>
 
-      <details className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-[#16182b]">
-        <summary className="cursor-pointer font-semibold text-slate-800 dark:text-white">ภาพรวม Pipeline</summary>
-      <motion.section
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
-        aria-label="ภาพรวม Pipeline"
-        className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3"
-      >
-        {/* Active Pipeline */}
-        <div className="rounded-[24px] border border-black/[0.06] bg-[#FAF9F5]/90 backdrop-blur-xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg dark:border-white/[0.08] dark:bg-[#1A1B1F]/90 card-glow-overlay card-lift depth-2">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">มูลค่าดีลที่กำลังดำเนินการ</p>
-              <p className="mt-1 text-2xl font-black tracking-tight text-[#18181A] dark:text-white">
-                {new Intl.NumberFormat('th-TH', { notation: 'compact', maximumFractionDigits: 1 }).format(pipelinePulse.activeValue)}
-                <span className="ml-1 text-xs font-bold text-slate-400">THB</span>
-              </p>
-              <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{pipelinePulse.activeCount} ดีลที่เปิดอยู่</p>
-            </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FEF9C3] text-[#18181A] dark:bg-[#FACC15]/15 dark:text-[#FACC15]">
-              <TrendingUp size={18} aria-hidden="true" />
-            </div>
-          </div>
-        </div>
-
-        {/* ดีลในมุมมองนี้ */}
-        <div className="rounded-[24px] border border-black/[0.06] bg-[#FAF9F5]/90 backdrop-blur-xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg dark:border-white/[0.08] dark:bg-[#1A1B1F]/90 card-glow-overlay card-lift depth-2">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">ดีลในมุมมองนี้</p>
-              <p className="mt-1 text-2xl font-black tracking-tight text-[#18181A] dark:text-white">{filteredDeals.length}</p>
-              <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">ดีลที่ตรงกับตัวกรอง</p>
-            </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">
-              <Briefcase size={18} aria-hidden="true" />
-            </div>
-          </div>
-        </div>
-
-        {/* ดีลที่ควรติดตาม */}
-        <div className="rounded-[24px] border border-black/[0.06] bg-[#FAF9F5]/90 backdrop-blur-xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg dark:border-white/[0.08] dark:bg-[#1A1B1F]/90 card-glow-overlay card-lift depth-2">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">ดีลที่ควรติดตาม</p>
-              <p className="mt-1 text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                {pipelinePulse.atRiskCount}
-                <span className="ml-1 text-xs font-bold text-slate-400">ดีล</span>
-              </p>
-              <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                {new Intl.NumberFormat('th-TH', { notation: 'compact', maximumFractionDigits: 1 }).format(pipelinePulse.atRiskValue)} บาทที่มีความเสี่ยง
-              </p>
-            </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300">
-              <AlertTriangle size={18} aria-hidden="true" />
-            </div>
-          </div>
-        </div>
-      </motion.section>
-      </details>
-
       {/* ADD ASSET MODAL */}
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
         <DialogContent className="max-w-4xl lg:max-w-5xl p-0 border border-black/[0.06] dark:border-white/[0.08] shadow-2xl overflow-hidden rounded-[28px] bg-[#FAF9F5]/98 dark:bg-[#1A1B1F]/98 backdrop-blur-2xl">
@@ -744,10 +680,10 @@ export default function PipelinePage() {
                 <Plus size={22} className="text-[#FACC15] dark:text-[#18181A]" />
               </div>
               <div>
-                <h2 className="text-xl font-black text-[#18181A] dark:text-white tracking-tight flex items-center gap-2">
+                <DialogTitle className="text-xl font-black text-[#18181A] dark:text-white tracking-tight flex items-center gap-2">
                   เพิ่มดีลการขายใหม่ 
                   <Sparkles size={16} className="text-[#FACC15] fill-[#FACC15]/20" />
-                </h2>
+                </DialogTitle>
                 <p className="text-xs text-slate-400 font-semibold mt-0.5">กรอกรายละเอียดดีลการขายและรับคำแนะนำเชิงกลยุทธ์จาก AI ทันที</p>
               </div>
             </div>
@@ -783,13 +719,13 @@ export default function PipelinePage() {
               >
                 <div className={cn(
                   "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200",
-                  formTab === 'contact' ? "bg-rose-600 text-white" : "bg-slate-100 text-slate-500"
+                  formTab === 'contact' ? "bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A]" : "bg-slate-100 text-slate-500"
                 )}>
                   2
                 </div>
                 <span>ผู้ติดต่อ & ผู้รับผิดชอบ</span>
                 {formTab === 'contact' && (
-                  <motion.div layoutId="activeTabUnderline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-rose-600 rounded-full" />
+                  <motion.div layoutId="activeTabUnderline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FACC15] rounded-full" />
                 )}
               </button>
             </div>

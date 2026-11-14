@@ -1005,13 +1005,7 @@
 .nova-pipeline-workspace {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-.nova-pipeline-header {
-  display: contents;
-}
-.nova-pipeline-header > details {
-  order: 2;
+  gap: 14px;
 }
 .crm-workspace .crm-card.text-white {
   background: linear-gradient(155deg, #1c1c20 0%, #101012 100%);

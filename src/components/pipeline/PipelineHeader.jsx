@@ -1,4 +1,17 @@
-import { TrendingUp, TrendingDown, Target, Activity, ChevronLeft, ChevronRight, CalendarDays, AlertTriangle, Download, Zap, Briefcase } from 'lucide-react';
+import {
+  TrendingUp,
+  TrendingDown,
+  Target,
+  Activity,
+  ChevronLeft,
+  ChevronRight,
+  CalendarDays,
+  AlertTriangle,
+  Download,
+  Zap,
+  Briefcase,
+  CheckCircle2,
+} from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motion } from 'framer-motion';
 import { downloadCsv } from '../../utils/exportUtils';
@@ -12,9 +25,9 @@ function AnimatedNumber({ value, prefix = '', suffix = '' }) {
   return (
     <motion.span
       key={value}
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
     >
       {prefix}{value}{suffix}
     </motion.span>
@@ -44,218 +57,259 @@ export default function PipelineHeader({
   const isPositiveTrend = trend >= 0;
   const isCurrent = selectedMonth === currentMonth && selectedYear === currentYear;
 
+  const activeDeals = deals.filter((d) => !['won', 'lost'].includes(d.stage));
+  const activePipelineValue = activeDeals.reduce((s, d) => s + (Number(d.value) || 0), 0);
+
   const goPrev = () => {
-    if (selectedMonth === 0) { onMonthChange(11); onYearChange(selectedYear - 1); }
-    else { onMonthChange(selectedMonth - 1); }
+    if (selectedMonth === 0) {
+      onMonthChange(11);
+      onYearChange(selectedYear - 1);
+    } else {
+      onMonthChange(selectedMonth - 1);
+    }
   };
+
   const goNext = () => {
-    if (selectedMonth === 11) { onMonthChange(0); onYearChange(selectedYear + 1); }
-    else { onMonthChange(selectedMonth + 1); }
+    if (selectedMonth === 11) {
+      onMonthChange(0);
+      onYearChange(selectedYear + 1);
+    } else {
+      onMonthChange(selectedMonth + 1);
+    }
   };
-  const goToday = () => { onMonthChange(currentMonth); onYearChange(currentYear); };
+
+  const goToday = () => {
+    onMonthChange(currentMonth);
+    onYearChange(currentYear);
+  };
 
   const formatValue = (val) =>
     new Intl.NumberFormat('th-TH', {
-      style: 'currency', currency: 'THB',
-      notation: 'compact', maximumFractionDigits: 1,
+      style: 'currency',
+      currency: 'THB',
+      notation: 'compact',
+      maximumFractionDigits: 1,
     }).format(val || 0);
 
   return (
-    <div className="nova-pipeline-header">
-      {/* MONTH NAVIGATOR */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center bg-[#FAF9F5]/90 dark:bg-[#1A1B1F]/90 backdrop-blur-md border border-black/[0.08] dark:border-white/10 rounded-full p-1 shadow-2xs gap-1">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+      {/* 1. HERO CHARCOAL CARD: Month Selector + Monthly Target Progress */}
+      <div className="lg:col-span-5 rounded-[26px] bg-[#222326] text-white p-5 shadow-[0_16px_36px_-14px_rgba(24,24,26,0.28)] border border-white/10 flex flex-col justify-between relative overflow-hidden">
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-[#FACC15]/10 blur-2xl pointer-events-none" />
+
+        {/* Top row: Inline Month Switcher + Target Pill */}
+        <div className="relative z-10 flex items-center justify-between gap-2 flex-wrap">
+          <div className="inline-flex items-center bg-white/[0.08] border border-white/10 rounded-full p-0.5 gap-0.5">
             <button
+              type="button"
               onClick={goPrev}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#5C5E64] dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 hover:text-[#18181A] dark:hover:text-white transition-all cursor-pointer"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-white/70 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
               aria-label="เดือนก่อน"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={14} />
             </button>
-            <div className="flex items-center gap-2 px-3 min-w-[190px] justify-center select-none">
-              <div className="w-6 h-6 rounded-full bg-[#FEF9C3] dark:bg-[#FACC15]/15 text-[#18181A] dark:text-[#FACC15] flex items-center justify-center">
-                <CalendarDays size={13} />
-              </div>
-              <span className="text-xs md:text-sm font-extrabold text-[#18181A] dark:text-white tracking-wide">
+            <div className="flex items-center gap-1.5 px-2.5 select-none">
+              <CalendarDays size={13} className="text-[#FACC15]" />
+              <span className="text-xs font-bold tracking-wide text-white">
                 {MONTHS_TH[selectedMonth]} {selectedYear + 543}
               </span>
               {isCurrent && (
-                <span className="text-[10px] font-black px-2 py-0.5 bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] rounded-full">
+                <span className="text-[9px] font-black px-1.5 py-0.5 bg-[#FACC15] text-[#18181A] rounded-full uppercase">
                   ปัจจุบัน
                 </span>
               )}
             </div>
             <button
+              type="button"
               onClick={goNext}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#5C5E64] dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10 hover:text-[#18181A] dark:hover:text-white transition-all cursor-pointer"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-white/70 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
               aria-label="เดือนถัดไป"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={14} />
             </button>
           </div>
 
-          {!isCurrent && (
-            <motion.button
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              onClick={goToday}
-              className="h-9 px-4 rounded-full bg-[#222326] dark:bg-[#FACC15] text-white dark:text-[#18181A] hover:bg-[#111214] dark:hover:bg-[#EAB308] text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
-            >
-              <Target size={13} /> กลับเดือนปัจจุบัน
-            </motion.button>
-          )}
+          <div className="flex items-center gap-1.5">
+            {!isCurrent && (
+              <button
+                type="button"
+                onClick={goToday}
+                className="h-7 px-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold text-[#FACC15] flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <Target size={11} /> เดือนนี้
+              </button>
+            )}
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FACC15] text-[#18181A] text-xs font-black">
+              <Zap size={11} className="fill-current" />
+              <AnimatedNumber value={Math.round(progress)} suffix="% ของเป้า" />
+            </span>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            const dataToExport = deals.map(d => ({
-              'หัวข้อดีล': d.title || '', 'ชื่อบริษัท': d.company || '',
-              'มูลค่าดีล': d.value || 0, 'ขั้นตอน': d.stage || '',
-              'โอกาสสำเร็จ (%)': d.probability || 0,
-              'วันที่สร้าง': d.created_at ? new Date(d.created_at).toLocaleDateString('th-TH') : '',
-              'วันที่คาดว่าจะปิด': d.expected_close_date ? new Date(d.expected_close_date).toLocaleDateString('th-TH') : '',
-            }));
-            downloadCsv(dataToExport, `Deals_Export_${MONTHS_TH[selectedMonth]}_${selectedYear}`);
-          }}
-          className="h-9 px-3.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.08] text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
-        >
-          <Download size={13} /> ส่งออก CSV
-        </button>
-      </div>
-
-      <details className="rounded-[24px] border border-black/[0.06] bg-[#FAF9F5]/80 p-4 dark:border-white/[0.08] dark:bg-[#1A1B1F]/90">
-        <summary className="cursor-pointer font-semibold text-[#18181A] dark:text-white">สรุปยอดขายรายเดือน</summary>
-      <div className="mt-4 grid grid-cols-2 lg:grid-cols-6 gap-3.5">
-        {/* Monthly Target — Hero Card */}
-        <div className="col-span-2 relative overflow-hidden rounded-[22px] border border-amber-300/60 bg-gradient-to-br from-[#FEF9C3]/70 via-[#FAF9F5] to-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-[#FACC15]/20 dark:from-[#222326] dark:via-[#1D1E22] dark:to-[#1A1B1F] md:p-6">
-
-          <div className="relative z-10 space-y-3 md:space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[#FACC15] text-[#18181A] flex items-center justify-center">
-                  <Zap size={15} />
-                </div>
-                <div>
-                  <p className="text-xs text-[#18181A] dark:text-white font-semibold flex items-center gap-1">
-                    ยอดขายเดือนนี้
-                  </p>
-                  <p className="text-xs text-[#5C5E64] dark:text-slate-400 font-medium">เป้าหมายประจำเดือน</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#222326] text-white dark:bg-[#FACC15] dark:text-[#18181A] text-xs font-bold">
-                <Target size={12} />
-                <AnimatedNumber value={Math.round(progress)} suffix="%" />
-              </div>
-            </div>
-
-            <div className="flex items-baseline gap-2 flex-wrap pt-1">
-              <span className="number-display text-2xl md:text-3xl lg:text-4xl text-slate-950 dark:text-white">
+        {/* Middle row: Won Revenue vs Monthly Target */}
+        <div className="relative z-10 my-3.5 flex items-baseline justify-between gap-3 flex-wrap">
+          <div>
+            <p className="text-[11px] font-semibold text-white/60 uppercase tracking-wider">
+              ยอดปิดได้เดือนนี้ (Won Revenue)
+            </p>
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="number-display text-2xl md:text-3xl text-white">
                 <AnimatedNumber value={formatValue(monthlyTotal)} />
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">จากเป้า {formatValue(monthlyTarget)}</span>
+              <span className="text-xs text-white/60 font-medium">
+                / เป้า {formatValue(monthlyTarget)}
+              </span>
             </div>
+          </div>
 
-            <div className="space-y-1.5 pt-1">
-              <div className="h-2 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(100, progress)}%` }}
-                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                  className={cn(
-                    'h-full rounded-full transition-all duration-500',
-                    progress >= 100 ? 'bg-emerald-500' : 'bg-[#222326] dark:bg-[#FACC15]'
-                  )}
-                />
-              </div>
-              {progress >= 100 ? (
-                <p className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
-                  🎉 ปิดเป้าหมายสำเร็จแล้ว
-                </p>
-              ) : (
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  เหลืออีก {formatValue(Math.max(0, monthlyTarget - monthlyTotal))} เพื่อพิชิตเป้า
-                </p>
+          <div className={cn(
+            'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border',
+            isPositiveTrend
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+              : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+          )}>
+            {isPositiveTrend ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+            <span>{trend > 0 ? '+' : ''}{trend.toFixed(1)}% MoM</span>
+          </div>
+        </div>
+
+        {/* Bottom row: Progress Bar */}
+        <div className="relative z-10 space-y-1.5">
+          <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${Math.min(100, progress)}%` }}
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              className={cn(
+                'h-full rounded-full',
+                progress >= 100 ? 'bg-emerald-400' : 'bg-[#FACC15]'
               )}
-            </div>
+            />
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-white/65 font-medium">
+            <span>ปิดสำเร็จ {monthlyCount} ดีล (จากทั้งหมด {totalDeals} ดีล)</span>
+            <span>
+              {progress >= 100
+                ? '🎉 ทะลุเป้าหมายเดือนนี้แล้ว!'
+                : `ขาดอีก ${formatValue(Math.max(0, monthlyTarget - monthlyTotal))}`}
+            </span>
           </div>
         </div>
+      </div>
 
-        {/* Growth MoM — KPI Emerald / Rose */}
-        <div className="p-4 md:p-5 rounded-[22px] border border-black/[0.06] bg-white dark:border-white/[0.08] dark:bg-[#1D1E22] shadow-sm relative overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-md">
-          <div className="relative z-10 flex justify-between items-start">
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              การเติบโต
-            </p>
-            <div className={cn(
-              'w-8 h-8 rounded-lg flex items-center justify-center',
-              isPositiveTrend ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300'
-            )}>
-              {isPositiveTrend ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-            </div>
-          </div>
-          <div className="relative z-10 mt-3">
-            <h3 className="number-display text-2xl text-slate-950 dark:text-white">
-              {trend > 0 ? '+' : ''}
-              <AnimatedNumber value={trend.toFixed(1)} suffix="%" />
-            </h3>
-            <p className="text-xs mt-1 font-medium text-slate-500 dark:text-slate-400">เทียบกับเดือนก่อน</p>
-          </div>
-        </div>
-
-        {/* Won deals count — KPI Amber */}
-        <div className="p-4 md:p-5 rounded-[22px] border border-black/[0.06] bg-white dark:border-white/[0.08] dark:bg-[#1D1E22] shadow-sm relative overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-md">
-          <div className="relative z-10 flex justify-between items-start">
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">ปิดได้เดือนนี้</p>
-            <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-400/10 text-amber-700 dark:text-amber-300 flex items-center justify-center">
-              <Activity size={14} />
-            </div>
-          </div>
-          <div className="relative z-10 mt-3">
-            <h3 className="number-display text-2xl text-slate-950 dark:text-white">
-              <AnimatedNumber value={monthlyCount} />
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 ml-1 font-sans">ดีล</span>
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">ในระบบ {totalDeals} ดีล</p>
-          </div>
-        </div>
-
-        {/* At risk — KPI Rose */}
-        <div className="col-span-2 lg:col-span-1 p-4 md:p-5 rounded-[22px] border border-black/[0.06] bg-white dark:border-white/[0.08] dark:bg-[#1D1E22] shadow-sm relative overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-md">
-          <div className="relative z-10 flex justify-between items-start">
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">ดีลค้าง/เสี่ยง</p>
-            <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-400/10 text-rose-700 dark:text-rose-300 flex items-center justify-center">
-              <AlertTriangle size={14} />
-            </div>
-          </div>
-          <div className="relative z-10 mt-3">
-            <h3 className="number-display text-2xl text-slate-950 dark:text-white">
-              <AnimatedNumber value={formatValue(atRiskValue)} />
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium flex items-center gap-1">
-              {atRiskCount} ดีล (&gt;7 วัน)
-            </p>
-          </div>
-        </div>
-
-        {/* Weighted Pipeline */}
-        <div className="col-span-2 lg:col-span-1 p-4 md:p-5 rounded-[22px] border border-black/[0.06] bg-white dark:border-white/[0.08] dark:bg-[#1D1E22] shadow-sm relative overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-md">
-          <div className="relative z-10 flex justify-between items-start">
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Weighted</p>
-            <div className="w-8 h-8 rounded-full bg-[#FEF9C3] dark:bg-[#FACC15]/15 text-[#18181A] dark:text-[#FACC15] flex items-center justify-center">
+      {/* 2. RIGHT BENTO METRICS (Active Pipeline, Weighted Forecast, Health & CSV) */}
+      <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        {/* Card A: Active In-Flight Pipeline */}
+        <div className="rounded-[24px] bg-[#FAF9F5] dark:bg-[#1A1B1F] border border-black/[0.06] dark:border-white/[0.08] p-4 flex flex-col justify-between shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#5C5E64] dark:text-slate-400">
+              ดีลกำลังเจรจา
+            </span>
+            <div className="w-8 h-8 rounded-full bg-[#222326] dark:bg-[#FACC15] text-[#FACC15] dark:text-[#18181A] flex items-center justify-center shrink-0">
               <Briefcase size={14} />
             </div>
           </div>
-          <div className="relative z-10 mt-3">
-            <h3 className="number-display text-2xl text-slate-950 dark:text-white">
+          <div className="my-2">
+            <p className="number-display text-2xl text-[#18181A] dark:text-white">
+              <AnimatedNumber value={formatValue(activePipelineValue)} />
+            </p>
+            <p className="text-[11px] font-semibold text-[#5C5E64] dark:text-slate-400 mt-1">
+              {activeDeals.length} ดีลที่กำลังเดินหน้า
+            </p>
+          </div>
+          <div className="pt-2 border-t border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between text-[11px]">
+            <span className="text-slate-400">เฉลี่ยต่อดีล</span>
+            <span className="font-bold text-[#18181A] dark:text-white tabular-nums">
+              {formatValue(activeDeals.length > 0 ? activePipelineValue / activeDeals.length : 0)}
+            </span>
+          </div>
+        </div>
+
+        {/* Card B: Weighted Pipeline Forecast */}
+        <div className="rounded-[24px] bg-[#FEF9C3]/65 dark:bg-[#1D1E22] border border-[#FACC15]/50 dark:border-[#FACC15]/25 p-4 flex flex-col justify-between shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#713F12] dark:text-[#FACC15]">
+              คาดการณ์ถ่วงน้ำหนัก
+            </span>
+            <div className="w-8 h-8 rounded-full bg-[#FACC15] text-[#18181A] flex items-center justify-center shrink-0">
+              <Activity size={14} />
+            </div>
+          </div>
+          <div className="my-2">
+            <p className="number-display text-2xl text-[#18181A] dark:text-white">
               <AnimatedNumber value={formatValue(weightedPipelineValue)} />
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">มูลค่าถ่วงน้ำหนัก</p>
+            </p>
+            <p className="text-[11px] font-semibold text-[#713F12]/80 dark:text-slate-400 mt-1">
+              คำนวณตาม % โอกาสชนะจริง
+            </p>
+          </div>
+          <div className="pt-2 border-t border-[#FACC15]/40 dark:border-white/[0.06] flex items-center justify-between text-[11px]">
+            <span className="text-[#713F12]/80 dark:text-slate-400">สัดส่วนความแม่นยำ</span>
+            <span className="font-bold text-[#18181A] dark:text-[#FACC15] tabular-nums">
+              {activePipelineValue > 0 ? Math.round((weightedPipelineValue / activePipelineValue) * 100) : 0}%
+            </span>
+          </div>
+        </div>
+
+        {/* Card C: Stagnation / Risk Pulse + Export CSV */}
+        <div className={cn(
+          'rounded-[24px] border p-4 flex flex-col justify-between shadow-xs',
+          atRiskCount > 0
+            ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200/80 dark:border-rose-800/40'
+            : 'bg-[#FAF9F5] dark:bg-[#1A1B1F] border-black/[0.06] dark:border-white/[0.08]'
+        )}>
+          <div className="flex items-center justify-between gap-2">
+            <span className={cn(
+              'text-xs font-bold',
+              atRiskCount > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-[#5C5E64] dark:text-slate-400'
+            )}>
+              ดีลค้าง / ต้องเร่งตาม
+            </span>
+            <div className={cn(
+              'w-8 h-8 rounded-full flex items-center justify-center shrink-0',
+              atRiskCount > 0
+                ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300'
+                : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+            )}>
+              {atRiskCount > 0 ? <AlertTriangle size={14} /> : <CheckCircle2 size={14} />}
+            </div>
+          </div>
+
+          <div className="my-2">
+            <p className="number-display text-2xl text-[#18181A] dark:text-white">
+              {atRiskCount > 0 ? (
+                <AnimatedNumber value={formatValue(atRiskValue)} />
+              ) : (
+                <span className="text-emerald-600 dark:text-emerald-400 text-xl font-black">คล่องตัวดีเยี่ยม</span>
+              )}
+            </p>
+            <p className="text-[11px] font-semibold text-[#5C5E64] dark:text-slate-400 mt-1">
+              {atRiskCount > 0 ? `${atRiskCount} ดีลนิ่งเกิน 7 วัน` : 'ไม่มีดีลค้างเกิน 7 วัน'}
+            </p>
+          </div>
+
+          <div className="pt-2 border-t border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => {
+                const dataToExport = deals.map((d) => ({
+                  'หัวข้อดีล': d.title || '',
+                  'ชื่อบริษัท': d.company || '',
+                  'มูลค่าดีล': d.value || 0,
+                  'ขั้นตอน': d.stage || '',
+                  'โอกาสสำเร็จ (%)': d.probability || 0,
+                  'วันที่สร้าง': d.created_at ? new Date(d.created_at).toLocaleDateString('th-TH') : '',
+                  'วันที่คาดว่าจะปิด': d.expected_close_date ? new Date(d.expected_close_date).toLocaleDateString('th-TH') : '',
+                }));
+                downloadCsv(dataToExport, `Deals_Export_${MONTHS_TH[selectedMonth]}_${selectedYear}`);
+              }}
+              className="w-full h-7 px-2.5 rounded-full bg-white dark:bg-white/[0.06] hover:bg-[#FEF9C3] dark:hover:bg-white/15 border border-black/[0.08] dark:border-white/10 text-[11px] font-bold text-[#18181A] dark:text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Download size={12} /> ส่งออกรายงาน CSV ({deals.length})
+            </button>
           </div>
         </div>
       </div>
-      </details>
     </div>
   );
 }
