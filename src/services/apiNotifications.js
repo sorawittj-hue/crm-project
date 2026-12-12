@@ -207,7 +207,8 @@ export async function upsertNotificationsBatch(notificationsList) {
       notification_key: ownerId && notif.notification_key
         ? `${ownerId}:${notif.notification_key}`
         : notif.notification_key,
-      created_at: new Date().toISOString(),
+      // created_at is left to the DB default, so an existing card keeps the
+      // time it first appeared instead of jumping to the top every 5 minutes.
     };
   });
 
@@ -244,3 +245,39 @@ export async function upsertNotificationsBatch(notificationsList) {
   }
 }
 
+
+// Engine-generated notifications (they all carry an owner-prefixed key).
+// Filtered by user_id too, because admins can read other users' rows.
+export async function fetchEngineNotificationRefs(userId) {
+  if (!userId) return [];
+  const { data, error } = await supabase
+    .from('notifications')
+    .select('id, notification_key')
+    .eq('user_id', userId)
+    .like('notification_key', `${userId}:%`)
+    .limit(5000);
+  if (error) {
+    if (isNotificationSchemaError(error)) return [];
+    throw new Error('Could not load notification keys');
+  }
+  return data || [];
+}
+
+export async function deleteNotificationsByIds(ids = [], userId) {
+  if (!ids.length || !userId || notificationWritesDisabled) return 0;
+  let removed = 0;
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const { error } = await supabase
+      .from('notifications')
+      .delete()
+      .eq('user_id', userId)
+      .in('id', chunk);
+    if (error) {
+      if (isNotificationSchemaError(error)) return removed;
+      throw new Error('Could not remove resolved notifications');
+    }
+    removed += chunk.length;
+  }
+  return removed;
+}

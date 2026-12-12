@@ -6,6 +6,7 @@ import { Button } from '../ui/Button';
 import { Textarea } from '../ui/Textarea';
 import { cn } from '../../lib/utils';
 import ConfettiFX from '../ui/ConfettiFX';
+import { LOSS_PRESETS, LOST_REASON_OPTIONS } from './closeReasons';
 
 const WIN_PRESETS = [
   'ราคาดีกว่าคู่แข่ง',
@@ -13,14 +14,6 @@ const WIN_PRESETS = [
   'ตอบสนองเร็วและเป็นมืออาชีพ',
   'สินค้า/บริการตรงความต้องการ',
   'Demo โดนใจ',
-];
-
-const LOSS_PRESETS = [
-  'งบประมาณไม่พอ',
-  'เลือกเจ้าอื่น / คู่แข่งราคาถูกกว่า',
-  'ยกเลิก/เลื่อนโปรเจกต์',
-  'ติดต่อไม่ได้ / ไม่มีการตอบรับ',
-  'ข้อกำหนดเงื่อนไขไม่ตรงกัน',
 ];
 
 /**
@@ -145,13 +138,9 @@ export default function WinLossModal({ open, targetStage, onClose, onConfirm }) 
                 required
               >
                 <option value="">— เลือกหมวดหมู่ —</option>
-                <option value="ราคา">ราคา (Price)</option>
-                <option value="คู่แข่ง">คู่แข่ง (Competitor)</option>
-                <option value="timing">Timing</option>
-                <option value="cancelled">ยกเลิก/เลื่อน (Cancelled)</option>
-                <option value="no_response">ติดต่อไม่ได้ (No Response)</option>
-                <option value="budget">งบประมาณ (Budget)</option>
-                <option value="อื่นๆ">อื่นๆ (Other)</option>
+                {LOST_REASON_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
               {touched && !lostReason && (
                 <p className="text-xs text-rose-500 font-medium">

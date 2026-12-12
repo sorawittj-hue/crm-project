@@ -1,5 +1,11 @@
 // Generates proactive notification payloads from deals + activities.
-// Each notification has a stable notification_key for idempotent upserts.
+//
+// One open deal produces at most ONE notification. Every signal on the deal
+// (inactive, overdue close date, closing soon, follow-up due) is folded into
+// that single card, and the strongest signal sets its type and priority.
+// The notification_key carries the priority, so a deal that gets worse shows
+// up again as unread, while the previous card is cleaned up as resolved
+// (see getResolvedNotificationIds / useProactiveEngine).
 
 const STAGE_LABEL = {
   lead: 'ลีด',
@@ -10,6 +16,32 @@ const STAGE_LABEL = {
   lost: 'เสียดีล',
 };
 
+const PRIORITY_RANK = { low: 1, medium: 2, high: 3, critical: 4 };
+
+// When two signals share a priority, the one that asks for a concrete action wins.
+const TYPE_RANK = {
+  follow_up_overdue: 5,
+  deal_closing_overdue: 4,
+  deal_at_risk: 3,
+  deal_closing_soon: 2,
+  deal_stale: 1,
+};
+
+const TITLE_PREFIX = {
+  follow_up_overdue: '📌 ถึงนัดติดตาม',
+  deal_closing_overdue: '⏰ เลยกำหนดปิด',
+  deal_closing_soon: '🎯 ใกล้วันปิด',
+  deal_stale: 'ดีลหยุดนิ่ง',
+};
+
+const AT_RISK_PREFIX = {
+  critical: '🔴 ดีลวิกฤต',
+  high: '🟠 เสี่ยงหลุด',
+  medium: '🟡 ต้องติดตาม',
+};
+
+const DAY_MS = 86_400_000;
+
 function fmt(value) {
   const n = Number(value || 0);
   if (n >= 1_000_000) return `฿${(n / 1_000_000).toFixed(1)}M`;
@@ -17,156 +49,153 @@ function fmt(value) {
   return `฿${n.toLocaleString()}`;
 }
 
-export function generateNotifications({ 
-  deals = [], 
-  activities = [], 
-  userId, 
-  monthlyTarget,
-  enabledCategories,
-  staleDaysThreshold
-}) {
-  const now = Date.now();
-  const notifs = [];
-  const activeThreshold = staleDaysThreshold ?? 3;
+function isEnabled(enabledCategories, key) {
+  return !enabledCategories || enabledCategories[key] !== false;
+}
 
-  for (const deal of deals) {
-    if (['won', 'lost'].includes(deal.stage)) continue;
+function pickStrongest(signals) {
+  return signals.reduce((best, s) => {
+    if (!best) return s;
+    const p = PRIORITY_RANK[s.priority] - PRIORITY_RANK[best.priority];
+    if (p !== 0) return p > 0 ? s : best;
+    return TYPE_RANK[s.type] > TYPE_RANK[best.type] ? s : best;
+  }, null);
+}
 
-    const lastMs = new Date(deal.last_activity || deal.created_at).getTime();
-    const daysInactive = Math.floor((now - lastMs) / 86_400_000);
-    const stageLabel = STAGE_LABEL[deal.stage] || deal.stage;
-    const name = deal.company || deal.title;
+export function getDealSignals(deal, { now, dueTasks = [], hasUpcomingTask = false, enabledCategories, staleDaysThreshold = 3 }) {
+  const signals = [];
+  const lastMs = new Date(deal.last_activity || deal.created_at).getTime();
+  const daysInactive = Math.floor((now - lastMs) / DAY_MS);
+  const isHotStage = ['proposal', 'negotiation'].includes(deal.stage);
 
-    // Deal at risk — proposal/negotiation with inactivity tiers
-    if (!enabledCategories || enabledCategories.deal_at_risk) {
-      if (['proposal', 'negotiation'].includes(deal.stage)) {
-        if (daysInactive >= 7) {
-          notifs.push({
-            notification_key: `deal_at_risk_critical_${deal.id}`,
-            user_id: userId,
-            type: 'deal_at_risk',
-            priority: 'critical',
-            title: `🔴 ดีลวิกฤต: ${name}`,
-            message: `ไม่มีความเคลื่อนไหว ${daysInactive} วัน — ${stageLabel} · ${fmt(deal.value)}`,
-            related_deal_id: deal.id,
-          });
-        } else if (daysInactive >= 5) {
-          notifs.push({
-            notification_key: `deal_at_risk_high_${deal.id}`,
-            user_id: userId,
-            type: 'deal_at_risk',
-            priority: 'high',
-            title: `🟠 เสี่ยงหลุด: ${name}`,
-            message: `ไม่มีความเคลื่อนไหว ${daysInactive} วัน — ${stageLabel} · ${fmt(deal.value)}`,
-            related_deal_id: deal.id,
-          });
-        } else if (daysInactive >= 3) {
-          notifs.push({
-            notification_key: `deal_at_risk_medium_${deal.id}`,
-            user_id: userId,
-            type: 'deal_at_risk',
-            priority: 'medium',
-            title: `🟡 ต้องติดตาม: ${name}`,
-            message: `ไม่มีความเคลื่อนไหว ${daysInactive} วัน — ${stageLabel} · ${fmt(deal.value)}`,
-            related_deal_id: deal.id,
-          });
-        }
-      }
-    }
+  // Follow-ups that are due today or overdue
+  if (dueTasks.length && isEnabled(enabledCategories, 'follow_up_overdue')) {
+    const first = dueTasks[0];
+    const overdueDays = Math.floor((now - new Date(first.scheduled_at).getTime()) / DAY_MS);
+    const more = dueTasks.length > 1 ? ` (+${dueTasks.length - 1})` : '';
+    signals.push({
+      type: 'follow_up_overdue',
+      priority: overdueDays > 1 ? 'high' : 'medium',
+      label: overdueDays > 0
+        ? `เลยนัด ${overdueDays} วัน: ${first.title}${more}`
+        : `นัดวันนี้: ${first.title}${more}`,
+      activityId: first.id,
+    });
+  }
 
-    // Stale deal — other active stages with no activity
-    if (!enabledCategories || enabledCategories.deal_stale) {
-      if (!['proposal', 'negotiation'].includes(deal.stage) && daysInactive >= activeThreshold) {
-        const priority = daysInactive >= 10 ? 'high' : daysInactive >= 7 ? 'medium' : 'low';
-        notifs.push({
-          notification_key: `deal_stale_${deal.id}`,
-          user_id: userId,
-          type: 'deal_stale',
-          priority,
-          title: `ดีลหยุดนิ่ง: ${name}`,
-          message: `ไม่มีความเคลื่อนไหว ${daysInactive} วัน — ${stageLabel} · ${fmt(deal.value)}`,
-          related_deal_id: deal.id,
+  // Close date passed or coming up
+  if (deal.expected_close_date) {
+    const closeMs = new Date(deal.expected_close_date).getTime();
+    const daysToClose = Math.ceil((closeMs - now) / DAY_MS);
+    if (daysToClose <= 0) {
+      if (isEnabled(enabledCategories, 'deal_closing_overdue')) {
+        signals.push({
+          type: 'deal_closing_overdue',
+          priority: 'high',
+          label: daysToClose === 0 ? 'ครบกำหนดปิดวันนี้' : `เลยกำหนดปิด ${Math.abs(daysToClose)} วัน`,
         });
       }
-    }
-
-    // Closing soon / overdue
-    if (deal.expected_close_date) {
-      const closeMs = new Date(deal.expected_close_date).getTime();
-      const daysToClose = Math.ceil((closeMs - now) / 86_400_000);
-      const closeDateStr = new Date(deal.expected_close_date).toLocaleDateString('th-TH');
-
-      if (daysToClose <= 0) {
-        if (!enabledCategories || enabledCategories.deal_closing_overdue) {
-          notifs.push({
-            notification_key: `deal_closing_overdue_${deal.id}`,
-            user_id: userId,
-            type: 'deal_closing_overdue',
-            priority: 'high',
-            title: `⏰ เลยกำหนดปิด: ${deal.title}`,
-            message: `วันปิดผ่านไปแล้ว ${Math.abs(daysToClose)} วัน · ${fmt(deal.value)}`,
-            related_deal_id: deal.id,
-          });
-        }
-      } else if (daysToClose <= 3) {
-        if (!enabledCategories || enabledCategories.deal_closing_soon) {
-          notifs.push({
-            notification_key: `deal_closing_soon_3d_${deal.id}`,
-            user_id: userId,
-            type: 'deal_closing_soon',
-            priority: 'high',
-            title: `🎯 ปิดดีลใน ${daysToClose} วัน: ${deal.title}`,
-            message: `คาดปิด ${closeDateStr} · ${fmt(deal.value)}`,
-            related_deal_id: deal.id,
-          });
-        }
-      } else if (daysToClose <= 7) {
-        if (!enabledCategories || enabledCategories.deal_closing_soon) {
-          notifs.push({
-            notification_key: `deal_closing_soon_7d_${deal.id}`,
-            user_id: userId,
-            type: 'deal_closing_soon',
-            priority: 'medium',
-            title: `📅 ปิดดีลใน ${daysToClose} วัน: ${deal.title}`,
-            message: `คาดปิด ${closeDateStr} · ${fmt(deal.value)}`,
-            related_deal_id: deal.id,
-          });
-        }
-      }
+    } else if (daysToClose <= 7 && isEnabled(enabledCategories, 'deal_closing_soon')) {
+      signals.push({
+        type: 'deal_closing_soon',
+        priority: daysToClose <= 3 ? 'high' : 'medium',
+        label: `ปิดใน ${daysToClose} วัน`,
+      });
     }
   }
 
-  // Overdue / due-today follow-ups
-  if (!enabledCategories || enabledCategories.follow_up_overdue) {
-    const dealMap = Object.fromEntries(deals.map(d => [d.id, d]));
-    const endOfToday = new Date(); endOfToday.setHours(23, 59, 59, 999);
-
-    for (const activity of activities) {
-      if (!activity.scheduled_at || activity.completed_at || !activity.deal_id) continue;
-      const deal = dealMap[activity.deal_id];
-      if (!deal || ['won', 'lost'].includes(deal.stage)) continue;
-
-      const scheduledMs = new Date(activity.scheduled_at).getTime();
-      if (scheduledMs > endOfToday.getTime()) continue;
-
-      const overdueDays = Math.floor((now - scheduledMs) / 86_400_000);
-      notifs.push({
-        notification_key: `follow_up_due_${activity.id}`,
-        user_id: userId,
-        type: 'follow_up_overdue',
-        priority: overdueDays > 1 ? 'high' : 'medium',
-        title: overdueDays > 0 ? `เลยนัด: ${activity.title}` : `นัดวันนี้: ${activity.title}`,
-        message: `${deal.company || deal.title}${overdueDays > 0 ? ` · เลย ${overdueDays} วัน` : ' · วันนี้'}`,
-        related_deal_id: deal.id,
-        related_activity_id: activity.id,
+  // Inactivity. A deal that already has a follow-up booked has a plan, so
+  // inactivity alone is not worth a notification.
+  if (!hasUpcomingTask) {
+    if (isHotStage && isEnabled(enabledCategories, 'deal_at_risk') && daysInactive >= 3) {
+      signals.push({
+        type: 'deal_at_risk',
+        priority: daysInactive >= 7 ? 'critical' : daysInactive >= 5 ? 'high' : 'medium',
+        label: `ไม่มีความเคลื่อนไหว ${daysInactive} วัน`,
       });
     }
+    if (!isHotStage && isEnabled(enabledCategories, 'deal_stale') && daysInactive >= staleDaysThreshold) {
+      signals.push({
+        type: 'deal_stale',
+        priority: daysInactive >= 10 ? 'high' : daysInactive >= 7 ? 'medium' : 'low',
+        label: `ไม่มีความเคลื่อนไหว ${daysInactive} วัน`,
+      });
+    }
+  }
+
+  return signals;
+}
+
+export function buildDealNotification(deal, signals, userId) {
+  if (!signals.length) return null;
+  const top = pickStrongest(signals);
+  const name = deal.company || deal.title;
+  const prefix = top.type === 'deal_at_risk'
+    ? AT_RISK_PREFIX[top.priority] || AT_RISK_PREFIX.medium
+    : TITLE_PREFIX[top.type];
+  const ordered = [top, ...signals.filter((s) => s !== top)];
+  const stageLabel = STAGE_LABEL[deal.stage] || deal.stage;
+
+  return {
+    notification_key: `deal_${deal.id}_${top.priority}`,
+    user_id: userId,
+    type: top.type,
+    priority: top.priority,
+    title: `${prefix}: ${name}`,
+    message: `${ordered.map((s) => s.label).join(' · ')} — ${stageLabel} · ${fmt(deal.value)}`,
+    related_deal_id: deal.id,
+    related_activity_id: top.activityId || null,
+  };
+}
+
+export function generateNotifications({
+  deals = [],
+  activities = [],
+  userId,
+  monthlyTarget,
+  enabledCategories,
+  staleDaysThreshold,
+  now = Date.now(),
+}) {
+  const notifs = [];
+  const threshold = staleDaysThreshold ?? 3;
+  const endOfToday = new Date(now);
+  endOfToday.setHours(23, 59, 59, 999);
+
+  // Group pending follow-ups by deal
+  const dueByDeal = new Map();
+  const upcomingDeals = new Set();
+  for (const activity of activities) {
+    if (!activity.scheduled_at || activity.completed_at || !activity.deal_id) continue;
+    const scheduledMs = new Date(activity.scheduled_at).getTime();
+    if (scheduledMs > endOfToday.getTime()) {
+      upcomingDeals.add(activity.deal_id);
+      continue;
+    }
+    if (!dueByDeal.has(activity.deal_id)) dueByDeal.set(activity.deal_id, []);
+    dueByDeal.get(activity.deal_id).push(activity);
+  }
+  for (const list of dueByDeal.values()) {
+    list.sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
+  }
+
+  for (const deal of deals) {
+    if (['won', 'lost'].includes(deal.stage)) continue;
+    const signals = getDealSignals(deal, {
+      now,
+      dueTasks: dueByDeal.get(deal.id) || [],
+      hasUpcomingTask: upcomingDeals.has(deal.id),
+      enabledCategories,
+      staleDaysThreshold: threshold,
+    });
+    const notif = buildDealNotification(deal, signals, userId);
+    if (notif) notifs.push(notif);
   }
 
   // Monthly goal at risk
   if (monthlyTarget && monthlyTarget > 0) {
     if (!enabledCategories || enabledCategories.monthly_goal_at_risk) {
-      const today = new Date();
+      const today = new Date(now);
       const wonThisMonth = deals
         .filter(d => {
           if (d.stage !== 'won') return false;
@@ -195,4 +224,22 @@ export function generateNotifications({
   }
 
   return notifs;
+}
+
+/**
+ * Engine notifications that no longer match any current signal: the deal was
+ * closed, snoozed, followed up, or moved to another priority. They are safe to
+ * remove because the engine re-creates a card as soon as the signal returns.
+ *
+ * @param {Array<{id: string, notification_key?: string}>} existing rows owned by the user
+ * @param {string[]} activeKeys raw keys from generateNotifications (without owner prefix)
+ * @param {string} ownerId the user id used as key prefix
+ */
+export function getResolvedNotificationIds(existing = [], activeKeys = [], ownerId) {
+  if (!ownerId) return [];
+  const prefix = `${ownerId}:`;
+  const active = new Set(activeKeys.map((key) => `${prefix}${key}`));
+  return existing
+    .filter((row) => row?.notification_key?.startsWith(prefix) && !active.has(row.notification_key))
+    .map((row) => row.id);
 }
