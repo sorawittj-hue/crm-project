@@ -11,6 +11,7 @@ import PageHeader from '../components/layout/PageHeader';
 import { TargetsSection } from '../components/settings/TargetsSection';
 import { TeamSection } from '../components/settings/TeamSection';
 import { PipelineSection } from '../components/settings/PipelineSection';
+import { AutoTaskSection } from '../components/settings/AutoTaskSection';
 import { CompanySection } from '../components/settings/CompanySection';
 import { AccountSection } from '../components/settings/AccountSection';
 import { UsersSection } from '../components/settings/UsersSection';
@@ -209,6 +210,7 @@ export default function SettingsPage() {
               {activeSection === 'pipeline'      && (
                 <div className="space-y-6">
                   <PipelineSection />
+                  <AutoTaskSection />
 
                   {/* Custom Fields Card */}
                   <div className="bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 backdrop-blur-xl border border-black/[0.07] dark:border-white/10 rounded-[28px] p-6 shadow-sm">

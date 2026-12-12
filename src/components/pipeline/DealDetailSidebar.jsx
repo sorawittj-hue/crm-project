@@ -17,7 +17,6 @@ import { formatFullCurrency as formatCurrency } from '../../lib/formatters';
 import { callGeminiAPI } from '../../services/ai';
 import { useDealActivities, useAddActivity, useUpdateActivity } from '../../hooks/useActivities';
 import { useEmailTemplates } from '../../hooks/useEmailTemplates';
-import { useAddDeal } from '../../hooks/useDeals';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { Dialog, DialogContent } from '../ui/Dialog';
 import { useSubscription } from '../../hooks/useSubscription';
@@ -175,7 +174,6 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
   const [nextActionRecommendation, setNextActionRecommendation] = useState(null);
   const [loadingRecommendation, setLoadingRecommendation] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [isDuplicating, setIsDuplicating] = useState(false);
   const [checkedItems, setCheckedItems] = useState(() => deal?.metadata?.checklist_progress || {});
   const [editingField, setEditingField] = useState(null);
   const [currentTime, setCurrentTime] = useState(null);
@@ -184,24 +182,28 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
     if (isOpen) setCurrentTime(Date.now());
   }, [isOpen, deal?.id, deal?.last_activity]);
 
-  const addDealMutation = useAddDeal();
   const [isCloning, setIsCloning] = useState(false);
 
+  // One clone action. It goes through the parent's add-deal handler, which
+  // checks the plan and creates the copy once.
   const handleCloneDeal = async () => {
     if (!deal || isCloning) return;
+    if (shouldBlockBasic) {
+      openPaywall(isGuestAccount ? 'default' : 'trial_ended');
+      return;
+    }
+    if (!onRequestCloneDeal) return;
     setIsCloning(true);
     try {
       const rest = Object.fromEntries(
         Object.entries(deal).filter(([key]) => !CLONE_OMIT_FIELDS.has(key))
       );
-      await addDealMutation.mutateAsync({
+      await onRequestCloneDeal({
         ...rest,
         title: `${deal.title} (สำเนา)`,
         stage: ['won', 'lost'].includes(deal.stage) ? 'lead' : deal.stage,
+        next_step: null,
       });
-      if (onRequestCloneDeal) {
-        onRequestCloneDeal();
-      }
       onClose();
     } catch (err) {
       console.error('Clone failed:', err);
@@ -311,19 +313,20 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
       "win_likelihood": "0-100 percentage"
     }`;
 
-    const result = await callGeminiAPI(prompt);
-    if (result?.disabled) {
-      setAiAnalysis({ disabled: true, strategy: "ฟีเจอร์ AI ปิดใช้งานชั่วคราว — จะกลับมาเร็วๆนี้", risk_level: "medium", next_step: "-", win_likelihood: 0 });
-    } else if (result) {
-      const parsed = parseAIResponse(result);
-      if (parsed) setAiAnalysis(parsed);
+    try {
+      const result = await callGeminiAPI(prompt);
+      if (result?.disabled) {
+        setAiAnalysis({ disabled: true, strategy: "ฟีเจอร์ AI ปิดใช้งานชั่วคราว — จะกลับมาเร็วๆนี้", risk_level: "medium", next_step: "-", win_likelihood: 0 });
+      } else if (result) {
+        const parsed = parseAIResponse(result);
+        if (parsed) setAiAnalysis(parsed);
+      }
+    } catch (error) {
+      console.error('AI deal analysis failed:', error);
+    } finally {
+      setIsAnalyzing(false);
     }
-    setIsAnalyzing(false);
   }, [deal, isGuestAccount]);
-
-  useEffect(() => {
-    if (deal && deal.value >= 1000000 && !aiAnalysis) handleAIAnalysis();
-  }, [deal, aiAnalysis, handleAIAnalysis]);
 
   useEffect(() => {
     setActiveTab('overview');
@@ -603,47 +606,6 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                 >
                   <XCircle size={16} /> ปิดไม่ได้
                 </Button>
-                <button
-                  onClick={async () => {
-                    if (shouldBlockBasic) {
-                      openPaywall(isGuestAccount ? 'default' : 'trial_ended');
-                      return;
-                    }
-                    setIsDuplicating(true);
-                    try {
-                      // Clone basic deal data
-                      const clonedData = {
-                        title: `${deal.title} (Copy)`,
-                        company: deal.company,
-                        value: deal.value,
-                        stage: deal.stage,
-                        probability: deal.probability,
-                        expected_close_date: deal.expected_close_date,
-                        contact: deal.contact,
-                        contact_email: deal.contact_email,
-                        contact_phone: deal.contact_phone,
-                        customer_id: deal.customer_id
-                      };
-                      
-                      // Using onUpdate pattern but we need to insert.
-                      // This requires a new prop onRequestClone?. We will just call it.
-                      if (onRequestCloneDeal) {
-                        await onRequestCloneDeal(clonedData);
-                        onClose();
-                      } else {
-                        console.warn("Clone function not available yet.");
-                      }
-                    } finally {
-                      setIsDuplicating(false);
-                    }
-                  }}
-                  disabled={isDuplicating}
-                  aria-label="ทำสำเนาดีล"
-                  className="w-11 h-11 rounded-xl bg-white/60 backdrop-blur-sm border border-white/60 text-slate-400 hover:bg-[#222326] dark:hover:bg-[#FACC15] hover:text-white dark:hover:text-[#18181A] hover:border-transparent transition-all flex items-center justify-center shrink-0 shadow-sm"
-                  title="Duplicate Deal"
-                >
-                  <Sparkles size={18} />
-                </button>
                 <button
                   onClick={() => shouldBlockBasic ? openPaywall(isGuestAccount ? 'default' : 'trial_ended') : setShowDeleteConfirm(true)}
                   aria-label="ลบดีล"
@@ -1138,7 +1100,7 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                         </div>
                         <Button variant="ghost" size="sm" onClick={handleAIAnalysis} disabled={isAnalyzing}
                           className="text-xs font-bold text-[#18181A] dark:text-[#FACC15] hover:bg-[#FEF9C3] dark:hover:bg-white/10 rounded-full px-3">
-                          {isAnalyzing ? <Loader2 size={13} className="animate-spin" /> : 'วิเคราะห์ใหม่'}
+                          {isAnalyzing ? <Loader2 size={13} className="animate-spin" /> : aiAnalysis ? 'วิเคราะห์ใหม่' : 'วิเคราะห์'}
                         </Button>
                       </div>
 
@@ -1195,7 +1157,15 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                             <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100">
                               <Zap size={24} className="text-slate-300" />
                             </div>
-                            <p className="text-sm font-medium text-slate-400">กดปุ่ม &ldquo;วิเคราะห์ใหม่&rdquo; เพื่อให้ AI ประเมินโอกาสปิดดีล</p>
+                            <p className="text-sm font-medium text-slate-400 mb-4">AI จะประเมินโอกาสปิดและความเสี่ยงของดีลนี้เมื่อคุณกด</p>
+                            <Button
+                              size="sm"
+                              onClick={handleAIAnalysis}
+                              disabled={isAnalyzing}
+                              className="rounded-full px-4 bg-[#222326] text-white dark:bg-[#FACC15] dark:text-[#18181A] font-bold"
+                            >
+                              <Sparkles size={13} className="mr-1.5" /> วิเคราะห์ด้วย AI
+                            </Button>
                           </div>
                         )}
                       </AnimatePresence>
