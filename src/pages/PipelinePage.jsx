@@ -10,6 +10,7 @@ import { useAppStore } from '../store/useAppStore';
 
 import { useAddActivity } from '../hooks/useActivities';
 import { useBulkDealActions } from '../hooks/useBulkDealActions';
+import { buildAutoTaskForStage, loadAutoTaskSettings } from '../utils/autoTaskSettings';
 import MonthlyPipeline from '../components/pipeline/MonthlyPipeline';
 import { Plus, Sliders, ScanLine, User, Zap, Loader2, ChevronDown, Search, X, Briefcase, Calendar, Building2, Sparkles, UserCheck, Smile, DollarSign, Check, Phone, Mail, ArrowRight, ArrowLeft, TrendingUp, Mic, LayoutGrid, List } from 'lucide-react';
 
@@ -70,41 +71,9 @@ export default function PipelinePage() {
         }
       }
       try {
-        let taskTitle = '';
-        let taskDesc = '';
-        let daysAhead = 0;
-
-        if (nextStage === 'proposal') {
-          taskTitle = '📝 ส่งและติดตามใบเสนอราคา';
-          taskDesc = `ระบบอัตโนมัติ: ดีลย้ายสู่ขั้นตอน 'เสนอราคา' กรุณาจัดส่งเอกสารใบเสนอราคาให้ครบถ้วน และโทรติดตามสอบถามผลภายใน 3 วัน`;
-          daysAhead = 3;
-        } else if (nextStage === 'negotiation') {
-          taskTitle = '🤝 เจรจาปิดสัญญา / ติดตาม PO';
-          taskDesc = `ระบบอัตโนมัติ: ดีลย้ายสู่ขั้นตอน 'กำลังปิด' กรุณาติดตามสัญญาหรือใบสั่งซื้อ (PO) และยืนยันข้อตกลงกับผู้มีอำนาจตัดสินใจ`;
-          daysAhead = 3;
-        } else if (nextStage === 'won') {
-          taskTitle = '⚙️ ดำเนินการออกใบแจ้งหนี้ (Invoice) & ส่งมอบงาน';
-          taskDesc = `ระบบอัตโนมัติ: ดีลสำเร็จแล้ว! กรุณาออก Invoice และประสานงานทีมส่งมอบสินค้า/บริการตามข้อตกลง`;
-          daysAhead = 1;
-        } else if (nextStage === 'lost') {
-          taskTitle = '📊 วิเคราะห์สาเหตุและทบทวนใน 3 เดือน';
-          taskDesc = `ระบบอัตโนมัติ: ดีลปิดไม่ได้ (Lost) บันทึกสาเหตุและตั้งเตือนเพื่อตรวจสอบโอกาสติดต่อใหม่อีกครั้งใน 3-6 เดือน`;
-          daysAhead = 90;
-        }
-
-        if (taskTitle) {
-          const scheduledAt = new Date();
-          scheduledAt.setDate(scheduledAt.getDate() + daysAhead);
-          scheduledAt.setHours(9, 0, 0, 0);
-
-          addActivityMutation.mutate({
-            deal_id: id,
-            type: 'task',
-            title: taskTitle,
-            description: taskDesc,
-            scheduled_at: scheduledAt.toISOString(),
-          });
-        }
+        // Rules and on/off switches live in Settings > Pipeline
+        const autoTask = buildAutoTaskForStage(id, nextStage, loadAutoTaskSettings());
+        if (autoTask) addActivityMutation.mutate(autoTask);
       } catch (err) {
         console.error('Failed to trigger automatic task:', err);
       }
