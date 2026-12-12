@@ -15,7 +15,7 @@ import { cn } from '../../lib/utils';
 import { containerVariants, cardVariants } from '../../lib/animations';
 import { formatFullCurrency as formatCurrency } from '../../lib/formatters';
 import { callGeminiAPI } from '../../services/ai';
-import { useDealActivities, useAddActivity } from '../../hooks/useActivities';
+import { useDealActivities, useAddActivity, useUpdateActivity } from '../../hooks/useActivities';
 import { useEmailTemplates } from '../../hooks/useEmailTemplates';
 import { useAddDeal } from '../../hooks/useDeals';
 import ConfirmDialog from '../ui/ConfirmDialog';
@@ -128,6 +128,20 @@ const todayLocalISO = () => {
   return d.toISOString().slice(0, 10);
 };
 
+const addDaysLocalISO = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+};
+
+const NEXT_STEP_DATE_CHIPS = [
+  { days: 1, label: 'พรุ่งนี้' },
+  { days: 3, label: '3 วัน' },
+  { days: 7, label: '1 สัปดาห์' },
+  { days: 14, label: '2 สัปดาห์' },
+];
+
 const TABS = [
   { id: 'overview',    label: 'ภาพรวม',     icon: Target },
   { id: 'activities',  label: 'กิจกรรม',    icon: Activity },
@@ -151,8 +165,10 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
   const [aiAnalysis, setAiAnalysis] = useState(null);
   const [activeType, setActiveType] = useState('call');
   const [noteText, setNoteText] = useState('');
-  const [followUpDate, setFollowUpDate] = useState('');
-  const [followUpNote, setFollowUpNote] = useState('');
+  const [followUpDate, setFollowUpDate] = useState(() => addDaysLocalISO(3));
+  const [nextStepText, setNextStepText] = useState(deal?.next_step || '');
+  const [closePreviousTasks, setClosePreviousTasks] = useState(true);
+  const [isSavingNextStep, setIsSavingNextStep] = useState(false);
   const [showEmailTemplatesPanel, setShowEmailTemplatesPanel] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState('');
   const [copiedTemplate, setCopiedTemplate] = useState(false);
@@ -251,6 +267,12 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
   };
 
   const addActivityMutation = useAddActivity();
+  const updateActivityMutation = useUpdateActivity();
+
+  const pendingTasks = (activities || [])
+    .filter(a => a.scheduled_at && !a.completed_at)
+    .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
+  const nextPendingTask = pendingTasks[0] || null;
 
   const parseAIResponse = (text) => {
     try {
@@ -305,7 +327,8 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
 
   useEffect(() => {
     setActiveTab('overview');
-    setNoteText(''); setFollowUpDate(''); setFollowUpNote('');
+    setNoteText(''); setFollowUpDate(addDaysLocalISO(3));
+    setNextStepText(deal?.next_step || ''); setClosePreviousTasks(true);
     setAiAnalysis(null); setShowEmailTemplatesPanel(false);
     setSelectedTemplateId(''); setCopiedTemplate(false);
     if (deal) {
@@ -328,21 +351,36 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deal?.id, deal?.metadata?.checklist_progress]);
 
-  const handleScheduleFollowUp = async () => {
+  // Save a dated next step: stores it on the deal (shown on the board card)
+  // and creates a follow-up task so it lands in "สิ่งที่ต้องทำต่อ" on the due day.
+  const handleSaveNextStep = async () => {
     if (shouldBlockBasic) {
       openPaywall(isGuestAccount ? 'default' : 'trial_ended');
       return;
     }
-    if (!deal || !followUpDate) return;
-    const scheduledAt = new Date(`${followUpDate}T09:00:00`).toISOString();
-    await addActivityMutation.mutateAsync({
-      deal_id: deal.id, type: 'task',
-      title: followUpNote.trim() || `ติดตามดีล: ${deal.title}`,
-      description: followUpNote.trim() || null,
-      scheduled_at: scheduledAt,
-    });
-    setFollowUpDate(''); setFollowUpNote('');
-    onUpdate(deal.id, { last_activity: new Date().toISOString() });
+    const text = nextStepText.trim();
+    if (!deal || !text || !followUpDate || isSavingNextStep) return;
+    setIsSavingNextStep(true);
+    try {
+      const nowIso = new Date().toISOString();
+      if (closePreviousTasks) {
+        pendingTasks.forEach(task => {
+          updateActivityMutation.mutate({ id: task.id, deal_id: deal.id, updates: { completed_at: nowIso } });
+        });
+      }
+      await addActivityMutation.mutateAsync({
+        deal_id: deal.id, type: 'task',
+        title: text,
+        description: null,
+        scheduled_at: new Date(`${followUpDate}T09:00:00`).toISOString(),
+      });
+      onUpdate(deal.id, { next_step: text, last_activity: nowIso });
+      setFollowUpDate(addDaysLocalISO(3));
+    } catch (err) {
+      console.error('Failed to save next step:', err);
+    } finally {
+      setIsSavingNextStep(false);
+    }
   };
 
   const handleLogActivity = async () => {
@@ -648,6 +686,94 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                 {/* ── OVERVIEW TAB ── */}
                 {activeTab === 'overview' && (
                   <motion.div key="overview" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="p-6 space-y-5">
+                    {/* Next step — the one thing to do next on this deal, with a date */}
+                    {!['won', 'lost'].includes(deal.stage) && (() => {
+                      const dueTs = nextPendingTask ? new Date(nextPendingTask.scheduled_at).getTime() : null;
+                      const endOfToday = new Date(); endOfToday.setHours(23, 59, 59, 999);
+                      const isDue = dueTs !== null && dueTs <= endOfToday.getTime();
+                      const canSave = !!nextStepText.trim() && !!followUpDate && !isSavingNextStep;
+                      return (
+                        <div className="rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/10 p-4 space-y-3 shadow-sm">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <CalendarClock size={14} className="text-[#18181A] dark:text-[#FACC15]" />
+                              <p className="text-xs font-black uppercase tracking-widest text-[#18181A] dark:text-white">ขั้นตอนถัดไป</p>
+                            </div>
+                            {nextPendingTask && (
+                              <span className={cn(
+                                'text-[10px] font-bold px-2 py-0.5 rounded-full',
+                                isDue ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                              )}>
+                                {isDue ? 'ถึงกำหนดแล้ว · ' : 'นัด '}
+                                {new Date(nextPendingTask.scheduled_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}
+                              </span>
+                            )}
+                          </div>
+                          {deal.next_step ? (
+                            <p className="text-sm font-bold text-[#18181A] dark:text-white leading-snug">{deal.next_step}</p>
+                          ) : (
+                            <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">ดีลนี้ยังไม่มีขั้นตอนถัดไป ใส่สิ่งที่จะทำพร้อมวัน แล้วระบบจะเตือนในหน้าแรก</p>
+                          )}
+                          <Input
+                            placeholder="เช่น โทรถามผลอนุมัติ PO กับคุณสมชาย"
+                            value={nextStepText}
+                            onChange={e => setNextStepText(e.target.value)}
+                            onKeyDown={e => { if (e.key === 'Enter' && canSave) handleSaveNextStep(); }}
+                            className="h-10 rounded-xl bg-white dark:bg-white/[0.05] border-slate-200 dark:border-white/10 text-sm"
+                          />
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {NEXT_STEP_DATE_CHIPS.map(chip => {
+                              const value = addDaysLocalISO(chip.days);
+                              const active = followUpDate === value;
+                              return (
+                                <button
+                                  key={chip.days}
+                                  type="button"
+                                  onClick={() => setFollowUpDate(value)}
+                                  aria-pressed={active}
+                                  className={cn(
+                                    'h-8 px-3 rounded-full text-xs font-bold border transition-colors',
+                                    active
+                                      ? 'bg-[#222326] text-white border-transparent dark:bg-[#FACC15] dark:text-[#18181A]'
+                                      : 'bg-white dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border-black/[0.08] dark:border-white/10 hover:border-black/20'
+                                  )}
+                                >
+                                  {chip.label}
+                                </button>
+                              );
+                            })}
+                            <input
+                              type="date"
+                              min={todayLocalISO()}
+                              value={followUpDate}
+                              onChange={e => setFollowUpDate(e.target.value)}
+                              aria-label="เลือกวันที่ทำขั้นตอนถัดไป"
+                              className="h-8 px-2 rounded-full bg-white dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none focus:border-amber-400"
+                            />
+                          </div>
+                          {pendingTasks.length > 0 && (
+                            <label className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={closePreviousTasks}
+                                onChange={e => setClosePreviousTasks(e.target.checked)}
+                                className="accent-[#222326] dark:accent-[#FACC15]"
+                              />
+                              ทำเครื่องหมายว่านัดเดิมเสร็จแล้ว ({pendingTasks.length} รายการ)
+                            </label>
+                          )}
+                          <Button
+                            onClick={handleSaveNextStep}
+                            disabled={!canSave}
+                            className="w-full h-10 rounded-full bg-[#222326] hover:bg-[#111214] dark:bg-[#FACC15] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] text-xs font-bold border-0 shadow-sm disabled:opacity-50"
+                          >
+                            {isSavingNextStep ? <Loader2 size={13} className="mr-1.5 animate-spin" /> : <ListTodo size={13} className="mr-1.5" />}
+                            บันทึกขั้นตอนถัดไป
+                          </Button>
+                        </div>
+                      );
+                    })()}
+
                     {/* Contact actions */}
                     {(deal.contact_email || deal.contact_phone) && (
                       <div className="space-y-3">
@@ -783,9 +909,18 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                             <span>กำลังให้ AI ประเมินการกระทำที่ดีที่สุด...</span>
                           </div>
                         ) : nextActionRecommendation ? (
-                          <p className="text-xs font-bold text-[#18181A] dark:text-slate-200 leading-relaxed bg-white/80 dark:bg-white/[0.06] p-2.5 rounded-xl border border-amber-200/50 dark:border-white/10">
-                            {nextActionRecommendation}
-                          </p>
+                          <div className="space-y-2">
+                            <p className="text-xs font-bold text-[#18181A] dark:text-slate-200 leading-relaxed bg-white/80 dark:bg-white/[0.06] p-2.5 rounded-xl border border-amber-200/50 dark:border-white/10">
+                              {nextActionRecommendation}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setNextStepText(nextActionRecommendation)}
+                              className="text-[11px] font-bold text-[#18181A] dark:text-[#FACC15] hover:underline"
+                            >
+                              ใช้เป็นขั้นตอนถัดไป ↑
+                            </button>
+                          </div>
                         ) : (
                           <div className="text-center py-2">
                             <button
@@ -799,33 +934,6 @@ export default function DealDetailSidebar({ isOpen, deal, onUpdate, onClose, onR
                         )}
                       </div>
                     )}
-
-                    {/* Schedule follow-up */}
-                    <div className="rounded-2xl bg-amber-50/60 border border-amber-100 p-4 space-y-3">
-                      <div className="flex items-center gap-2">
-                        <CalendarClock size={14} className="text-amber-600" />
-                        <p className="text-xs font-black uppercase tracking-widest text-amber-700">นัดติดตามครั้งถัดไป</p>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="date" min={todayLocalISO()} value={followUpDate}
-                          onChange={e => setFollowUpDate(e.target.value)}
-                          className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-sm font-semibold focus:border-amber-400 outline-none"
-                        />
-                        <Input
-                          placeholder="หัวข้อนัด..." value={followUpNote}
-                          onChange={e => setFollowUpNote(e.target.value)}
-                          className="h-10 rounded-xl bg-white border-slate-200 text-sm"
-                        />
-                      </div>
-                      <Button
-                        onClick={handleScheduleFollowUp}
-                        disabled={!followUpDate || addActivityMutation.isPending}
-                        className="w-full h-10 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold border-0 shadow-sm disabled:opacity-50"
-                      >
-                        <ListTodo size={13} className="mr-1.5" /> สร้างนัดติดตาม
-                      </Button>
-                    </div>
 
                     {/* Custom Fields */}
                     {(() => {

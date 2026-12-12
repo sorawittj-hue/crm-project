@@ -56,6 +56,7 @@ import {
   getCloseDateUrgency,
 } from "../../utils/salesIntelligence";
 import AIFollowUpModal from "./AIFollowUpModal";
+import { isCarriedOverDeal } from "../../utils/pipelineMonth";
 
 const STAGE_CONFIG = {
   lead: {
@@ -157,10 +158,23 @@ const STAGE_CONFIG = {
 
 const STAGES = STAGE_IDS;
 
+const isOpenOverdue = (deal) =>
+  !["won", "lost"].includes(deal.stage) &&
+  (deal.urgency === "overdue" || deal.carriedOver);
+
+const toLocalISODate = (date) => {
+  const d = new Date(date);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+};
+
+const KANBAN_PAGE_SIZE = 25;
+
 const QUICK_FILTERS = [
   { id: "all", label: "ทั้งหมด", icon: Filter },
   { id: "my-deals", label: "ของฉัน", icon: Star },
   { id: "high-value", label: "มูลค่าสูง ≥1M", icon: TrendingUp },
+  { id: "overdue", label: "เลยกำหนดปิด", icon: Clock },
   { id: "at-risk", label: "หยุดนิ่ง >7ว", icon: AlertTriangle },
 ];
 
@@ -271,6 +285,7 @@ export default function PipelineBoard({
       selectedMonth !== undefined ? selectedMonth : new Date().getMonth();
     const targetYear =
       selectedYear !== undefined ? selectedYear : new Date().getFullYear();
+    const today = new Date(nowMs);
 
     return localDeals
       .map((deal) => {
@@ -289,13 +304,27 @@ export default function PipelineBoard({
         const urgency = getCloseDateUrgency(normalized);
         const focusScore =
           (Number(deal.value) || 0) * ((Number(deal.probability) || 50) / 100) *
-          (urgency === "overdue" ? 1.35 : urgency === "soon" ? 1.2 : 1);
+          (urgency === "overdue"
+            ? 1.35
+            : urgency === "critical" || urgency === "warning"
+              ? 1.2
+              : 1);
+        // Open deals whose expected close month has already passed used to
+        // vanish from the current month's board. Carry them forward so they
+        // stay visible until someone closes or reschedules them.
+        const carriedOver = isCarriedOverDeal(
+          deal,
+          targetMonth,
+          targetYear,
+          today,
+        );
         return {
           ...deal,
           agingDays,
           normalized,
           urgency,
           focusScore,
+          carriedOver,
         };
       })
       .filter((deal) => {
@@ -309,6 +338,7 @@ export default function PipelineBoard({
             parsedClose.month === targetMonth && parsedClose.year === targetYear
           );
         } else {
+          if (deal.carriedOver) return true;
           const parsedExpected = parseYearMonth(
             deal.expected_close_date || deal.created_at,
           );
@@ -341,6 +371,9 @@ export default function PipelineBoard({
           (deal) => deal.agingDays > 7 && !["won", "lost"].includes(deal.stage),
         );
         break;
+      case "overdue":
+        result = result.filter(isOpenOverdue);
+        break;
       default:
         break;
     }
@@ -353,11 +386,26 @@ export default function PipelineBoard({
   }, [monthDeals, activeFilter, focusedStage, user?.id]);
 
   const dealsByStage = useMemo(() => {
+    const expectedTs = (d) =>
+      new Date(d.expected_close_date || d.created_at || 0).getTime() || 0;
     return STAGES.reduce((acc, stageId) => {
-      acc[stageId] = processedDeals.filter((d) => d.stage === stageId);
+      const stageDeals = processedDeals.filter((d) => d.stage === stageId);
+      // This month's deals keep their order on top; carried-over overdue
+      // deals follow, most recently due first.
+      const current = stageDeals.filter((d) => !d.carriedOver);
+      const carried = stageDeals
+        .filter((d) => d.carriedOver)
+        .sort((a, b) => expectedTs(b) - expectedTs(a));
+      acc[stageId] = [...current, ...carried];
       return acc;
     }, {});
   }, [processedDeals]);
+
+  // Render long columns in pages so hundreds of carried-over deals don't
+  // slow down drag-and-drop. Slicing from the head keeps drag indexes valid.
+  const [stageRenderLimit, setStageRenderLimit] = useState({});
+  const getStageLimit = (stageId) =>
+    stageRenderLimit[stageId] || KANBAN_PAGE_SIZE;
 
   const stageStats = useMemo(() => {
     const totalAllStagesValue = monthDeals.reduce(
@@ -599,6 +647,30 @@ export default function PipelineBoard({
     [localDeals, initiateMove],
   );
 
+  // One-click reschedule for overdue deals: push the expected close date
+  // forward without opening the deal.
+  const handleSnoozeDeal = useCallback(
+    (dealId, days = 7) => {
+      const next = new Date();
+      next.setDate(next.getDate() + days);
+      const nextDate = toLocalISODate(next);
+      const snapshot = localDeals;
+      setLocalDeals((current) =>
+        current.map((d) =>
+          d.id === dealId ? { ...d, expected_close_date: nextDate } : d,
+        ),
+      );
+      Promise.resolve(
+        onUpdateDeal(dealId, { expected_close_date: nextDate }),
+      ).catch((error) => {
+        console.error("Failed to reschedule deal", { dealId, error });
+        setLocalDeals(snapshot);
+        setMoveError("เลื่อนวันปิดไม่สำเร็จ ระบบคืนค่าเดิมแล้ว");
+      });
+    },
+    [localDeals, onUpdateDeal],
+  );
+
   const submitReason = (reason, closeDate, lostReason) => {
     const isWon = reasonModal.targetStage === "won";
     const deal = deals.find((d) => d.id === reasonModal.dealId);
@@ -830,7 +902,9 @@ export default function PipelineBoard({
                   : filter.id === "high-value"
                     ? monthDeals.filter((d) => Number(d.value) >= 1000000)
                         .length
-                    : monthDeals.filter(
+                    : filter.id === "overdue"
+                      ? monthDeals.filter(isOpenOverdue).length
+                      : monthDeals.filter(
                         (d) =>
                           d.agingDays > 7 && !["won", "lost"].includes(d.stage),
                       ).length;
@@ -1835,7 +1909,7 @@ export default function PipelineBoard({
                             {/* Column Cards List */}
                             <div className="flex-1 min-h-[220px] overflow-y-auto p-3 space-y-2.5 custom-scrollbar-thin">
                               <InnerList
-                                deals={stageDeals}
+                                deals={stageDeals.slice(0, getStageLimit(stageId))}
                                 stageColor={stage.dotColor}
                                 selectedDealId={selectedDealId}
                                 pinnedDealIds={pinnedDealIds}
@@ -1844,10 +1918,27 @@ export default function PipelineBoard({
                                 onDealClick={onDealClick}
                                 togglePin={togglePin}
                                 handleMoveDeal={handleMoveDeal}
+                                onSnooze={handleSnoozeDeal}
                                 onOpenAi={setAiModalDeal}
                                 isDraggingAny={isDraggingAny}
                               />
                               {provided.placeholder}
+                              {stageDeals.length > getStageLimit(stageId) && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setStageRenderLimit((prev) => ({
+                                      ...prev,
+                                      [stageId]:
+                                        getStageLimit(stageId) + KANBAN_PAGE_SIZE,
+                                    }))
+                                  }
+                                  className="w-full py-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/10 text-[11px] font-bold text-[#5C5E64] dark:text-slate-300 transition-colors cursor-pointer"
+                                >
+                                  แสดงเพิ่ม (อีก{" "}
+                                  {stageDeals.length - getStageLimit(stageId)} ดีล)
+                                </button>
+                              )}
                               {stageDeals.length === 0 &&
                                 !snapshot.isDraggingOver && (
                                   <div className="h-36 border border-dashed border-black/[0.1] dark:border-white/10 rounded-[20px] flex flex-col items-center justify-center text-slate-400 gap-2 bg-white/40 dark:bg-white/[0.01]">
@@ -1919,6 +2010,24 @@ export default function PipelineBoard({
                         <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                           {deal.title}
                         </p>
+                        {!["won", "lost"].includes(deal.stage) && (
+                          <p className="text-[11px] truncate mt-1">
+                            {isOpenOverdue(deal) && (
+                              <span className="font-bold text-rose-600 dark:text-rose-400 mr-1.5">
+                                เลยกำหนด
+                              </span>
+                            )}
+                            <span
+                              className={
+                                deal.next_step
+                                  ? "font-semibold text-[#5C5E64] dark:text-slate-300"
+                                  : "italic text-slate-400"
+                              }
+                            >
+                              {deal.next_step || "ยังไม่มีขั้นตอนถัดไป"}
+                            </span>
+                          </p>
+                        )}
                       </div>
                       <div className="text-right shrink-0">
                         <p className="text-sm font-black text-[#18181A] dark:text-white tabular-nums">
@@ -1980,6 +2089,7 @@ const InnerList = memo(
     onDealClick,
     togglePin,
     handleMoveDeal,
+    onSnooze,
     onOpenAi,
     isDraggingAny,
   }) => {
@@ -2017,6 +2127,7 @@ const InnerList = memo(
                   onClick={onDealClick}
                   onPin={togglePin}
                   onMove={handleMoveDeal}
+                  onSnooze={onSnooze}
                   onOpenAi={onOpenAi}
                   stageColor={stageColor}
                 />
@@ -2044,6 +2155,7 @@ const DealCard = memo(
       onClick,
       onPin,
       onMove,
+      onSnooze,
       onOpenAi,
       stageColor,
       draggableProps,
@@ -2056,7 +2168,14 @@ const DealCard = memo(
       [deal],
     );
     const urgency = deal.urgency || getCloseDateUrgency(normalized);
-    const isOverdue = urgency === "overdue";
+    const isClosed = ["won", "lost"].includes(deal.stage);
+    const isOverdue = !isClosed && (urgency === "overdue" || deal.carriedOver);
+    const overdueDays =
+      normalized.daysUntilClose !== null &&
+      normalized.daysUntilClose !== undefined &&
+      normalized.daysUntilClose < 0
+        ? Math.abs(normalized.daysUntilClose)
+        : null;
     const prob = Math.min(100, Math.max(0, Number(deal.probability) || 0));
 
     const openDeal = () => {
@@ -2124,6 +2243,22 @@ const DealCard = memo(
             {deal.title || "ไม่ระบุชื่อดีล"}
           </h4>
 
+          {!isClosed && (
+            <p
+              className={cn(
+                "mt-1.5 flex items-start gap-1 text-[11px] leading-snug",
+                deal.next_step
+                  ? "text-[#5C5E64] dark:text-slate-300 font-semibold"
+                  : "text-slate-400 dark:text-slate-500 italic",
+              )}
+            >
+              <ChevronRight size={11} className="mt-[2px] shrink-0" />
+              <span className="line-clamp-2">
+                {deal.next_step || "ยังไม่มีขั้นตอนถัดไป"}
+              </span>
+            </p>
+          )}
+
           {/* Value & Probability Row */}
           <div className="mt-3 flex items-baseline justify-between gap-2">
             <strong className="number-display text-lg font-black text-[#18181A] dark:text-white tabular-nums">
@@ -2170,7 +2305,9 @@ const DealCard = memo(
             >
               <Clock size={11} className="shrink-0" />
               {isOverdue
-                ? "เลยกำหนดปิด"
+                ? overdueDays
+                  ? `เลยกำหนด ${overdueDays} วัน`
+                  : "เลยกำหนดปิด"
                 : normalized.daysUntilClose !== null &&
                     normalized.daysUntilClose !== undefined
                   ? `ปิดใน ${Math.max(0, normalized.daysUntilClose)} วัน`
@@ -2178,6 +2315,17 @@ const DealCard = memo(
             </span>
 
             <div className="flex items-center gap-1 shrink-0">
+              {isOverdue && onSnooze && (
+                <button
+                  type="button"
+                  aria-label={"เลื่อนวันปิด " + deal.title + " ออกไป 7 วัน"}
+                  onClick={() => onSnooze(deal.id, 7)}
+                  title="เลื่อนวันปิดออกไป 7 วัน"
+                  className="h-6 px-2 rounded-full bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 text-[10px] font-black inline-flex items-center gap-0.5 transition-colors cursor-pointer"
+                >
+                  +7 วัน
+                </button>
+              )}
               {canMoveLeft && (
                 <button
                   type="button"
