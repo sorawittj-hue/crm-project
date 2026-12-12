@@ -318,10 +318,10 @@ export default function AppLayout() {
   const { user, signOut } = useAuth();
   const userId = user?.id;
   const { data: myProfile } = useMyProfile(userId);
-  const { data: deals = [] } = useDeals();
+  const { data: deals = [], isSuccess: dealsLoaded } = useDeals();
   const { data: customers = [] } = useCustomers();
   const { data: settings } = useSettings();
-  const { data: activities = [] } = useActivities();
+  const { data: activities = [], isSuccess: activitiesLoaded } = useActivities();
 
   const { isPro, isTrialActive, isExpired, trialDaysLeft, trialMsLeft, isGuestAccount, isSuspended, openPaywall } = useSubscription();
 
@@ -335,7 +335,7 @@ export default function AppLayout() {
   const dismiss = useDismissNotification();
   const dismissAll = useDismissAllNotifications();
 
-  useProactiveEngine({ deals, customers, activities, monthlyTarget: effectiveTarget, userId });
+  useProactiveEngine({ deals, customers, activities, monthlyTarget: effectiveTarget, userId, ready: dealsLoaded && activitiesLoaded });
   useAutoBackup();
 
   const unreadCount = useMemo(() => notifications.filter(n => !n.is_read).length, [notifications]);

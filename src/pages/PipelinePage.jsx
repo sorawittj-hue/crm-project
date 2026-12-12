@@ -9,6 +9,7 @@ import { useDebounce } from '../hooks/useDebounce';
 import { useAppStore } from '../store/useAppStore';
 
 import { useAddActivity } from '../hooks/useActivities';
+import { useBulkDealActions } from '../hooks/useBulkDealActions';
 import MonthlyPipeline from '../components/pipeline/MonthlyPipeline';
 import { Plus, Sliders, ScanLine, User, Zap, Loader2, ChevronDown, Search, X, Briefcase, Calendar, Building2, Sparkles, UserCheck, Smile, DollarSign, Check, Phone, Mail, ArrowRight, ArrowLeft, TrendingUp, Mic, LayoutGrid, List } from 'lucide-react';
 
@@ -111,6 +112,16 @@ export default function PipelinePage() {
 
     return updateDealMutation.mutateAsync({ id, ...updates });
   }, [shouldBlockBasic, openPaywall, isGuestAccount, deals, customers, updateCustomerMutation, addActivityMutation, updateDealMutation]);
+
+  const bulkDealActions = useBulkDealActions();
+  const runBulkDealAction = bulkDealActions.run;
+  const handleBulkDealAction = useCallback(async (args) => {
+    if (shouldBlockBasic) {
+      openPaywall(isGuestAccount ? 'default' : 'trial_ended');
+      return null;
+    }
+    return runBulkDealAction(args);
+  }, [shouldBlockBasic, openPaywall, isGuestAccount, runBulkDealAction]);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [formTab, setFormTab] = useState('details'); // details, contact
@@ -665,6 +676,8 @@ export default function PipelinePage() {
             onFilterChange={setPipelineFilter}
             displayMode={viewMode}
             onDisplayModeChange={setViewMode}
+            onBulkDealAction={handleBulkDealAction}
+            bulkProgress={bulkDealActions.progress}
           />
       </div>
 

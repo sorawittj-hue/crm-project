@@ -57,6 +57,7 @@ import {
 } from "../../utils/salesIntelligence";
 import AIFollowUpModal from "./AIFollowUpModal";
 import { isCarriedOverDeal } from "../../utils/pipelineMonth";
+import BulkDealActionsDialog from "./BulkDealActionsDialog";
 
 const STAGE_CONFIG = {
   lead: {
@@ -198,6 +199,8 @@ export default function PipelineBoard({
   onDeleteDeals,
   controlledViewMode,
   onViewModeChange,
+  onBulkDealAction,
+  bulkProgress,
 }) {
   const { user } = useAuth();
   const { shouldBlockBasic, isGuestAccount } = useSubscription();
@@ -215,6 +218,7 @@ export default function PipelineBoard({
   });
   const [pinnedDealIds, setPinnedDealIds] = useState([]);
   const [selectedDealIds, setSelectedDealIds] = useState([]);
+  const [bulkAction, setBulkAction] = useState(null); // 'lost' | 'reschedule' | 'next_step'
   const [aiModalDeal, setAiModalDeal] = useState(null);
   const [localDeals, setLocalDeals] = useState(deals);
   const [spotlightSort, setSpotlightSort] = useState("focus"); // 'focus' | 'value' | 'probability' | 'urgency'
@@ -939,6 +943,22 @@ export default function PipelineBoard({
             );
           })}
 
+          {onBulkDealAction &&
+            activeFilter === "overdue" &&
+            processedDeals.length > 0 &&
+            selectedDealIds.length === 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedDealIds(processedDeals.map((d) => d.id))
+                }
+                className="flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-bold bg-white dark:bg-white/[0.05] text-[#18181A] dark:text-white border border-black/[0.1] dark:border-white/15 hover:border-[#222326] dark:hover:border-[#FACC15] cursor-pointer"
+              >
+                <CheckSquare size={13} />
+                เลือกทั้ง {processedDeals.length} ดีลเพื่อจัดการพร้อมกัน
+              </button>
+            )}
+
           {selectedDealIds.length > 0 && (
             <button
               type="button"
@@ -1060,6 +1080,33 @@ export default function PipelineBoard({
               ))}
             </div>
 
+            {onBulkDealAction && (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-white/60 text-[11px]">จัดการ:</span>
+                <button
+                  type="button"
+                  onClick={() => setBulkAction("next_step")}
+                  className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#FACC15] hover:text-[#18181A] transition-colors text-[11px] font-bold cursor-pointer"
+                >
+                  ตั้งขั้นตอนถัดไป
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBulkAction("reschedule")}
+                  className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#FACC15] hover:text-[#18181A] transition-colors text-[11px] font-bold cursor-pointer"
+                >
+                  เลื่อนวันปิด
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBulkAction("lost")}
+                  className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-rose-500 transition-colors text-[11px] font-bold cursor-pointer"
+                >
+                  ปิดเป็น lost
+                </button>
+              </div>
+            )}
+
             {onDeleteDeals && (
               <button
                 type="button"
@@ -1088,6 +1135,33 @@ export default function PipelineBoard({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {onBulkDealAction && (
+        <BulkDealActionsDialog
+          open={!!bulkAction}
+          action={bulkAction}
+          deals={localDeals.filter((d) => selectedDealIds.includes(d.id))}
+          progress={bulkProgress}
+          onClose={() => setBulkAction(null)}
+          onConfirm={async (payload) => {
+            const targets = localDeals.filter((d) =>
+              selectedDealIds.includes(d.id),
+            );
+            const result = await onBulkDealAction({
+              deals: targets,
+              action: bulkAction,
+              payload,
+            });
+            setBulkAction(null);
+            if (!result) return;
+            // Keep failed deals selected so they can be retried
+            const failedIds = new Set(
+              (result.failed || []).map((f) => f.item?.id),
+            );
+            setSelectedDealIds((prev) => prev.filter((id) => failedIds.has(id)));
+          }}
+        />
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════════════
           MODE A: SPOTLIGHT SPLIT-VIEW WORKBENCH ("โฟกัสดีล" - Master / Detail)

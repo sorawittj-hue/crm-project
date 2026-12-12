@@ -29,6 +29,8 @@ export default function MonthlyPipeline({
   onDeleteDeals,
   displayMode = 'kanban',
   onDisplayModeChange,
+  onBulkDealAction,
+  bulkProgress,
 }) {
   const { data: teamMembers } = useTeam();
   const { data: customers } = useCustomers();
@@ -233,6 +235,8 @@ export default function MonthlyPipeline({
             onDeleteDeals={onDeleteDeals}
             controlledViewMode={displayMode}
             onViewModeChange={onDisplayModeChange}
+            onBulkDealAction={onBulkDealAction}
+            bulkProgress={bulkProgress}
           />
         )}
       </div>

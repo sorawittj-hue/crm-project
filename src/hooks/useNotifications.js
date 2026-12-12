@@ -7,8 +7,10 @@ import {
   markAllNotificationsRead,
   dismissNotification,
   dismissAllNotifications,
+  fetchEngineNotificationRefs,
+  deleteNotificationsByIds,
 } from '../services/apiNotifications';
-import { generateNotifications } from '../utils/notificationEngine';
+import { generateNotifications, getResolvedNotificationIds } from '../utils/notificationEngine';
 import { useToast } from '../components/ui/Toast';
 
 const POLL_INTERVAL = 60_000;   // re-fetch from DB every 60s
@@ -129,12 +131,15 @@ export function useNotifications(userId) {
 }
 
 // Proactive engine: generates notifications from deals/activities and upserts them
-export function useProactiveEngine({ userId, deals, activities, monthlyTarget }) {
+// `ready` must be true only once deals AND activities have loaded, because the
+// engine removes cards whose signal is gone; running on half-loaded data would
+// remove cards that are still valid.
+export function useProactiveEngine({ userId, deals, activities, monthlyTarget, ready = true }) {
   const queryClient = useQueryClient();
   const lastRunRef = useRef(0);
 
   useEffect(() => {
-    if (!userId || !deals?.length) return;
+    if (!userId || !ready || !deals?.length) return;
 
     const runEngine = async () => {
       const now = Date.now();
@@ -169,10 +174,30 @@ export function useProactiveEngine({ userId, deals, activities, monthlyTarget })
         staleDaysThreshold: settings.staleDaysThreshold
       });
 
-      if (notifs.length === 0) return;
+      let changed = false;
+      try {
+        if (notifs.length > 0) {
+          const results = await upsertNotificationsBatch(notifs);
+          changed = !!results?.length;
+        }
 
-      const results = await upsertNotificationsBatch(notifs);
-      if (results && results.length > 0) {
+        // Remove cards whose signal is gone (deal closed, snoozed, followed up,
+        // or replaced by a card of another priority), so each deal keeps one.
+        const existing = await fetchEngineNotificationRefs(userId);
+        const resolvedIds = getResolvedNotificationIds(
+          existing,
+          notifs.map((n) => n.notification_key),
+          userId,
+        );
+        if (resolvedIds.length) {
+          const removed = await deleteNotificationsByIds(resolvedIds, userId);
+          changed = changed || removed > 0;
+        }
+      } catch (e) {
+        console.error('Proactive notification engine failed:', e);
+      }
+
+      if (changed) {
         queryClient.invalidateQueries({ queryKey: ['notifications', userId] });
       }
     };
@@ -181,7 +206,7 @@ export function useProactiveEngine({ userId, deals, activities, monthlyTarget })
     const timer = setInterval(runEngine, ENGINE_INTERVAL);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, deals, activities, monthlyTarget]);
+  }, [userId, deals, activities, monthlyTarget, ready]);
 }
 
 export function useMarkNotificationRead() {
