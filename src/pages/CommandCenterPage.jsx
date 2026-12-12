@@ -307,13 +307,27 @@ export default function CommandCenterPage() {
     return d.getTime();
   }, [now]);
 
+  // Deals already won or lost: their leftover open tasks (mostly auto-created
+  // "ออก Invoice" / "ทบทวนใน 3 เดือน") were burying real follow-ups.
+  const closedDealIds = useMemo(
+    () =>
+      new Set(
+        deals
+          .filter((deal) => ["won", "lost"].includes(deal.stage))
+          .map((deal) => deal.id),
+      ),
+    [deals],
+  );
+
   const relevantTasks = useMemo(
     () =>
       activities.filter(
         (task) =>
-          task.scheduled_at && (scope === "team" || dealMap.has(task.deal_id)),
+          task.scheduled_at &&
+          (scope === "team" || dealMap.has(task.deal_id)) &&
+          !(!task.completed_at && closedDealIds.has(task.deal_id)),
       ),
-    [activities, scope, dealMap],
+    [activities, scope, dealMap, closedDealIds],
   );
 
   const dueTasks = useMemo(
