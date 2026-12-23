@@ -41,7 +41,7 @@ export async function fetchCustomers(options = {}) {
     }
 
     console.error('Error fetching customers:', error);
-    throw new Error('Failed to load customers: ' + error.message);
+    throw new Error('โหลดลูกค้าไม่ได้: ' + error.message);
   }
 }
 
@@ -59,7 +59,7 @@ export async function getCustomerById(id) {
     
     if (error) throw error;
     const ownedCustomer = filterRowByOwner('customers', customer, userId);
-    if (!ownedCustomer) throw new Error('Customer not found');
+    if (!ownedCustomer) throw new Error('ไม่พบลูกค้ารายนี้');
     
     // Fetch related deals
     const { data: deals } = await supabase
@@ -79,7 +79,7 @@ export async function getCustomerById(id) {
 
       if (legacyCustomerError) {
         console.error('Error fetching customer:', legacyCustomerError);
-        throw new Error('Failed to load customer: ' + legacyCustomerError.message);
+        throw new Error('โหลดลูกค้าไม่ได้: ' + legacyCustomerError.message);
       }
 
       const { data: deals } = await supabase
@@ -92,7 +92,7 @@ export async function getCustomerById(id) {
     }
 
     console.error('Error fetching customer:', error);
-    throw new Error('Failed to load customer: ' + error.message);
+    throw new Error('โหลดลูกค้าไม่ได้: ' + error.message);
   }
 }
 
@@ -115,11 +115,11 @@ export async function createCustomer(customerData) {
   try {
     // Validation
     if (!customerData.name || !customerData.name.trim()) {
-      throw new Error('Customer name is required');
+      throw new Error('กรุณาระบุชื่อลูกค้า');
     }
 
     if (customerData.email && !validateEmail(customerData.email)) {
-      throw new Error('Invalid email address format');
+      throw new Error('รูปแบบอีเมลไม่ถูกต้อง');
     }
 
     const validTiers = ['Bronze', 'Silver', 'Gold', 'Platinum'];
@@ -159,7 +159,7 @@ export async function createCustomer(customerData) {
     return payload;
   } catch (error) {
     console.error('Error creating customer:', error);
-    throw new Error('Failed to create customer: ' + error.message);
+    throw new Error('เพิ่มลูกค้าไม่ได้: ' + error.message);
   }
 }
 
@@ -171,7 +171,7 @@ export async function createCustomer(customerData) {
 const CUSTOMER_COLUMNS = new Set([
   'name', 'company', 'email', 'phone', 'address',
   'tax_id', 'industry', 'tier', 'notes',
-  'owner_id', 'updated_at',
+  'owner_id', 'updated_at', 'contacts',
 ]);
 
 /**
@@ -179,12 +179,12 @@ const CUSTOMER_COLUMNS = new Set([
  */
 export async function updateCustomer({ id, ...updates }) {
   try {
-    if (!id) throw new Error('Customer ID is required');
+    if (!id) throw new Error('ไม่พบลูกค้ารายนี้');
     await getRequiredUserId();
     await ensureOwnerTeamMember();
 
     if (updates.email && !validateEmail(updates.email)) {
-      throw new Error('Invalid email address format');
+      throw new Error('รูปแบบอีเมลไม่ถูกต้อง');
     }
 
     if (updates.phone !== undefined) {
@@ -193,7 +193,7 @@ export async function updateCustomer({ id, ...updates }) {
 
     const validTiers = ['Bronze', 'Silver', 'Gold', 'Platinum'];
     if (updates.tier && !validTiers.includes(updates.tier)) {
-      throw new Error('Invalid customer tier');
+      throw new Error('ระดับลูกค้าไม่ถูกต้อง');
     }
 
     // Strip any keys that are not real DB columns (e.g. joined `deals` array)
@@ -213,13 +213,13 @@ export async function updateCustomer({ id, ...updates }) {
 
       if (!isMissingColumnError(error)) {
         console.error('Error updating customer:', error);
-        throw new Error('Failed to update customer: ' + error.message);
+        throw new Error('บันทึกลูกค้าไม่ได้: ' + error.message);
       }
 
       const nextPayload = removeMissingColumn(payload, error);
       if (nextPayload === payload) {
         console.error('Error updating customer (cannot remove column):', error);
-        throw new Error('Failed to update customer: ' + error.message);
+        throw new Error('บันทึกลูกค้าไม่ได้: ' + error.message);
       }
       payload = nextPayload;
     }
@@ -227,7 +227,7 @@ export async function updateCustomer({ id, ...updates }) {
     return null;
   } catch (error) {
     console.error('Error updating customer:', error);
-    throw error instanceof Error ? error : new Error('Failed to update customer');
+    throw error instanceof Error ? error : new Error('บันทึกลูกค้าไม่ได้');
   }
 }
 
@@ -236,7 +236,7 @@ export async function updateCustomer({ id, ...updates }) {
  */
 export async function deleteCustomer(id) {
   try {
-    if (!id) throw new Error('Customer ID is required');
+    if (!id) throw new Error('ไม่พบลูกค้ารายนี้');
     await getRequiredUserId();
     await ensureOwnerTeamMember();
     
@@ -258,7 +258,7 @@ export async function deleteCustomer(id) {
     }
 
     console.error('Error deleting customer:', error);
-    throw new Error('Failed to delete customer: ' + error.message);
+    throw new Error('ลบลูกค้าไม่ได้: ' + error.message);
   }
 }
 
@@ -291,7 +291,7 @@ export async function searchCustomers(query) {
     return filterRowsByOwner('customers', data, userId);
   } catch (error) {
     console.error('Error searching customers:', error);
-    throw new Error('Failed to search customers: ' + error.message);
+    throw new Error('ค้นหาลูกค้าไม่ได้: ' + error.message);
   }
 }
 

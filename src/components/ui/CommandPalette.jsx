@@ -1,302 +1,131 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Command } from 'cmdk';
+import { Building2, Moon, Plus, Search, Sun } from 'lucide-react';
+import { Dialog, DialogContent, DialogTitle } from './Dialog';
+import { NAV_ITEMS } from '../layout/navItems';
+import { useAppStore } from '../../store/useAppStore';
+import { formatCurrency } from '../../lib/formatters';
+import { STAGE_LABELS } from '../../lib/constants';
 
-/**
- * Global Command Palette (Omni-search)
- * Triggered by Cmd+K (Mac) or Ctrl+K (Windows)
- */
+const itemClass =
+  'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-ink data-[selected=true]:bg-brand-soft';
+const groupClass =
+  '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-ink-3';
+
+const search = (rows, query, fields, limit) => {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return rows.filter((row) => fields.some((f) => String(row[f] || '').toLowerCase().includes(q))).slice(0, limit);
+};
+
+/** Search and jump: every deal, every customer, every page. */
 export default function CommandPalette({ isOpen, onClose, deals = [], customers = [] }) {
   const navigate = useNavigate();
-  const [search, setSearch] = useState('');
+  const { setPendingOpenDeal, openQuickAdd, theme, toggleTheme } = useAppStore();
+  const [query, setQuery] = useState('');
 
-  // Handle keyboard shortcut
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        // Toggle is handled by parent
-      }
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
+  const foundDeals = useMemo(() => search(deals, query, ['title', 'company', 'contact'], 8), [deals, query]);
+  const foundCustomers = useMemo(() => search(customers, query, ['name', 'company', 'email', 'phone'], 5), [customers, query]);
+  const q = query.trim().toLowerCase();
+  const pages = NAV_ITEMS.filter((p) => p.label.includes(q));
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
-  const handleSelect = useCallback((path) => {
-    navigate(path);
+  const close = () => {
+    setQuery('');
     onClose();
-    setSearch('');
-  }, [navigate, onClose]);
+  };
+  const run = (action) => () => {
+    close();
+    action();
+  };
 
-  const handleDealSelect = useCallback((dealId) => {
-    navigate(`/pipeline?deal=${dealId}`);
-    onClose();
-    setSearch('');
-  }, [navigate, onClose]);
-
-  const actions = [
-    {
-      id: 'dashboard',
-      name: 'Go to Dashboard',
-      icon: '📊',
-      action: () => handleSelect('/command'),
-    },
-    {
-      id: 'pipeline',
-      name: 'Go to Pipeline',
-      icon: '📋',
-      action: () => handleSelect('/pipeline'),
-    },
-    {
-      id: 'customers',
-      name: 'Go to Customers',
-      icon: '👥',
-      action: () => handleSelect('/customers'),
-    },
-    {
-      id: 'analytics',
-      name: 'Go to Analytics',
-      icon: '📈',
-      action: () => handleSelect('/analytics'),
-    },
-    {
-      id: 'tools',
-      name: 'Go to Tools',
-      icon: '🔧',
-      action: () => handleSelect('/tools'),
-    },
-    {
-      id: 'dark-mode',
-      name: 'Toggle Dark Mode',
-      icon: '🌙',
-      action: () => {
-        document.documentElement.classList.toggle('dark');
-        onClose();
-      },
-    },
-    {
-      id: 'create-deal',
-      name: 'Create New Deal',
-      icon: '➕',
-      action: () => {
-        navigate('/pipeline?new=true');
-        onClose();
-        setSearch('');
-      },
-    },
-  ];
+  const themeLabel = theme === 'dark' ? 'ใช้ธีมสว่าง' : 'ใช้ธีมมืด';
+  const showCreate = !q || 'สร้างดีลใหม่'.includes(q);
+  const showTheme = !q || themeLabel.includes(q) || 'ธีม'.includes(q);
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          style={styles.overlay}
-          onClick={onClose}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -20 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            style={styles.dialog}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Command style={styles.command} className="command-palette">
-              <div style={styles.searchContainer}>
-                <span style={styles.searchIcon}>🔍</span>
-                <Command.Input
-                  value={search}
-                  onValueChange={setSearch}
-                  placeholder="Search deals, customers, or commands..."
-                  style={styles.input}
-                  autoFocus
-                />
-                <kbd style={styles.kbd}>ESC</kbd>
-              </div>
+    <Dialog open={isOpen} onOpenChange={(v) => !v && close()}>
+      <DialogContent showCloseButton={false} className="max-w-xl p-0">
+        <DialogTitle className="sr-only">ค้นหา</DialogTitle>
+        <Command shouldFilter={false} loop>
+          <div className="flex items-center gap-3 border-b border-line px-4">
+            <Search size={18} className="shrink-0 text-ink-3" />
+            <Command.Input
+              autoFocus
+              value={query}
+              onValueChange={setQuery}
+              placeholder="ค้นหาดีล ลูกค้า หรือหน้าที่ต้องการ"
+              className="h-14 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3"
+            />
+          </div>
+          <Command.List className="max-h-[min(420px,60dvh)] overflow-y-auto p-2">
+            <Command.Empty className="px-3 py-10 text-center text-sm text-ink-3">ไม่พบ “{query}”</Command.Empty>
 
-              <Command.List style={styles.list}>
-                <Command.Empty style={styles.empty}>
-                  No results found.
-                </Command.Empty>
+            {foundDeals.length > 0 && (
+              <Command.Group heading="ดีล" className={groupClass}>
+                {foundDeals.map((deal) => (
+                  <Command.Item
+                    key={deal.id}
+                    value={`deal-${deal.id}`}
+                    onSelect={run(() => {
+                      setPendingOpenDeal(deal);
+                      navigate('/pipeline');
+                    })}
+                    className={itemClass}
+                  >
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `rgb(var(--c-stage-${deal.stage}))` }} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{deal.title || deal.company}</span>
+                      <span className="block truncate text-xs text-ink-3">{[deal.company, STAGE_LABELS[deal.stage]].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <span className="tabular-nums text-ink-2">{formatCurrency(deal.value)}</span>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
 
-                {/* Quick Actions */}
-                <Command.Group heading="Quick Actions" style={styles.group}>
-                  {actions.map((action) => (
-                    <Command.Item
-                      key={action.id}
-                      value={action.name}
-                      onSelect={action.action}
-                      style={styles.item}
-                    >
-                      <span style={styles.itemIcon}>{action.icon}</span>
-                      <span style={styles.itemText}>{action.name}</span>
-                    </Command.Item>
-                  ))}
-                </Command.Group>
+            {foundCustomers.length > 0 && (
+              <Command.Group heading="ลูกค้า" className={groupClass}>
+                {foundCustomers.map((c) => (
+                  <Command.Item
+                    key={c.id}
+                    value={`customer-${c.id}`}
+                    onSelect={run(() => navigate(`/customers?q=${encodeURIComponent(c.name || c.company || '')}`))}
+                    className={itemClass}
+                  >
+                    <Building2 size={16} className="shrink-0 text-ink-3" />
+                    <span className="min-w-0 flex-1 truncate">
+                      {c.name}
+                      {c.company && c.company !== c.name && <span className="text-ink-3"> · {c.company}</span>}
+                    </span>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
 
-                {/* Deals */}
-                {deals.length > 0 && (
-                  <Command.Group heading="Deals" style={styles.group}>
-                    {deals.slice(0, 5).map((deal) => (
-                      <Command.Item
-                        key={deal.id}
-                        value={`${deal.title} ${deal.company || ''}`}
-                        onSelect={() => handleDealSelect(deal.id)}
-                        style={styles.item}
-                      >
-                        <span style={styles.itemIcon}>📋</span>
-                        <span style={styles.itemText}>
-                          {deal.title}
-                          {deal.company && (
-                            <span style={styles.itemSecondary}> — {deal.company}</span>
-                          )}
-                        </span>
-                      </Command.Item>
-                    ))}
-                  </Command.Group>
+            {(showCreate || showTheme || pages.length > 0) && (
+              <Command.Group heading={q ? 'ไปที่' : 'ทางลัด'} className={groupClass}>
+                {showCreate && (
+                  <Command.Item value="create" onSelect={run(openQuickAdd)} className={itemClass}>
+                    <Plus size={16} className="text-ink-3" /> <span className="flex-1">สร้างดีลใหม่</span>
+                    <kbd className="rounded bg-sunken px-1.5 font-mono text-xs text-ink-3">C</kbd>
+                  </Command.Item>
                 )}
-
-                {/* Customers */}
-                {customers.length > 0 && (
-                  <Command.Group heading="Customers" style={styles.group}>
-                    {customers.slice(0, 5).map((customer) => (
-                      <Command.Item
-                        key={customer.id}
-                        value={`${customer.name} ${customer.email || ''}`}
-                        onSelect={() => handleSelect('/customers')}
-                        style={styles.item}
-                      >
-                        <span style={styles.itemIcon}>👤</span>
-                        <span style={styles.itemText}>
-                          {customer.name}
-                          {customer.email && (
-                            <span style={styles.itemSecondary}> — {customer.email}</span>
-                          )}
-                        </span>
-                      </Command.Item>
-                    ))}
-                  </Command.Group>
+                {pages.map(({ to, icon: Icon, label }) => (
+                  <Command.Item key={to} value={to} onSelect={run(() => navigate(to))} className={itemClass}>
+                    <Icon size={16} className="text-ink-3" /> {label}
+                  </Command.Item>
+                ))}
+                {showTheme && (
+                  <Command.Item value="theme" onSelect={run(toggleTheme)} className={itemClass}>
+                    {theme === 'dark' ? <Sun size={16} className="text-ink-3" /> : <Moon size={16} className="text-ink-3" />} {themeLabel}
+                  </Command.Item>
                 )}
-              </Command.List>
-            </Command>
-
-            {/* Footer */}
-            <div style={styles.footer}>
-              <span><kbd>↑↓</kbd> Navigate</span>
-              <span><kbd>↵</kbd> Select</span>
-              <span><kbd>esc</kbd> Close</span>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+              </Command.Group>
+            )}
+          </Command.List>
+        </Command>
+      </DialogContent>
+    </Dialog>
   );
 }
-
-const styles = {
-  overlay: {
-    position: 'fixed',
-    inset: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    backdropFilter: 'blur(4px)',
-    zIndex: 9999,
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    paddingTop: '15vh',
-  },
-  dialog: {
-    width: '100%',
-    maxWidth: '600px',
-    backgroundColor: '#FAF9F5',
-    borderRadius: '24px',
-    boxShadow: '0 25px 50px -12px rgba(24, 24, 26, 0.28)',
-    overflow: 'hidden',
-    border: '1px solid rgba(24, 24, 26, 0.08)',
-  },
-  command: {
-    outline: 'none',
-  },
-  searchContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '16px 20px',
-    borderBottom: '1px solid rgba(24, 24, 26, 0.08)',
-    gap: '12px',
-  },
-  searchIcon: {
-    fontSize: '18px',
-    opacity: 0.5,
-  },
-  input: {
-    flex: 1,
-    border: 'none',
-    outline: 'none',
-    fontSize: '16px',
-    backgroundColor: 'transparent',
-    color: '#18181A',
-  },
-  kbd: {
-    padding: '4px 8px',
-    fontSize: '11px',
-    backgroundColor: '#EFECE3',
-    borderRadius: '9999px',
-    border: '1px solid rgba(24, 24, 26, 0.08)',
-    color: '#5C5E64',
-    fontFamily: 'monospace',
-  },
-  list: {
-    maxHeight: '400px',
-    overflow: 'auto',
-    padding: '8px',
-  },
-  empty: {
-    padding: '24px',
-    textAlign: 'center',
-    color: '#8C8E94',
-    fontSize: '14px',
-  },
-  group: {
-    marginBottom: '8px',
-  },
-  item: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '10px 12px',
-    borderRadius: '14px',
-    cursor: 'pointer',
-    fontSize: '14px',
-    color: '#18181A',
-    transition: 'background-color 0.15s',
-  },
-  itemIcon: {
-    fontSize: '16px',
-    width: '24px',
-    textAlign: 'center',
-  },
-  itemText: {
-    flex: 1,
-  },
-  itemSecondary: {
-    color: '#8C8E94',
-    fontSize: '13px',
-  },
-  footer: {
-    display: 'flex',
-    gap: '16px',
-    padding: '12px 20px',
-    borderTop: '1px solid rgba(24, 24, 26, 0.08)',
-    backgroundColor: '#F3F1EA',
-    fontSize: '12px',
-    color: '#5C5E64',
-  },
-};

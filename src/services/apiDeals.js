@@ -8,6 +8,7 @@ import {
   isMissingColumnError,
   removeMissingColumn,
 } from './sessionScope';
+import { toISODate } from '../utils/workQueue';
 
 /**
  * Fetch all deals with error handling
@@ -42,7 +43,7 @@ export async function fetchDeals(options = {}) {
     }
 
     console.error('Error fetching deals:', error);
-    throw new Error('Failed to load deals: ' + error.message);
+    throw new Error('โหลดดีลไม่ได้: ' + error.message);
   }
 }
 
@@ -61,7 +62,7 @@ export async function getDealById(id) {
 
     if (error) throw error;
     const ownedDeal = filterRowByOwner('deals', data, userId);
-    if (!ownedDeal) throw new Error('Deal not found');
+    if (!ownedDeal) throw new Error('ไม่พบดีลนี้');
     return ownedDeal;
   } catch (error) {
     if (isMissingColumnError(error)) {
@@ -75,7 +76,7 @@ export async function getDealById(id) {
     }
 
     console.error('Error fetching deal:', error);
-    throw new Error('Failed to load deal: ' + error.message);
+    throw new Error('โหลดดีลไม่ได้: ' + error.message);
   }
 }
 
@@ -109,12 +110,12 @@ function sanitizePhone(phone) {
 
 export async function updateDeal({ id, ...updates }) {
   try {
-    if (!id) throw new Error('Deal ID is required');
+    if (!id) throw new Error('ไม่พบดีลนี้');
     await getRequiredUserId();
     await ensureOwnerTeamMember();
 
     if (updates.contact_email && !validateEmail(updates.contact_email)) {
-      throw new Error('Invalid contact email address format');
+      throw new Error('รูปแบบอีเมลผู้ติดต่อไม่ถูกต้อง');
     }
 
     if (updates.contact_phone !== undefined) {
@@ -124,19 +125,19 @@ export async function updateDeal({ id, ...updates }) {
     // Validate stage transitions
     const validStages = ['lead', 'contact', 'proposal', 'negotiation', 'won', 'lost'];
     if (updates.stage && !validStages.includes(updates.stage)) {
-      throw new Error('Invalid stage value');
+      throw new Error('ขั้นตอนดีลไม่ถูกต้อง');
     }
 
     // Validate probability
     if (updates.probability !== undefined) {
       if (updates.probability < 0 || updates.probability > 100) {
-        throw new Error('Probability must be between 0 and 100');
+        throw new Error('โอกาสปิดต้องอยู่ระหว่าง 0 ถึง 100');
       }
     }
 
     // Auto-set actual_close_date when stage changes to won/lost
     if (updates.stage === 'won' || updates.stage === 'lost') {
-      updates.actual_close_date = updates.actual_close_date || new Date().toISOString();
+      updates.actual_close_date = updates.actual_close_date || toISODate(new Date());
     }
 
     // Strip keys that are not real DB columns
@@ -156,13 +157,13 @@ export async function updateDeal({ id, ...updates }) {
 
       if (!isMissingColumnError(error)) {
         console.error('Error updating deal:', error);
-        throw new Error('Failed to update deal: ' + error.message);
+        throw new Error('บันทึกดีลไม่ได้: ' + error.message);
       }
 
       const nextPayload = removeMissingColumn(payload, error);
       if (nextPayload === payload) {
         console.error('Error updating deal (cannot remove column):', error);
-        throw new Error('Failed to update deal: ' + error.message);
+        throw new Error('บันทึกดีลไม่ได้: ' + error.message);
       }
       payload = nextPayload;
     }
@@ -170,7 +171,7 @@ export async function updateDeal({ id, ...updates }) {
     return null;
   } catch (error) {
     console.error('Error updating deal:', error);
-    throw error instanceof Error ? error : new Error('Failed to update deal');
+    throw error instanceof Error ? error : new Error('บันทึกดีลไม่ได้');
   }
 }
 
@@ -184,16 +185,16 @@ export async function addDeal(newDeal) {
   try {
     // Required fields validation
     if (!newDeal.title || !newDeal.title.trim()) {
-      throw new Error('Deal title is required');
+      throw new Error('กรุณาระบุชื่อดีล');
     }
 
     if (newDeal.contact_email && !validateEmail(newDeal.contact_email)) {
-      throw new Error('Invalid contact email address format');
+      throw new Error('รูปแบบอีเมลผู้ติดต่อไม่ถูกต้อง');
     }
 
     // Validate probability range
     if (newDeal.probability !== undefined && (newDeal.probability < 0 || newDeal.probability > 100)) {
-      throw new Error('Probability must be between 0 and 100');
+      throw new Error('โอกาสปิดต้องอยู่ระหว่าง 0 ถึง 100');
     }
 
     const userId = await getRequiredUserId();
@@ -218,6 +219,7 @@ export async function addDeal(newDeal) {
       source: newDeal.source || 'inbound',
       priority: newDeal.priority || 'medium',
       expected_close_date: newDeal.expected_close_date || null,
+      ...closingFields(newDeal),
       last_activity: newDeal.last_activity || new Date().toISOString(),
       next_step: newDeal.next_step || null,
       tags: newDeal.tags || [],
@@ -243,8 +245,20 @@ export async function addDeal(newDeal) {
     return dealData;
   } catch (error) {
     console.error('Error creating deal:', error);
-    throw new Error('Failed to create deal: ' + error.message);
+    throw new Error('เพิ่มดีลไม่ได้: ' + error.message);
   }
+}
+
+/** Close date, reason and renewal. A deal added as already closed gets today when no date is given. */
+function closingFields(deal) {
+  const closed = deal.stage === 'won' || deal.stage === 'lost';
+  return {
+    actual_close_date: closed ? deal.actual_close_date || toISODate(new Date()) : null,
+    won_reason: deal.stage === 'won' ? deal.won_reason || null : null,
+    lost_reason: deal.stage === 'lost' ? deal.lost_reason || null : null,
+    is_recurring: Boolean(deal.is_recurring),
+    renewal_date: deal.renewal_date || null,
+  };
 }
 
 /**
@@ -253,7 +267,7 @@ export async function addDeal(newDeal) {
 export async function addMultipleDeals(deals) {
   try {
     if (!Array.isArray(deals) || deals.length === 0) {
-      throw new Error('At least one deal is required');
+      throw new Error('ยังไม่มีดีลให้บันทึก');
     }
 
     const userId = await getRequiredUserId();
@@ -261,10 +275,10 @@ export async function addMultipleDeals(deals) {
 
     let dealsData = deals.map(newDeal => {
       if (newDeal.contact_email && !validateEmail(newDeal.contact_email)) {
-        throw new Error('Invalid contact email address format');
+        throw new Error('รูปแบบอีเมลผู้ติดต่อไม่ถูกต้อง');
       }
       return addOwnerIdIfSupported('deals', {
-        title: newDeal.title?.trim() || 'Untitled Deal',
+        title: newDeal.title?.trim() || 'ดีลไม่มีชื่อ',
         company: newDeal.company?.trim() || null,
         customer_id: newDeal.customer_id || null,
         value: Number(newDeal.value) || 0,
@@ -279,6 +293,7 @@ export async function addMultipleDeals(deals) {
         source: newDeal.source || 'inbound',
         priority: newDeal.priority || 'medium',
         expected_close_date: newDeal.expected_close_date || null,
+        ...closingFields(newDeal),
         last_activity: newDeal.last_activity || new Date().toISOString(),
         next_step: newDeal.next_step || null,
         tags: newDeal.tags || [],
@@ -305,7 +320,7 @@ export async function addMultipleDeals(deals) {
     return dealsData;
   } catch (error) {
     console.error('Error creating multiple deals:', error);
-    throw new Error('Failed to create multiple deals: ' + error.message);
+    throw new Error('เพิ่มดีลไม่ได้: ' + error.message);
   }
 }
 
@@ -315,7 +330,7 @@ export async function addMultipleDeals(deals) {
 export async function deleteDeals(ids) {
   try {
     if (!Array.isArray(ids) || ids.length === 0) {
-      throw new Error('At least one deal ID is required');
+      throw new Error('ยังไม่ได้เลือกดีล');
     }
     await getRequiredUserId();
     await ensureOwnerTeamMember();
@@ -338,7 +353,7 @@ export async function deleteDeals(ids) {
     }
 
     console.error('Error deleting deals:', error);
-    throw new Error('Failed to delete deals: ' + error.message);
+    throw new Error('ลบดีลไม่ได้: ' + error.message);
   }
 }
 
@@ -348,7 +363,7 @@ export async function deleteDeals(ids) {
 export async function bulkUpdateDeals(ids, updates) {
   try {
     if (!Array.isArray(ids) || ids.length === 0) {
-      throw new Error('At least one deal ID is required');
+      throw new Error('ยังไม่ได้เลือกดีล');
     }
     await getRequiredUserId();
     await ensureOwnerTeamMember();
@@ -386,7 +401,7 @@ export async function bulkUpdateDeals(ids, updates) {
     }
 
     console.error('Error bulk updating deals:', error);
-    throw new Error('Failed to update deals: ' + error.message);
+    throw new Error('บันทึกดีลไม่ได้: ' + error.message);
   }
 }
 
@@ -452,6 +467,6 @@ export async function searchDeals(query, filters = {}) {
 
     console.error('Error searching deals:', error);
     // Throw error so react-query can catch it and display error message
-    throw new Error('Failed to search deals: ' + error.message);
+    throw new Error('ค้นหาดีลไม่ได้: ' + error.message);
   }
 }

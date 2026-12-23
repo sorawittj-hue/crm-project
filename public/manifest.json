@@ -1,11 +1,11 @@
 {
-    "name": "Nova Pipeline — Sales Intelligence CRM",
-    "short_name": "Nova Pipeline",
-    "description": "Professional Sales CRM — manage deals, customers and pipeline with AI.",
+    "name": "Nova CRM",
+    "short_name": "Nova CRM",
+    "description": "ระบบดูแลดีล ลูกค้า และยอดขาย",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#f7f8fa",
-    "theme_color": "#142d31",
+    "background_color": "#F3F6F6",
+    "theme_color": "#0E3036",
     "orientation": "any",
     "icons": [
         {

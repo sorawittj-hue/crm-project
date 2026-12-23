@@ -57,10 +57,10 @@ export const getCustomerStatus = (healthScore, weightedActiveValue, riskCount) =
 };
 
 export const getCustomerNextAction = (status) => {
-  if (status === 'at_risk') return 'Book executive recovery call and confirm blockers';
-  if (status === 'watch') return 'Schedule proactive account check-in';
-  if (status === 'growth') return 'Map expansion stakeholders and renewal timing';
-  return 'Maintain relationship cadence';
+  if (status === 'at_risk') return 'โทรหาผู้มีอำนาจตัดสินใจ ถามตรงๆ ว่าติดเรื่องอะไร';
+  if (status === 'watch') return 'นัดคุยสั้นๆ เพื่อเช็กความต้องการ ก่อนลูกค้าเงียบไป';
+  if (status === 'growth') return 'ถามเรื่องงานถัดไปและแผนต่ออายุ ระหว่างที่ดีลยังเดินอยู่';
+  return 'ทักทายตามรอบ แล้วดูว่ามีโครงการใหม่หรือไม่';
 };
 
 export const buildCustomerStats = (customerDeals, tier, now) => {

@@ -34,27 +34,27 @@ const SolutionStats = ({ rackItems }) => {
         <div className="flex flex-col gap-4">
 
             {/* Power Card */}
-            <div className={`p-4 rounded-2xl border ${isOverloaded ? 'bg-red-50 border-red-200' : 'bg-gray-50 dark:bg-gray-800 border-gray-100 dark:border-gray-700'}`}>
+            <div className={`p-4 rounded-2xl border ${isOverloaded ? 'bg-bad-soft border-bad/30' : 'bg-sunken border-line'}`}>
                 <div className="flex justify-between items-start mb-2">
-                    <span className="text-sm font-bold text-gray-500 flex items-center gap-1">
+                    <span className="text-sm font-semibold text-ink-3 flex items-center gap-1">
                         <Zap size={16} /> Power Load
                     </span>
-                    {isOverloaded && <span className="text-xs font-bold text-red-600 flex items-center gap-1 bg-red-100 px-2 py-0.5 rounded-full"><AlertCircle size={12} /> OVERLOAD</span>}
+                    {isOverloaded && <span className="text-xs font-semibold text-bad flex items-center gap-1 bg-bad-soft px-2 py-0.5 rounded-md"><AlertCircle size={12} /> OVERLOAD</span>}
                 </div>
-                <div className="text-2xl font-semibold text-text-main mb-1">
-                    {stats.totalWatts.toLocaleString()} <span className="text-sm font-medium text-gray-400">Watts</span>
+                <div className="text-2xl font-semibold text-ink mb-1">
+                    {stats.totalWatts.toLocaleString()} <span className="text-sm font-medium text-ink-3">Watts</span>
                 </div>
 
                 {/* Progress Bar */}
                 {stats.upsCapacity > 0 && (
                     <div className="mt-2">
-                        <div className="flex justify-between text-xs text-gray-400 mb-1">
+                        <div className="flex justify-between text-xs text-ink-3 mb-1">
                             <span>Current Load</span>
                             <span>{stats.upsCapacity.toLocaleString()}W Capacity</span>
                         </div>
-                        <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+                        <div className="h-2 w-full bg-line rounded-full overflow-hidden">
                             <div
-                                className={`h-full transition-all duration-500 ${isOverloaded ? 'bg-red-500' : powerLoadPercent > 80 ? 'bg-orange-500' : 'bg-green-500'}`}
+                                className={`h-full transition-all duration-500 ${isOverloaded ? 'bg-bad-fill' : powerLoadPercent > 80 ? 'bg-warn-fill' : 'bg-good-fill'}`}
                                 style={{ width: `${Math.min(powerLoadPercent, 100)}%` }}
                             ></div>
                         </div>
@@ -64,45 +64,45 @@ const SolutionStats = ({ rackItems }) => {
 
             {/* BTU & Weight Grid */}
             <div className="grid grid-cols-2 gap-3">
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
-                    <div className="text-xs font-bold text-gray-500 flex items-center gap-1 mb-2">
+                <div className="p-4 bg-sunken rounded-2xl border border-line">
+                    <div className="text-xs font-semibold text-ink-3 flex items-center gap-1 mb-2">
                         <Thermometer size={14} /> Cooling
                     </div>
-                    <div className="text-lg font-bold text-text-main">
-                        {(stats.totalBTU).toLocaleString()} <span className="text-xs font-medium text-gray-400">BTU/hr</span>
+                    <div className="text-lg font-semibold text-ink">
+                        {(stats.totalBTU).toLocaleString()} <span className="text-xs font-medium text-ink-3">BTU/hr</span>
                     </div>
                 </div>
 
-                <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
-                    <div className="text-xs font-bold text-gray-500 flex items-center gap-1 mb-2">
+                <div className="p-4 bg-sunken rounded-2xl border border-line">
+                    <div className="text-xs font-semibold text-ink-3 flex items-center gap-1 mb-2">
                         <Weight size={14} /> Weight
                     </div>
-                    <div className="text-lg font-bold text-text-main">
-                        {stats.totalWeight.toFixed(1)} <span className="text-xs font-medium text-gray-400">kg</span>
+                    <div className="text-lg font-semibold text-ink">
+                        {stats.totalWeight.toFixed(1)} <span className="text-xs font-medium text-ink-3">kg</span>
                     </div>
                 </div>
             </div>
 
             {/* Price */}
-            <div className="p-4 bg-gradient-to-br from-accent/10 to-accent/5 rounded-2xl border border-accent/20">
-                <div className="text-xs font-bold text-accent mb-1 flex items-center gap-1">
+            <div className="p-4 from-accent/10 to-accent/5 rounded-2xl border border-brand/20">
+                <div className="text-xs font-semibold text-brand mb-1 flex items-center gap-1">
                     <CircleDollarSign size={14} /> Estimated Hardware Cost
                 </div>
-                <div className="text-2xl font-semibold text-accent">
+                <div className="text-2xl font-semibold text-brand">
                     {formatCurrency(stats.totalPrice)}
                 </div>
-                <p className="text-[10px] text-accent/60 mt-1">*Excluding licensing & implementation</p>
+                <p className="text-[11px] text-brand/60 mt-1">*Excluding licensing & implementation</p>
             </div>
 
             {/* Space Usage */}
             <div className="px-2">
-                <div className="flex justify-between text-xs font-bold text-gray-400 mb-2">
+                <div className="flex justify-between text-xs font-semibold text-ink-3 mb-2">
                     <span>Rack Space Usage</span>
                     <span>{stats.totalU} / 42 U</span>
                 </div>
                 <div className="flex gap-0.5 h-3 rounded overflow-hidden">
                     {Array.from({ length: 42 }).map((_, i) => (
-                        <div key={i} className={`flex-1 rounded-sm ${i < stats.totalU ? 'bg-accent' : 'bg-gray-200 dark:bg-gray-700'}`}></div>
+                        <div key={i} className={`flex-1 rounded-sm ${i < stats.totalU ? 'bg-brand' : 'bg-line'}`}></div>
                     ))}
                 </div>
             </div>

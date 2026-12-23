@@ -1,5 +1,5 @@
 /**
- * Shared currency and date formatters for Zenith CRM.
+ * Shared currency and date formatters for Nova CRM.
  * Everything is Thai locale by default so pages stay consistent.
  */
 

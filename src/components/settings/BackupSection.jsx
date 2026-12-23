@@ -1,333 +1,150 @@
-import { useState, useRef, useEffect } from 'react';
-import { Card } from '../ui/Card';
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Download, Loader2, Upload } from 'lucide-react';
+import { useAccessGuard } from '../../hooks/useAccessGuard';
+import { useAuth } from '../../hooks/useAuth';
+import { getAutoBackupHistory } from '../../hooks/useAutoBackup';
+import { exportWorkspaceData, factoryResetWorkspace, restoreWorkspaceData } from '../../services/apiBackup';
+import { downloadCsv, downloadJson } from '../../utils/exportUtils';
+import { toISODate } from '../../utils/workQueue';
+import ConfirmDialog from '../ui/ConfirmDialog';
 import { Button } from '../ui/Button';
 import { useToast } from '../ui/Toast';
-import { Database, DownloadCloud, UploadCloud, AlertTriangle, Loader2, RefreshCcw, HardDriveDownload, CalendarClock } from 'lucide-react';
-import { useAuth } from '../../hooks/useAuth';
-import { exportWorkspaceData, restoreWorkspaceData, factoryResetWorkspace } from '../../services/apiBackup';
-import { getAutoBackupHistory } from '../../hooks/useAutoBackup';
-import ConfirmDialog from '../ui/ConfirmDialog';
-import { useQueryClient } from '@tanstack/react-query';
-import { cn } from '../../lib/utils';
-import { useSubscription } from '../../hooks/useSubscription';
-import { useAppStore } from '../../store/useAppStore';
+import { Row, Rows, Section } from './parts';
+
+const TABLES = [['deals', 'ดีล'], ['customers', 'ลูกค้า'], ['activities', 'กิจกรรม']];
+const flat = (rows) => rows.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v && typeof v === 'object' ? JSON.stringify(v) : v])));
+const countText = (data) => TABLES.map(([key, label]) => `${(data?.[key] || []).length} ${label}`).join(' · ');
 
 export function BackupSection() {
   const { user } = useAuth();
-  const { openPaywall } = useAppStore();
-  const { canUsePremiumFeatures, isGuestAccount } = useSubscription();
+  const { premium } = useAccessGuard();
   const { success, error } = useToast();
   const queryClient = useQueryClient();
-  const fileInputRef = useRef(null);
-
-  const [isExporting, setIsExporting] = useState(false);
-  const [isRestoring, setIsRestoring] = useState(false);
-  const [showResetConfirm, setShowResetConfirm] = useState(false);
-
-  const [autoBackups, setAutoBackups] = useState([]);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+  const fileRef = useRef(null);
+  const [busy, setBusy] = useState(null);
+  const [history, setHistory] = useState(null);
+  const [restoring, setRestoring] = useState(null); // backup waiting for confirmation
+  const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
-    if (user?.id) {
-      getAutoBackupHistory(user.id).then(history => {
-        setAutoBackups(history);
-        setIsLoadingHistory(false);
-      });
-    }
+    (user?.id ? getAutoBackupHistory(user.id) : Promise.resolve([])).then(setHistory, () => setHistory([]));
   }, [user?.id]);
 
-  const handleExport = async () => {
-    if (!canUsePremiumFeatures) {
-      openPaywall(isGuestAccount ? 'default' : 'premium_only');
-      return;
-    }
-    if (!user?.id) return;
-    setIsExporting(true);
+  const refresh = () => Promise.all(TABLES.map(([key]) => queryClient.invalidateQueries({ queryKey: [key] })));
+
+  const run = async (name, task, failure) => {
+    setBusy(name);
     try {
-      const data = await exportWorkspaceData(user.id);
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `nova-pipeline-backup-${new Date().toISOString().split('T')[0]}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      success('ดาวน์โหลดไฟล์สำรองข้อมูลสำเร็จ');
+      await task();
     } catch (err) {
-      error('เกิดข้อผิดพลาดในการสำรองข้อมูล: ' + err.message);
+      error(failure);
+      throw err;
     } finally {
-      setIsExporting(false);
+      setBusy(null);
     }
   };
 
-  const handleExportCSV = async () => {
-    if (!canUsePremiumFeatures) {
-      openPaywall(isGuestAccount ? 'default' : 'premium_only');
-      return;
-    }
-    if (!user?.id) return;
-    setIsExporting(true);
-    try {
-      const data = await exportWorkspaceData(user.id);
+  const exportJson = () => run('json', async () => {
+    const file = await exportWorkspaceData(user.id);
+    downloadJson(file, `nova-crm-backup-${toISODate(new Date())}`);
+    success(`สำรองแล้ว: ${countText(file.data)}`);
+  }, 'สำรองข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง').catch(() => {});
 
-      // Convert Deals to CSV
-      if (data.deals && data.deals.length > 0) {
-        const dealsHeaders = Object.keys(data.deals[0]).join(',');
-        const dealsRows = data.deals.map(d => Object.values(d).map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-        const dealsCSV = [dealsHeaders, ...dealsRows].join('\n');
+  const exportCsv = (table, label) => run(table, async () => {
+    const { data } = await exportWorkspaceData(user.id);
+    if (!data[table].length) return error(`ยังไม่มีข้อมูล${label}`);
+    downloadCsv(flat(data[table]), `nova-crm-${table}-${toISODate(new Date())}`);
+    return success(`ดาวน์โหลด${label} ${data[table].length} รายการแล้ว`);
+  }, 'ส่งออกไม่สำเร็จ ลองใหม่อีกครั้ง').catch(() => {});
 
-        const blob = new Blob(['\ufeff' + dealsCSV], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `nova-pipeline-deals-${new Date().toISOString().split('T')[0]}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }
-
-      success('ดาวน์โหลดไฟล์ CSV สำเร็จ (PDPA Data Export)');
-    } catch (err) {
-      error('เกิดข้อผิดพลาดในการส่งออกข้อมูล: ' + err.message);
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const handleFileChange = async (e) => {
+  const pickFile = async (e) => {
     const file = e.target.files[0];
+    e.target.value = '';
     if (!file) return;
-
-    setIsRestoring(true);
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      await processRestore(parsed);
-    } catch (err) {
-      error('ไฟล์ไม่ถูกต้อง หรือเกิดข้อผิดพลาด: ' + err.message);
-    } finally {
-      setIsRestoring(false);
-      e.target.value = ''; // Reset input
+      const backup = JSON.parse(await file.text());
+      if (!TABLES.some(([key]) => Array.isArray(backup?.data?.[key]))) throw new Error('not a backup');
+      setRestoring({ backup, from: file.name });
+    } catch {
+      error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Nova CRM');
     }
   };
 
-  const handleRestoreAutoBackup = async (backupData) => {
-    if (!canUsePremiumFeatures) {
-      openPaywall(isGuestAccount ? 'default' : 'premium_only');
-      return;
-    }
-    if (!confirm('คุณแน่ใจหรือไม่ว่าต้องการกู้คืนข้อมูลจากวันที่นี้? (ข้อมูลที่มีอยู่จะถูกเขียนทับด้วย ID เดิม)')) return;
-    setIsRestoring(true);
-    try {
-      await processRestore(backupData);
-    } catch (err) {
-      error('เกิดข้อผิดพลาดในการกู้คืนข้อมูล: ' + err.message);
-    } finally {
-      setIsRestoring(false);
-    }
-  };
+  const restore = () => run('restore', async () => {
+    await restoreWorkspaceData(restoring.backup, user.id);
+    await refresh();
+    success('กู้คืนข้อมูลแล้ว');
+  }, 'กู้คืนไม่สำเร็จ ข้อมูลบางส่วนอาจถูกเขียนไปแล้ว ลองอีกครั้งได้');
 
-  const processRestore = async (parsedData) => {
-    const result = await restoreWorkspaceData(parsedData, user.id);
-    await queryClient.invalidateQueries({ queryKey: ['deals'] });
-    await queryClient.invalidateQueries({ queryKey: ['customers'] });
-    await queryClient.invalidateQueries({ queryKey: ['activities'] });
-    success(`กู้คืนข้อมูลสำเร็จ! ลูกค้า ${result.customersCount} | ดีล ${result.dealsCount} | กิจกรรม ${result.activitiesCount}`);
-  };
+  const reset = () => run('reset', async () => {
+    await factoryResetWorkspace(user.id);
+    await refresh();
+    success('ล้างข้อมูลแล้ว');
+  }, 'ล้างข้อมูลไม่ครบ ลองใหม่อีกครั้ง');
 
-  const handleFactoryReset = async () => {
-    if (!user?.id) return;
-    setIsRestoring(true);
-    try {
-      await factoryResetWorkspace(user.id);
-      await queryClient.invalidateQueries({ queryKey: ['deals'] });
-      await queryClient.invalidateQueries({ queryKey: ['customers'] });
-      await queryClient.invalidateQueries({ queryKey: ['activities'] });
-      success('ล้างข้อมูลในระบบสำเร็จ ระบบของคุณว่างเปล่าแล้ว');
-      setShowResetConfirm(false);
-    } catch (err) {
-      error('เกิดข้อผิดพลาดในการล้างข้อมูล: ' + err.message);
-    } finally {
-      setIsRestoring(false);
-    }
-  };
+  const icon = (name, Icon) => (busy === name ? <Loader2 size={15} className="animate-spin" /> : <Icon size={15} />);
 
   return (
-    <div className="space-y-6">
-      <Card className="p-8 rounded-[28px] bg-[#FAF9F5]/95 dark:bg-[#1A1B1F]/95 border border-black/[0.07] dark:border-white/10 shadow-xl shadow-slate-200/40 dark:shadow-none space-y-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FACC15]/10 to-transparent rounded-bl-full -z-0 pointer-events-none" />
-        <div className="flex items-center justify-between relative z-10">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <Database className="text-[#18181A] dark:text-[#FACC15]" size={24} /> จัดการข้อมูล
-            </h2>
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">สำรอง กู้คืน และจัดการข้อมูลทั้งหมดในพื้นที่ทำงานของคุณ</p>
-          </div>
-        </div>
+    <div className="space-y-4">
+      <Section title="สำรองและส่งออก">
+        <Rows>
+          <Row label="ไฟล์สำรองทั้งหมด" note="ใช้กู้คืนกลับเข้าระบบได้">
+            <Button variant="outline" size="sm" disabled={Boolean(busy)} onClick={() => premium(exportJson)}>{icon('json', Download)} ดาวน์โหลด</Button>
+          </Row>
+          <Row label="ตาราง CSV" note="เปิดใน Excel ได้" className="flex-wrap">
+            <span className="flex gap-2">
+              {TABLES.map(([key, label]) => (
+                <Button key={key} variant="outline" size="sm" disabled={Boolean(busy)} onClick={() => premium(() => exportCsv(key, label))}>{icon(key, Download)} {label}</Button>
+              ))}
+            </span>
+          </Row>
+          <Row label="กู้คืนจากไฟล์" note="รายการเดิมจะถูกแทนที่ รายการที่หายไปจะกลับมา">
+            <input ref={fileRef} type="file" accept=".json,application/json" onChange={pickFile} className="hidden" aria-label="ไฟล์สำรอง" />
+            <Button variant="outline" size="sm" disabled={Boolean(busy)} onClick={() => premium(() => fileRef.current?.click())}>{icon('restore', Upload)} เลือกไฟล์</Button>
+          </Row>
+        </Rows>
+      </Section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
-          {/* Export Box */}
-          <div className="p-6 rounded-[1.5rem] bg-gradient-to-br from-amber-50/50 to-white dark:from-amber-400/10 dark:to-[#1D1E22] border border-amber-200/50 dark:border-amber-400/20 shadow-sm space-y-4 flex flex-col justify-between hover:shadow-md transition-all">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-400/20 text-[#18181A] dark:text-[#FACC15] flex items-center justify-center">
-                  <DownloadCloud size={20} />
-                </div>
-                <h3 className="font-bold text-slate-800 dark:text-white">ส่งออกข้อมูล (Manual Backup)</h3>
-              </div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
-                ดาวน์โหลดข้อมูล ลูกค้า, ดีล, และกิจกรรมทั้งหมดออกมาเป็นไฟล์ <span className="font-bold text-slate-700 dark:text-slate-200">.json</span> เก็บไว้ในเครื่องของคุณ
-              </p>
-            </div>
-            <div className="flex gap-2 mt-4">
-              <Button
-                onClick={handleExport}
-                disabled={isExporting}
-                className="w-full h-11 bg-[#222326] dark:bg-[#FACC15] hover:bg-[#18181A] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] rounded-full shadow-sm text-xs font-semibold cursor-pointer"
-              >
-                {isExporting ? <Loader2 size={16} className="animate-spin mr-2" /> : <HardDriveDownload size={16} className="mr-2" />}
-                ดาวน์โหลด JSON
-              </Button>
-              <Button
-                onClick={handleExportCSV}
-                disabled={isExporting}
-                variant="outline"
-                className="w-full h-11 bg-white dark:bg-white/10 hover:bg-slate-50 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10 rounded-xl shadow-sm text-xs font-semibold cursor-pointer"
-              >
-                {isExporting ? <Loader2 size={16} className="animate-spin mr-2" /> : <HardDriveDownload size={16} className="mr-2" />}
-                ส่งออก CSV (PDPA)
-              </Button>
-            </div>
-          </div>
+      <Section title="สำรองอัตโนมัติ" note="วันละครั้ง ย้อนหลัง 7 วัน เก็บในเบราว์เซอร์นี้">
+        {history === null && <p className="text-sm text-ink-3">กำลังโหลด</p>}
+        {history?.length === 0 && <p className="text-sm text-ink-3">ยังไม่มีไฟล์สำรองในเบราว์เซอร์นี้</p>}
+        {history?.length > 0 && (
+          <Rows>
+            {history.map((b) => {
+              const when = new Date(b.date).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+              return (
+                <Row key={b.id} label={when} note={`${b.dealsCount} ดีล · ${b.customersCount} ลูกค้า · ${b.activitiesCount} กิจกรรม`}>
+                  <Button variant="outline" size="sm" disabled={Boolean(busy)} onClick={() => premium(() => setRestoring({ backup: b.data, from: when }))}>กู้คืน</Button>
+                </Row>
+              );
+            })}
+          </Rows>
+        )}
+      </Section>
 
-          {/* Import Box */}
-          <div className="p-6 rounded-[1.5rem] bg-gradient-to-br from-emerald-50/50 to-white dark:from-emerald-950/30 dark:to-[#1D1E22] border border-emerald-100/50 dark:border-emerald-800/30 shadow-sm space-y-4 flex flex-col justify-between hover:shadow-md transition-all">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
-                  <UploadCloud size={20} />
-                </div>
-                <h3 className="font-bold text-slate-800 dark:text-white">กู้คืนข้อมูล (Restore)</h3>
-              </div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
-                อัปโหลดไฟล์ <span className="font-bold text-slate-700 dark:text-slate-200">.json</span> เพื่อกู้คืนข้อมูล ระบบจะทำการเขียนทับข้อมูลเดิมที่มี ID ตรงกัน และเพิ่มข้อมูลใหม่
-              </p>
-            </div>
-            <div>
-              <input
-                type="file"
-                accept=".json"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-              />
-              <Button
-                onClick={() => {
-                  if (!canUsePremiumFeatures) {
-                    openPaywall(isGuestAccount ? 'default' : 'premium_only');
-                  } else {
-                    fileInputRef.current?.click();
-                  }
-                }}
-                disabled={isRestoring}
-                className="w-full h-11 bg-white dark:bg-white/10 hover:bg-slate-50 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 rounded-xl shadow-sm text-sm font-semibold mt-4 cursor-pointer"
-              >
-                {isRestoring ? <Loader2 size={16} className="animate-spin mr-2" /> : <UploadCloud size={16} className="mr-2" />}
-                เลือกไฟล์อัปโหลด
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {/* Auto Backup Section */}
-        <div className="relative z-10 pt-4 border-t border-slate-100 dark:border-white/[0.06]">
-          <div className="flex items-center gap-2 mb-4">
-            <CalendarClock size={18} className="text-[#18181A] dark:text-[#FACC15]" />
-            <h3 className="font-bold text-slate-800 dark:text-white">ประวัติการสำรองข้อมูลอัตโนมัติ (Auto-Backup)</h3>
-          </div>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-4">
-            ระบบจะทำการแบ็คอัปข้อมูลลงในเบราว์เซอร์ของคุณอัตโนมัติวันละ 1 ครั้ง และเก็บย้อนหลังสูงสุด 7 วัน
-          </p>
-
-          <div className="bg-slate-50/50 dark:bg-white/[0.02] rounded-2xl border border-slate-100 dark:border-white/[0.06] overflow-hidden">
-            {isLoadingHistory ? (
-              <div className="p-8 text-center"><Loader2 size={24} className="animate-spin text-[#FACC15] mx-auto" /></div>
-            ) : autoBackups.length === 0 ? (
-              <div className="p-8 text-center text-slate-400 dark:text-slate-500 text-sm font-medium">ยังไม่มีประวัติการสำรองข้อมูลอัตโนมัติ</div>
-            ) : (
-              <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
-                {autoBackups.map((bkp) => {
-                  const dateObj = new Date(bkp.date);
-                  const isToday = new Date().toDateString() === dateObj.toDateString();
-                  return (
-                    <div key={bkp.id} className="p-4 flex items-center justify-between hover:bg-white dark:hover:bg-white/[0.04] transition-colors">
-                      <div className="flex items-center gap-4">
-                        <div className={cn(
-                          "w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xs",
-                          isToday ? "bg-[#FEF9C3] dark:bg-[#FACC15]/15 text-[#18181A] dark:text-[#FACC15]" : "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400"
-                        )}>
-                          {isToday ? 'วันนี้' : dateObj.toLocaleDateString('th-TH', { weekday: 'short' })}
-                        </div>
-                        <div>
-                          <p className="text-sm font-bold text-slate-800 dark:text-white">{dateObj.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            {bkp.dealsCount} ดีล • {bkp.customersCount} ลูกค้า • {bkp.activitiesCount} กิจกรรม
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        disabled={isRestoring}
-                        onClick={() => handleRestoreAutoBackup(bkp.data)}
-                        className="text-xs h-8 px-3 rounded-full text-[#18181A] dark:text-[#FACC15] hover:bg-[#FEF9C3] dark:hover:bg-white/10 font-bold cursor-pointer"
-                      >
-                        <RefreshCcw size={12} className="mr-1.5" /> กู้คืน
-                      </Button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-      </Card>
-
-      {/* Danger Zone */}
-      <Card className="p-8 rounded-xl bg-rose-50/30 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/40 shadow-sm space-y-6 relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h3 className="text-base font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-2">
-              <AlertTriangle size={18} /> โซนอันตราย (Danger Zone)
-            </h3>
-            <p className="text-xs font-medium text-rose-500/80 dark:text-rose-400/80 mt-1">ลบข้อมูลลูกค้า, ดีล, และกิจกรรมทั้งหมดออกจากระบบ</p>
-          </div>
-          <Button
-            onClick={() => {
-              if (!canUsePremiumFeatures) {
-                openPaywall(isGuestAccount ? 'default' : 'premium_only');
-              } else {
-                setShowResetConfirm(true);
-              }
-            }}
-            variant="destructive"
-            className="h-10 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 whitespace-nowrap cursor-pointer"
-          >
-            ล้างข้อมูลทั้งหมด (Factory Reset)
-          </Button>
-        </div>
-      </Card>
+      <Section
+        title="ล้างข้อมูลทั้งหมด"
+        note="ลบดีล ลูกค้า และกิจกรรมของคุณถาวร ไม่กระทบข้อมูลของคนอื่น"
+        action={<Button variant="destructive" size="sm" disabled={Boolean(busy)} onClick={() => premium(() => setResetting(true))}>ล้างข้อมูล</Button>}
+      />
 
       <ConfirmDialog
-        open={showResetConfirm}
-        onOpenChange={setShowResetConfirm}
-        onConfirm={handleFactoryReset}
-        title="ยืนยันการล้างข้อมูลทั้งหมด"
-        description="การกระทำนี้จะไม่สามารถย้อนกลับได้ ข้อมูลลูกค้า ดีล และกิจกรรมทั้งหมดของคุณจะถูกลบออกจากฐานข้อมูลอย่างถาวร (ยกเว้นในกรณีที่คุณมีไฟล์ Backup เก็บไว้) คุณแน่ใจหรือไม่?"
-        confirmLabel="ใช่, ลบข้อมูลทั้งหมด"
-        cancelLabel="ยกเลิก"
+        open={Boolean(restoring)}
+        onOpenChange={(open) => !open && setRestoring(null)}
+        variant="warning"
+        title="กู้คืนข้อมูลชุดนี้?"
+        description={restoring ? `${restoring.from} มี ${countText(restoring.backup.data)} รายการที่ตรงกันจะถูกแทนที่ด้วยข้อมูลในไฟล์` : ''}
+        confirmLabel="กู้คืน"
+        onConfirm={restore}
+      />
+      <ConfirmDialog
+        open={resetting}
+        onOpenChange={setResetting}
+        title="ล้างข้อมูลทั้งหมด?"
+        description="ดีล ลูกค้า และกิจกรรมทั้งหมดของคุณจะถูกลบถาวร ถ้ายังไม่ได้ดาวน์โหลดไฟล์สำรอง ให้กดยกเลิกแล้วทำก่อน"
+        confirmLabel="ล้างข้อมูลทั้งหมด"
+        onConfirm={reset}
       />
     </div>
   );

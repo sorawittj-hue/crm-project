@@ -56,7 +56,7 @@ export async function fetchMyProfile() {
           .single();
         if (!syncError && updatedData) return updatedData;
       } catch (syncErr) {
-        console.error('Failed to sync Auth metadata to user profile:', syncErr);
+        console.error('Failed to sync Auth metadata user profile:', syncErr);
       }
     }
 
@@ -72,7 +72,7 @@ export async function fetchAllProfiles() {
     .from('user_profiles')
     .select('*')
     .order('created_at', { ascending: true });
-  if (error) throw new Error('Could not load users');
+  if (error) throw new Error('โหลดรายชื่อผู้ใช้ไม่ได้');
   return data || [];
 }
 
@@ -82,7 +82,7 @@ export async function updateProfileRole(id, role) {
     .update({ role })
     .eq('id', id)
     .select();
-  if (error) throw new Error('Could not update role');
+  if (error) throw new Error('เปลี่ยนบทบาทไม่ได้');
   return data?.[0];
 }
 
@@ -92,7 +92,7 @@ export async function updateMyPersonalTarget(userId, personalTarget) {
     .update({ personal_target: Number(personalTarget) || 0 })
     .eq('id', userId)
     .select();
-  if (error) throw new Error('Could not update personal target');
+  if (error) throw new Error('บันทึกเป้าส่วนตัวไม่ได้');
   return data?.[0];
 }
 
@@ -113,7 +113,7 @@ export async function updateProfileSubscription(id, planType, trialEndsAt) {
     .update(updates)
     .eq('id', id)
     .select();
-  if (error) throw new Error('Could not update subscription: ' + error.message);
+  if (error) throw new Error('เปลี่ยนสิทธิ์ใช้งานไม่ได้: ' + error.message);
   return data?.[0];
 }
 
@@ -123,7 +123,7 @@ export async function deleteProfile(id) {
     .delete()
     .eq('id', id)
     .select();
-  if (error) throw new Error('Could not delete profile: ' + error.message);
+  if (error) throw new Error('ลบผู้ใช้ไม่ได้: ' + error.message);
   return data?.[0];
 }
 
@@ -144,7 +144,7 @@ export async function createProfile({ id, email, fullName, role, planType, trial
     .from('user_profiles')
     .insert([newProfile])
     .select();
-  if (error) throw new Error('Could not create profile: ' + error.message);
+  if (error) throw new Error('สร้างบัญชีผู้ใช้ไม่ได้: ' + error.message);
   return data?.[0];
 }
 

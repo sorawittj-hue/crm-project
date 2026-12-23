@@ -1,10 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
-const CONFETTI_COLORS = [
-  '#f59e0b', '#10b981', '#FACC15', '#ec4899', '#06b6d4',
-  '#3b82f6', '#f43f5e', '#fbbf24', '#34d399', '#222326'
-];
+const CONFETTI_COLORS = ['#0f9d8a', '#36b8a6', '#f0b429', '#5b6bc0', '#e58a3a'];
 
 const SHAPES = ['square', 'circle', 'rectangle'];
 
@@ -73,7 +70,6 @@ export default function ConfettiFX({ count = 45 }) {
             height: p.size,
             backgroundColor: p.color,
             borderRadius: p.shape === 'circle' ? '50%' : p.shape === 'rectangle' ? '2px' : '3px',
-            boxShadow: `0 0 10px ${p.color}88`
           }}
         />
       ))}

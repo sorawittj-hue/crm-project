@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../utils/supabase';
-import { migrateLocalToSupabase } from '../lib/migration';
-import { isLocalTrialActive, startLocalTrial } from '../lib/localDb';
+import { moveTrialToAccount } from '../lib/migration';
+import { startLocalTrial } from '../lib/localDb';
 import { touchLastSeen } from '../services/apiUserProfiles';
 
 // Global shared auth state to avoid independent Supabase network calls & state sets across 34 hook instances
@@ -94,42 +94,31 @@ export function useAuth() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // `loading` means "still finding out who is signed in". Forms keep their own busy state,
+  // because turning it on here would unmount the page the form is on.
   const signIn = async (email, password) => {
     try {
-      updateGlobalState(globalUser, globalSession, true, null);
       const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
-      
-      if (isLocalTrialActive() && data?.user?.id) {
-        // Fire and forget migration
-        migrateLocalToSupabase(data.user.id).catch(console.error);
-      }
-      
+      await moveTrialToAccount();
       return { data, error: null };
     } catch (err) {
-      updateGlobalState(null, null, false, err.message);
       return { data: null, error: err };
     }
   };
 
   const signUp = async (email, password, fullName) => {
     try {
-      updateGlobalState(globalUser, globalSession, true, null);
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: { data: { full_name: fullName || email.split('@')[0] } },
       });
       if (signUpError) throw signUpError;
-      
-      if (isLocalTrialActive() && data?.user?.id) {
-        // Fire and forget migration
-        migrateLocalToSupabase(data.user.id).catch(console.error);
-      }
-
+      // Without a session (email not confirmed yet) the trial data waits for the first sign-in
+      if (data?.session) await moveTrialToAccount();
       return { data, error: null };
     } catch (err) {
-      updateGlobalState(null, null, false, err.message);
       return { data: null, error: err };
     }
   };

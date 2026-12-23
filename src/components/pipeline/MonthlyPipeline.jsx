@@ -1,12 +1,13 @@
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 
-import DealDetailSidebar from './DealDetailSidebar';
+import DealDetailSidebar, { DealPanel } from './DealDetailSidebar';
 import { useTeam } from '../../hooks/useTeam';
 import PipelineHeader from './PipelineHeader';
 import PipelineBoard from './PipelineBoard';
 import RenewalsBoard from './RenewalsBoard';
 import { useCustomers } from '../../hooks/useCustomers';
 import { useAppStore } from '../../store/useAppStore';
+import { buildCloseUpdates } from '../../hooks/useDealWorkflow';
 import { parseYearMonth } from '../../lib/utils';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import WinLossModal from './WinLossModal';
@@ -28,7 +29,6 @@ export default function MonthlyPipeline({
   onFilterChange,
   onDeleteDeals,
   displayMode = 'kanban',
-  onDisplayModeChange,
   onBulkDealAction,
   bulkProgress,
 }) {
@@ -36,23 +36,15 @@ export default function MonthlyPipeline({
   const { data: customers } = useCustomers();
   const { monthlyTarget } = useAppStore();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const drawerRef = useRef(null);
 
   // States for sub-dialogs lifted from DealDetailSidebar
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [winLossState, setWinLossState] = useState({ open: false, targetStage: null, deal: null });
 
-  const peekRef = useRef(null);
-  const [peekDeal, setPeekDealState] = useState(null);
-  const [lastDeal, setLastDeal] = useState(null);
-  const setPeekDeal = useCallback((deal) => {
-    if (deal) {
-      peekRef.current = deal;
-      setLastDeal(deal);
-    }
-    setPeekDealState(deal);
-  }, []);
-  const visibleDeal = peekDeal || lastDeal;
+  // Keep the opened deal by id so the panel always shows the saved values.
+  // The snapshot covers a deal that a search filter has just hidden.
+  const [openedDeal, setOpenedDeal] = useState(null);
+  const visibleDeal = (openedDeal && deals?.find((d) => d.id === openedDeal.id)) || openedDeal;
 
   const [localMonth, setLocalMonth] = useState(new Date().getMonth());
   const [localYear, setLocalYear] = useState(new Date().getFullYear());
@@ -63,45 +55,24 @@ export default function MonthlyPipeline({
   // Open a specific deal when triggered from notification or dashboard
   useEffect(() => {
     if (pendingOpenDeal) {
-      setPeekDeal(pendingOpenDeal);
+      setOpenedDeal(pendingOpenDeal);
       setIsSidebarOpen(true);
       onPendingOpenDealHandled?.();
     }
-  }, [pendingOpenDeal, setPeekDeal, onPendingOpenDealHandled]);
+  }, [pendingOpenDeal, onPendingOpenDealHandled]);
 
-  // Focus trap for sidebar
+  // A new deal may be due in another month. Turn the board there, or it would seem lost.
+  const createdDeal = useAppStore((s) => s.createdDeal);
+  const setMonth = onMonthChange || setLocalMonth;
+  const setYear = onYearChange || setLocalYear;
   useEffect(() => {
-    if (isSidebarOpen && drawerRef.current) {
-      const focusableSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-      const focusableElements = drawerRef.current.querySelectorAll(focusableSelector);
-      
-      if (focusableElements.length > 0) {
-        // focus the first element (close button or whatever is first)
-        focusableElements[0].focus();
-      }
-
-      const handleKeyDown = (e) => {
-        if (e.key === 'Tab') {
-          const focusable = drawerRef.current.querySelectorAll(focusableSelector);
-          
-          if (focusable.length === 0) return;
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-
-          if (e.shiftKey && document.activeElement === first) {
-            last.focus();
-            e.preventDefault();
-          } else if (!e.shiftKey && document.activeElement === last) {
-            first.focus();
-            e.preventDefault();
-          }
-        }
-      };
-
-      document.addEventListener('keydown', handleKeyDown);
-      return () => document.removeEventListener('keydown', handleKeyDown);
-    }
-  }, [isSidebarOpen]);
+    if (!createdDeal) return;
+    useAppStore.getState().setCreatedDeal(null);
+    const parsed = parseYearMonth(createdDeal.actual_close_date || createdDeal.expected_close_date);
+    if (!parsed) return;
+    setMonth(parsed.month);
+    setYear(parsed.year);
+  }, [createdDeal, setMonth, setYear]);
 
   // ── KPI stats ──────────────────────────────────────────────────────────────
   // Use actual_close_date for won deals to measure monthly revenue correctly.
@@ -154,54 +125,40 @@ export default function MonthlyPipeline({
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleDealClick = useCallback((deal) => {
-    setPeekDeal(deal);
+    setOpenedDeal(deal);
     setIsSidebarOpen(true);
-  }, [setPeekDeal]);
-
-  // Close sidebar automatically after a deal is deleted
-  const handleDelete = useCallback((dealId) => {
-    onDeleteDeal(dealId);
-    setIsSidebarOpen(false);
-  }, [onDeleteDeal]);
+  }, []);
 
   const handleConfirmDelete = useCallback(() => {
-    if (confirmDeleteId) {
-      onDeleteDeal(confirmDeleteId);
-      setConfirmDeleteId(null);
-      setIsSidebarOpen(false);
-    }
+    onDeleteDeal(confirmDeleteId);
+    setIsSidebarOpen(false);
   }, [confirmDeleteId, onDeleteDeal]);
 
-  const handleConfirmWinLoss = useCallback((reason, closeDate) => {
-    if (winLossState.deal) {
-      const isWon = winLossState.targetStage === 'won';
-      const closeIsoString = closeDate ? new Date(closeDate + 'T12:00:00').toISOString() : new Date().toISOString();
-      onUpdateDeal(winLossState.deal.id, {
-        stage: winLossState.targetStage,
-        last_activity: new Date().toISOString(),
-        actual_close_date: closeIsoString,
-        lost_reason: isWon ? null : reason,
-        won_reason: isWon ? reason : null,
-        metadata: {
-          ...(winLossState.deal?.metadata || {}),
-          close_reason: reason,
-          ...(isWon ? { win_reason: reason } : {}),
-          closed_at: closeIsoString,
-        },
-      });
-      setWinLossState({ open: false, targetStage: null, deal: null });
-      setIsSidebarOpen(false);
-    }
+  const handleConfirmWinLoss = useCallback((reason, closeDate, lostReason) => {
+    const { deal, targetStage } = winLossState;
+    if (!deal) return;
+    onUpdateDeal(deal.id, buildCloseUpdates(deal, targetStage, { reason, closeDate, lostReason }));
+    setWinLossState({ open: false, targetStage: null, deal: null });
+    setIsSidebarOpen(false);
   }, [winLossState, onUpdateDeal]);
 
+  const panelProps = (deal) => ({
+    onUpdate: onUpdateDeal,
+    teamMembers: teamMembers || [],
+    onClose: () => setIsSidebarOpen(false),
+    onRequestDelete: () => { setOpenedDeal(deal); setConfirmDeleteId(deal.id); },
+    onRequestCloseStage: (targetStage) => setWinLossState({ open: true, targetStage, deal }),
+    onRequestCloneDeal: async (copy) => { if (onAddDeal) await onAddDeal(copy); },
+  });
+
   return (
-    <div className="nova-pipeline-workspace">
-      <PipelineHeader
+    <div className="space-y-4">
+      {viewMode !== 'renewals' && <PipelineHeader
         deals={deals}
         selectedMonth={selectedMonth}
         selectedYear={selectedYear}
-        onMonthChange={onMonthChange || setLocalMonth}
-        onYearChange={onYearChange || setLocalYear}
+        onMonthChange={setMonth}
+        onYearChange={setYear}
         monthlyTotal={monthlyTotal}
         monthlyCount={monthlyCount}
         totalDeals={totalDeals}
@@ -211,7 +168,7 @@ export default function MonthlyPipeline({
         atRiskCount={atRiskCount}
         weightedPipelineValue={weightedPipelineValue}
         onAddDeal={onAddDeal}
-      />
+      />}
 
       {/* PIPELINE BOARD OR RENEWALS BOARD */}
       <div className="min-h-[560px]">
@@ -234,9 +191,9 @@ export default function MonthlyPipeline({
             onFilterChange={onFilterChange}
             onDeleteDeals={onDeleteDeals}
             controlledViewMode={displayMode}
-            onViewModeChange={onDisplayModeChange}
             onBulkDealAction={onBulkDealAction}
             bulkProgress={bulkProgress}
+            renderDeal={(deal) => <DealPanel key={deal.id} inline deal={deal} {...panelProps(deal)} />}
           />
         )}
       </div>
@@ -245,23 +202,16 @@ export default function MonthlyPipeline({
       <DealDetailSidebar
         isOpen={isSidebarOpen}
         deal={visibleDeal}
-        onUpdate={onUpdateDeal}
-        onDelete={handleDelete}
-        onClose={() => setIsSidebarOpen(false)}
-        onRequestDelete={(dealId) => setConfirmDeleteId(dealId)}
-        onRequestCloseStage={(targetStage) => setWinLossState({ open: true, targetStage, deal: visibleDeal })}
-        onRequestCloneDeal={async (clonedData) => {
-          if (onAddDeal) await onAddDeal(clonedData);
-        }}
+        {...panelProps(visibleDeal)}
       />
 
       {/* CONFIRM DELETE DIALOG (Lifted) */}
       <ConfirmDialog
         open={!!confirmDeleteId}
         onOpenChange={(v) => !v && setConfirmDeleteId(null)}
-        title="ลบดีล"
-        description="การดำเนินการนี้จะลบดีลและ Activity ทั้งหมดที่เชื่อมโยงอย่างถาวร"
-        confirmLabel="ลบ"
+        title={`ลบ ${visibleDeal?.title || 'ดีลนี้'}?`}
+        description="ดีลนี้จะหายจากบอร์ด รายงาน และยอดขาย"
+        confirmLabel="ลบดีล"
         onConfirm={handleConfirmDelete}
       />
 

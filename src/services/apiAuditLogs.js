@@ -9,7 +9,7 @@ export async function fetchAuditLogs() {
 
   if (error) {
     console.error('Failed to fetch audit logs:', error);
-    throw new Error('Could not load audit logs: ' + error.message);
+    throw new Error('โหลดประวัติการแก้ไขไม่ได้: ' + error.message);
   }
   return data || [];
 }

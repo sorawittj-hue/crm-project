@@ -223,7 +223,7 @@ export async function upsertNotificationsBatch(notificationsList) {
         if (error.code === '42P10' || String(error.message || '').includes('no unique or exclusion constraint')) {
           batchUpsertDisabled = true;
         }
-        console.warn('Batch upsert failed due to schema constraint. Falling back to sequential upserts...', error);
+        console.warn('Batch upsert failed due to schema constraint. Falling back sequential upserts...', error);
         const results = [];
         for (const notif of notificationsList) {
           const res = await upsertNotification(notif);

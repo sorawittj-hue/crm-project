@@ -92,12 +92,12 @@ export async function getRequiredUserId() {
 
   if (error) {
     console.error('Unable to read Supabase session:', error);
-    throw new Error('Authentication session could not be verified');
+    throw new Error('ตรวจสอบการเข้าสู่ระบบไม่ได้ ลองเข้าสู่ระบบใหม่');
   }
 
   const userId = session?.user?.id;
   if (!userId) {
-    throw new Error('You must be signed in to access CRM data');
+    throw new Error('กรุณาเข้าสู่ระบบก่อน');
   }
 
   return userId;
@@ -108,7 +108,7 @@ export function createOwnerMember(user) {
   const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Owner';
 
   if (!userId) {
-    throw new Error('User ID is required to create a team owner profile');
+    throw new Error('กรุณาเข้าสู่ระบบก่อน');
   }
 
   const ownerMember = {
@@ -117,7 +117,7 @@ export function createOwnerMember(user) {
     role: 'Admin',
     email: user?.email || null,
     goal: DEFAULT_MONTHLY_TARGET,
-    color: 'bg-rose-600',
+    color: 'bg-bad-fill',
     icon_type: 'ShieldCheck',
     is_active: true,
   };
@@ -133,11 +133,11 @@ export async function ensureOwnerTeamMember() {
 
   if (error) {
     console.error('Unable to read Supabase user:', error);
-    throw new Error('User profile could not be loaded');
+    throw new Error('โหลดโปรไฟล์ไม่ได้');
   }
 
   if (!user) {
-    throw new Error('You must be signed in to access team data');
+    throw new Error('กรุณาเข้าสู่ระบบก่อน');
   }
 
   let ownerMember = createOwnerMember(user);
@@ -155,7 +155,7 @@ export async function ensureOwnerTeamMember() {
 
     if (!isMissingColumnError(upsertError)) {
       console.error('Unable to ensure owner team member:', upsertError);
-      throw new Error('Team owner profile could not be prepared');
+      throw new Error('เตรียมข้อมูลทีมไม่ได้');
     }
 
     const nextOwnerMember = removeMissingColumn(ownerMember, upsertError);

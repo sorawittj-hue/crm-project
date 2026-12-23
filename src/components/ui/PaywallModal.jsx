@@ -1,412 +1,140 @@
-import { useState, useCallback } from 'react';
-import { Dialog, DialogContent } from './Dialog';
-import { useAppStore } from '../../store/useAppStore';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import { Check, Copy, Loader2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useSubscription } from '../../hooks/useSubscription';
-import { migrateLocalToSupabase } from '../../lib/migration';
-import {
-  Crown, Sparkles, CheckCircle2, Shield, Zap, ShieldCheck,
-  Loader2, LogIn, Mail, Lock, User, AlertCircle,
-  ArrowRight, Star,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ownTrialData } from '../../lib/migration';
+import { useAppStore } from '../../store/useAppStore';
+import { authErrorMessage } from '../../utils/authError';
+import { Button } from './Button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from './Dialog';
+import Field from './Field';
+import { useToast } from './Toast';
 
-const SOCIAL_PROOF = [
-  'Kasikorn Digital', 'Central Retail', 'PTTEP', 'Minor Hotels', 'Grab Thailand',
-];
+function Points({ items }) {
+  return (
+    <ul className="mt-4 space-y-2">
+      {items.map((text) => <li key={text} className="flex gap-2.5 text-sm text-ink-2"><Check size={16} className="mt-0.5 shrink-0 text-good" /> {text}</li>)}
+    </ul>
+  );
+}
 
-const PRO_BENEFITS = [
-  { icon: Shield, label: 'ฐานข้อมูลส่วนตัว 100%', desc: 'ความปลอดภัยระดับ Enterprise' },
-  { icon: Zap, label: 'บันทึกข้อมูลไม่จำกัด', desc: 'ดีล ลูกค้า กิจกรรม ทุกอย่าง' },
-  { icon: Sparkles, label: 'AI Copilot วิเคราะห์ดีล', desc: 'กลยุทธ์ปิดการขายจาก AI' },
-  { icon: ShieldCheck, label: 'Auto-Backup (Cloud)', desc: 'สำรองข้อมูลทุกวันอัตโนมัติ' },
-];
+/** For people trying the app without an account. */
+function SignUpForm({ onClose }) {
+  const { signUp } = useAuth();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(null); // 'ready' | 'confirm'
+  const [own] = useState(() => { const d = ownTrialData(); return d.customers.length + d.deals.length + d.activities.length; });
+  const bind = (key) => ({ value: form[key], onChange: (e) => setForm((f) => ({ ...f, [key]: e.target.value })) });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const { data, error: failed } = await signUp(form.email.trim(), form.password, form.name.trim());
+    setBusy(false);
+    if (failed) return setError(authErrorMessage(failed, 'สมัครไม่สำเร็จ ลองใหม่อีกครั้ง'));
+    // Supabase answers with an empty identity list when the email is already registered
+    if (data?.user?.identities?.length === 0) return setError('อีเมลนี้มีบัญชีอยู่แล้ว เข้าสู่ระบบได้เลย');
+    queryClient.invalidateQueries();
+    return setDone(data?.session ? 'ready' : 'confirm');
+  };
+
+  if (done) {
+    return (
+      <>
+        <DialogTitle>{done === 'ready' ? 'บัญชีพร้อมใช้แล้ว' : 'ยืนยันอีเมลของคุณ'}</DialogTitle>
+        <DialogDescription className="mt-2 text-ink-2">
+          {done === 'ready'
+            ? `ข้อมูลของคุณเก็บอยู่ในบัญชีแล้ว เปิดจากเครื่องไหนก็ได้`
+            : `เปิดลิงก์ที่ส่งไปที่ ${form.email} แล้วกลับมาเข้าสู่ระบบในแท็บนี้${own ? ' ข้อมูลที่คุณเพิ่มไว้จะย้ายตามไปให้' : ''}`}
+        </DialogDescription>
+        <Button className="mt-6 w-full" onClick={() => { onClose(); if (done === 'confirm') navigate('/login'); }}>{done === 'ready' ? 'เริ่มใช้งาน' : 'ไปหน้าเข้าสู่ระบบ'}</Button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <DialogTitle>สมัครเพื่อเก็บข้อมูลของคุณ</DialogTitle>
+      <DialogDescription className="mt-1">ตอนนี้ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น</DialogDescription>
+      <Points items={[
+        'ใช้งานฟรี 3 วัน ไม่ต้องใส่บัตร',
+        'ข้อมูลเป็นของคุณคนเดียว เปิดได้ทุกเครื่อง',
+        own ? `ย้ายรายการที่คุณเพิ่มเอง ${own} รายการไปให้ ข้อมูลตัวอย่างไม่ย้าย` : 'เริ่มจากบัญชีว่าง ข้อมูลตัวอย่างไม่ตามไป',
+      ]} />
+      <form onSubmit={submit} className="mt-5 space-y-4">
+        <Field label="ชื่อ" required autoComplete="name" {...bind('name')} />
+        <Field label="อีเมล" type="email" required autoComplete="email" {...bind('email')} />
+        <Field label="รหัสผ่าน" type="password" required minLength={6} autoComplete="new-password" hint="อย่างน้อย 6 ตัวอักษร" {...bind('password')} />
+        {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
+        <Button type="submit" className="w-full" disabled={busy}>{busy && <Loader2 size={16} className="animate-spin" />} สมัครสมาชิก</Button>
+        <p className="text-center text-[13px] text-ink-3">
+          มีบัญชีแล้ว? <button type="button" className="font-medium text-brand hover:underline" onClick={() => { onClose(); navigate('/login'); }}>เข้าสู่ระบบ</button>
+        </p>
+      </form>
+    </>
+  );
+}
+
+/** For signed-in people whose trial ended, or who asked for a paid feature. An admin turns the plan on. */
+function UpgradeInfo({ ended, onClose }) {
+  const { user } = useAuth();
+  const { success, error } = useToast();
+  const message = `แจ้งโอนค่าใช้งาน Nova CRM 299 บาท\nบัญชี: ${user?.email || ''}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      success('คัดลอกข้อความแล้ว ส่งให้ผู้ดูแลพร้อมสลิป');
+    } catch {
+      error('เบราว์เซอร์ไม่อนุญาตให้คัดลอก');
+    }
+  };
+
+  return (
+    <>
+      <DialogTitle>{ended ? 'ช่วงทดลองใช้สิ้นสุดแล้ว' : 'ฟีเจอร์นี้อยู่ในแพ็กเกจ Pro'}</DialogTitle>
+      <DialogDescription className="mt-1">{ended ? 'ข้อมูลเดิมยังอยู่ครบและเปิดดูได้ แต่เพิ่มหรือแก้ไขไม่ได้จนกว่าจะเปิด Pro' : 'ส่วนอื่นของแอปยังใช้ได้ตามปกติ'}</DialogDescription>
+      <div className="mt-5 grid gap-5 sm:grid-cols-[1fr_180px]">
+        <div>
+          <p><span className="number-display text-3xl text-ink">฿299</span> <span className="text-sm text-ink-3">ต่อเดือน</span></p>
+          <Points items={['เพิ่มและแก้ไขดีล ลูกค้า กิจกรรมได้ไม่จำกัด', 'AI วิเคราะห์ดีลและร่างข้อความตามลูกค้า', 'สำรองข้อมูลและส่งออกไฟล์']} />
+        </div>
+        <figure className="rounded-xl border border-line bg-white p-3 text-center">
+          <img src="/promptpay_qr.png" alt="คิวอาร์พร้อมเพย์สำหรับโอน 299 บาท" className="mx-auto aspect-square w-full max-w-[160px] object-contain" />
+          <figcaption className="mt-1 text-xs text-neutral-600">พร้อมเพย์</figcaption>
+        </figure>
+      </div>
+      <p className="mt-5 text-sm leading-relaxed text-ink-2">โอนแล้วส่งสลิปพร้อมอีเมลของบัญชีให้ผู้ดูแลระบบ ผู้ดูแลจะตรวจและเปิด Pro ให้</p>
+      <div className="mt-5 flex justify-end gap-2">
+        <Button variant="outline" onClick={onClose}>ปิด</Button>
+        <Button onClick={copy}><Copy size={15} /> คัดลอกข้อความแจ้งโอน</Button>
+      </div>
+    </>
+  );
+}
 
 export default function PaywallModal() {
   const { isPaywallOpen, closePaywall, paywallReason } = useAppStore();
-  const { signOut, signUp } = useAuth();
-  const { isGuestAccount } = useSubscription();
-
-  // Payment confirmation state
-  const [confirming, setConfirming] = useState(false);
-
-  // Registration state
-  const [registering, setRegistering] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
-  const [registerError, setRegisterError] = useState('');
-
-  // Migration progress state
-  const [migrating, setMigrating] = useState(false);
-  const [migrationStep, setMigrationStep] = useState(null);
-  const [migrationDone, setMigrationDone] = useState(null);
-
-  // Success / final state
-  const [success, setSuccess] = useState(false);
-  const [successType, setSuccessType] = useState('premium');
-
-  const handleConfirmPayment = () => {
-    setConfirming(true);
-    setTimeout(() => {
-      setConfirming(false);
-      setSuccess(true);
-      setSuccessType('premium');
-    }, 1800);
-  };
-
-  const handleRegister = useCallback(async (e) => {
-    e?.preventDefault();
-    if (!formData.name || !formData.email || !formData.password) {
-      setRegisterError('กรุณากรอกข้อมูลให้ครบถ้วน');
-      return;
-    }
-    if (formData.password.length < 6) {
-      setRegisterError('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
-      return;
-    }
-    setRegistering(true);
-    setRegisterError('');
-
-    const { data, error } = await signUp(formData.email, formData.password, formData.name);
-
-    if (error) {
-      setRegisterError(error.message);
-      setRegistering(false);
-      return;
-    }
-
-    // Migration with progress feedback
-    const userId = data?.user?.id;
-    if (userId && isGuestAccount) {
-      setRegistering(false);
-      setMigrating(true);
-
-      await migrateLocalToSupabase(userId, ({ step, total, label, migrated }) => {
-        setMigrationStep({ step, total, label, migrated });
-      });
-
-      setMigrating(false);
-      setMigrationDone(true);
-
-      setTimeout(() => {
-        setSuccess(true);
-        setSuccessType('trial');
-        setMigrationDone(null);
-      }, 800);
-    } else {
-      setRegistering(false);
-      setSuccess(true);
-      setSuccessType('trial');
-    }
-  }, [formData, signUp, isGuestAccount]);
-
-  const handleClose = useCallback(() => {
-    closePaywall();
-    setTimeout(() => {
-      setSuccess(false);
-      setSuccessType('premium');
-      setConfirming(false);
-      setRegistering(false);
-      setMigrating(false);
-      setMigrationStep(null);
-      setMigrationDone(null);
-      setFormData({ name: '', email: '', password: '' });
-      setRegisterError('');
-    }, 350);
-  }, [closePaywall]);
-
-  const isGuestUpgrade = paywallReason === 'guest_upgrade';
-  const isTrialEnded = paywallReason === 'trial_ended';
-  const isDefault = paywallReason === 'default';
-  const isMigratingOrDone = migrating || migrationDone;
+  const { user } = useAuth();
+  const { isExpired } = useSubscription();
+  // Chosen when the dialog opens: signing up turns the visitor into a user while it is still showing
+  const [mode, setMode] = useState(null);
+  const next = user ? 'upgrade' : 'signup';
+  if (isPaywallOpen && !mode) setMode(next);
+  if (!isPaywallOpen && mode) setMode(null);
 
   return (
-    <Dialog open={isPaywallOpen} onOpenChange={handleClose} className="max-w-4xl">
-      <DialogContent className="overflow-hidden p-0 border border-black/[0.06] dark:border-white/[0.08] bg-[#FAF9F5] dark:bg-[#1A1B1F] sm:rounded-[28px] shadow-2xl">
-        <AnimatePresence mode="wait">
-
-          {/* ── SUCCESS SCREEN ── */}
-          {success ? (
-            <motion.div
-              key="success"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              className="p-12 flex flex-col items-center text-center"
-            >
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.1 }}
-                className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/15"
-              >
-                <CheckCircle2 size={40} />
-              </motion.div>
-              <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-2 block">
-                {successType === 'premium' ? 'Upgrade Successful' : 'Welcome to Nova!'}
-              </span>
-              <h3 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight mb-3">
-                {successType === 'premium' ? 'ขอต้อนรับสู่ Premium!' : 'บัญชีสร้างสำเร็จแล้ว!'}
-              </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed mb-8">
-                {successType === 'premium'
-                  ? 'ระบบได้อัปเกรดสิทธิ์ของคุณเรียบร้อยแล้ว เข้าถึงฟีเจอร์ Pro ได้ทันที'
-                  : 'ข้อมูล Sandbox ถูกย้ายขึ้น Cloud เรียบร้อย คุณพร้อมเริ่มต้นใช้งานจริงได้เลย'
-                }
-              </p>
-              <button
-                onClick={handleClose}
-                className="px-8 py-3 bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold rounded-xl shadow-lg transition-all active:scale-95"
-              >
-                เริ่มต้นใช้งาน <ArrowRight size={16} className="inline ml-1" />
-              </button>
-            </motion.div>
-
-          ) : (
-            /* ── MAIN MODAL ── */
-            <motion.div
-              key="main"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex flex-col md:flex-row"
-            >
-              {/* ── LEFT COLUMN: Benefits ── */}
-              <div className="w-full md:w-5/12 bg-[#222326] p-8 text-white relative overflow-hidden flex flex-col justify-between">
-                <div className="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-[#FACC15]/15 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute bottom-0 left-0 -mb-20 -ml-16 w-48 h-48 bg-[#FACC15]/10 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="relative z-10">
-                  <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center mb-5">
-                    <Crown size={22} className="text-amber-400" />
-                  </div>
-                  <h3 className="text-2xl font-black tracking-tight mb-1.5">Nova Pro</h3>
-                  <p className="text-slate-400 text-sm mb-7 leading-relaxed">
-                    {isTrialEnded
-                      ? 'หมดเวลาทดลองแล้ว — อัปเกรดเพื่อทำงานต่อโดยไม่ขาดตอน'
-                      : isGuestUpgrade
-                        ? 'บันทึกข้อมูลขึ้น Cloud และรับสิทธิ์ Pro ฟรี 3 วัน'
-                        : 'ปลดล็อคศักยภาพการขายเต็มรูปแบบ'}
-                  </p>
-
-                  <div className="space-y-4">
-                    {PRO_BENEFITS.map(({ icon: Icon, label, desc }) => (
-                      <div key={label} className="flex gap-3 items-start">
-                        <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 mt-0.5 text-[#FACC15]">
-                          <Icon size={15} />
-                        </div>
-                        <div>
-                          <p className="font-bold text-white text-sm leading-none mb-1">{label}</p>
-                          <p className="text-xs text-slate-400">{desc}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Social proof */}
-                <div className="relative z-10 mt-8 pt-6 border-t border-white/10">
-                  <div className="flex items-center gap-1 mb-2">
-                    {[1,2,3,4,5].map(i => (
-                      <Star key={i} size={11} className="text-amber-400 fill-amber-400" />
-                    ))}
-                    <span className="text-[11px] text-slate-400 ml-1.5">4.9 (127 รีวิว)</span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 mb-2">ไว้วางใจโดย</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {SOCIAL_PROOF.map(name => (
-                      <span key={name} className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 text-slate-400">
-                        {name}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* ── RIGHT COLUMN ── */}
-              <div className="w-full md:w-7/12 p-8 lg:p-10 bg-[#FAF9F5] dark:bg-[#1A1B1F]">
-
-                {/* GUEST UPGRADE */}
-                {isGuestUpgrade ? (
-                  <div className="flex flex-col h-full">
-                    <div className="mb-5">
-                      <span className="text-[10px] font-black text-[#18181A] dark:text-[#FACC15] uppercase tracking-widest bg-[#FEF9C3] dark:bg-[#FACC15]/15 border border-amber-300/60 dark:border-[#FACC15]/30 px-2.5 py-1 rounded-full">
-                        Sandbox → Cloud
-                      </span>
-                      <h2 className="text-xl font-black text-slate-900 dark:text-white mt-3 tracking-tight">สมัครสมาชิก Nova Pipeline</h2>
-                      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">ข้อมูลทดลองย้ายขึ้น Cloud อัตโนมัติ ไม่มีข้อมูลสูญหาย</p>
-                    </div>
-
-                    {/* Feature comparison */}
-                    <div className="mb-5 rounded-xl border border-slate-200/80 dark:border-white/10 overflow-hidden text-xs">
-                      <div className="grid grid-cols-3 font-black uppercase tracking-wider text-[10px]">
-                        <div className="bg-slate-50 dark:bg-white/[0.04] px-3 py-2 text-slate-500 dark:text-slate-400">ฟีเจอร์</div>
-                        <div className="bg-slate-100/80 dark:bg-white/[0.08] px-3 py-2 text-slate-600 dark:text-slate-300 text-center">Sandbox</div>
-                        <div className="bg-[#222326] dark:bg-[#FACC15] px-3 py-2 text-white dark:text-[#18181A] text-center font-black">หลังสมัคร ✓</div>
-                      </div>
-                      {[
-                        { label: 'ที่เก็บข้อมูล', sandbox: '🌐 เบราว์เซอร์', pro: '☁️ Cloud' },
-                        { label: 'ข้อมูลคงอยู่', sandbox: '❌ ปิด tab = หาย', pro: '✅ ถาวร' },
-                        { label: 'Real-time Sync', sandbox: '❌', pro: '✅ ทุกอุปกรณ์' },
-                        { label: 'Export & Backup', sandbox: '❌', pro: '✅ Pro' },
-                      ].map((row, i) => (
-                        <div key={i} className="grid grid-cols-3 border-t border-slate-100 dark:border-white/[0.06]">
-                          <div className="px-3 py-2 font-semibold text-slate-700 dark:text-slate-300">{row.label}</div>
-                          <div className="px-3 py-2 text-slate-500 dark:text-slate-400 text-center bg-slate-50/50 dark:bg-white/[0.02]">{row.sandbox}</div>
-                          <div className="px-3 py-2 text-[#18181A] dark:text-[#FACC15] font-bold text-center bg-[#FEF9C3]/60 dark:bg-[#FACC15]/10">{row.pro}</div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Migration progress overlay */}
-                    {isMigratingOrDone ? (
-                      <div className="flex-1 flex flex-col items-center justify-center py-6 text-center">
-                        {migrationDone ? (
-                          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring' }}>
-                            <CheckCircle2 size={48} className="text-emerald-500 mb-3 mx-auto" />
-                            <p className="font-black text-slate-900 dark:text-white">ย้ายข้อมูลสำเร็จ!</p>
-                          </motion.div>
-                        ) : (
-                          <>
-                            <Loader2 size={36} className="text-[#222326] dark:text-[#FACC15] animate-spin mb-4" />
-                            <p className="font-bold text-slate-900 dark:text-white text-sm mb-1">
-                              {migrationStep?.label || 'กำลังย้ายข้อมูล...'}
-                            </p>
-                            {migrationStep && (
-                              <p className="text-xs text-slate-400 dark:text-slate-500">
-                                ขั้นตอน {migrationStep.step}/{migrationStep.total}
-                              </p>
-                            )}
-                            {migrationStep?.migrated && (
-                              <div className="flex gap-3 mt-3 text-xs text-slate-500 dark:text-slate-400">
-                                {migrationStep.migrated.customers > 0 && (
-                                  <span>✅ ลูกค้า {migrationStep.migrated.customers} คน</span>
-                                )}
-                                {migrationStep.migrated.deals > 0 && (
-                                  <span>✅ ดีล {migrationStep.migrated.deals} รายการ</span>
-                                )}
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    ) : (
-                      /* Registration form */
-                      <form onSubmit={handleRegister} className="space-y-3 flex flex-col flex-1">
-                        {registerError && (
-                          <div className="p-3 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40 text-xs font-bold rounded-xl flex items-center gap-2">
-                            <AlertCircle size={14} /> {registerError}
-                          </div>
-                        )}
-                        {[
-                          { icon: User, type: 'text', field: 'name', placeholder: 'ชื่อ-นามสกุล' },
-                          { icon: Mail, type: 'email', field: 'email', placeholder: 'อีเมล (you@example.com)' },
-                          { icon: Lock, type: 'password', field: 'password', placeholder: 'รหัสผ่านอย่างน้อย 6 ตัว' },
-                        ].map(({ icon: Icon, type, field, placeholder }) => (
-                          <div key={field} className="relative">
-                            <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
-                            <input
-                              type={type}
-                              value={formData[field]}
-                              onChange={e => setFormData(p => ({ ...p, [field]: e.target.value }))}
-                              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/10 text-[#18181A] dark:text-white rounded-xl focus:ring-2 focus:ring-[#FACC15]/30 focus:border-[#222326] dark:focus:border-[#FACC15] outline-none transition-all text-sm font-medium"
-                              placeholder={placeholder}
-                              required
-                            />
-                          </div>
-                        ))}
-
-                        <div className="mt-auto pt-2">
-                          <button
-                            type="submit"
-                            disabled={registering}
-                            className="w-full h-11 bg-[#FACC15] hover:bg-[#EAB308] text-[#18181A] font-black rounded-full flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50 active:scale-95 text-sm cursor-pointer"
-                          >
-                            {registering
-                              ? <><Loader2 size={16} className="animate-spin" /> กำลังสร้างบัญชี...</>
-                              : <><User size={15} /> สร้างบัญชีฟรี — ย้ายข้อมูลขึ้น Cloud</>
-                            }
-                          </button>
-                          <p className="text-center text-[10px] text-slate-400 dark:text-slate-500 mt-2">
-                            ✓ ไม่ต้องบัตรเครดิต · ✓ ทดลอง Pro 3 วัน · ✓ ข้อมูลย้ายให้อัตโนมัติ
-                          </p>
-                        </div>
-                      </form>
-                    )}
-                  </div>
-
-                ) : isDefault ? (
-                  /* DEFAULT: Go to login */
-                  <div className="h-full flex flex-col justify-center items-center text-center">
-                    <div className="w-16 h-16 bg-[#FEF9C3] dark:bg-[#FACC15]/15 text-[#222326] dark:text-[#FACC15] rounded-full flex items-center justify-center mb-5">
-                      <Sparkles size={32} />
-                    </div>
-                    <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2">เข้าสู่ระบบ / สมัครสมาชิก</h2>
-                    <p className="text-slate-500 dark:text-slate-400 mb-7 max-w-xs text-sm leading-relaxed">
-                      สมัครสมาชิกตอนนี้เพื่อเข้าถึงทุกฟีเจอร์ Pro โดยไม่มีข้อผูกมัด
-                    </p>
-                    <button
-                      onClick={() => { closePaywall(); signOut(); }}
-                      className="w-full max-w-xs h-12 bg-[#FACC15] hover:bg-[#EAB308] text-[#18181A] font-black rounded-full flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer"
-                    >
-                      <LogIn size={18} /> ไปหน้าเข้าสู่ระบบ
-                    </button>
-                    <button onClick={handleClose} className="mt-3 text-sm font-bold text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer">
-                      ปิดหน้าต่างนี้
-                    </button>
-                  </div>
-
-                ) : (
-                  /* PAYMENT: PromptPay */
-                  <div className="flex flex-col h-full">
-                    <div className="flex justify-between items-end mb-7 pb-6 border-b border-slate-100 dark:border-white/10">
-                      <div>
-                        <span className="text-[10px] font-black text-[#18181A] dark:text-[#FACC15] uppercase tracking-widest bg-[#FEF9C3] dark:bg-[#FACC15]/15 border border-amber-300/60 dark:border-[#FACC15]/30 px-2.5 py-1 rounded-full">Pro Plan</span>
-                        <h2 className="text-xl font-black text-slate-900 dark:text-white mt-2.5">สมัครสมาชิกรายเดือน</h2>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-3xl font-black text-slate-900 dark:text-white">299</span>
-                        <span className="text-sm font-bold text-slate-500 dark:text-slate-400 ml-1">THB / เดือน</span>
-                      </div>
-                    </div>
-
-                    <div className="flex-1 flex flex-col items-center justify-center mb-6">
-                      <div className="bg-white dark:bg-[#1D1E22] border-2 border-slate-200/80 dark:border-white/10 rounded-2xl p-5 shadow-xl shadow-slate-200/50 dark:shadow-black/40 flex flex-col items-center text-center relative overflow-hidden w-full max-w-[220px]">
-                        <div className="absolute top-0 left-0 right-0 bg-[#113566] text-white py-1.5 text-[10px] font-bold tracking-widest flex items-center justify-center">
-                          PROMPTPAY
-                        </div>
-                        <div className="w-40 h-40 mt-8 mb-3 border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden p-1.5 bg-white">
-                          <img src="/promptpay_qr.png" alt="PromptPay QR Code" className="w-full h-full object-contain" />
-                        </div>
-                        <p className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-0.5">สแกนเพื่อชำระเงิน</p>
-                        <p className="text-lg font-black text-[#18181A] dark:text-[#FACC15]">299.00 บาท</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2.5 mt-auto">
-                      <button
-                        onClick={handleConfirmPayment}
-                        disabled={confirming}
-                        className="w-full h-12 bg-[#222326] dark:bg-[#FACC15] hover:bg-[#111214] dark:hover:bg-[#EAB308] text-white dark:text-[#18181A] font-black rounded-full flex items-center justify-center gap-2.5 transition-all shadow-lg disabled:opacity-50 active:scale-95 cursor-pointer"
-                      >
-                        {confirming
-                          ? <><Loader2 size={18} className="animate-spin" /> กำลังตรวจสอบ...</>
-                          : <><CheckCircle2 size={18} /> ฉันโอนเงินแล้ว (ยืนยันสิทธิ์)</>
-                        }
-                      </button>
-                      <button
-                        onClick={handleClose}
-                        disabled={confirming}
-                        className="w-full h-11 bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 font-bold rounded-xl flex items-center justify-center transition-colors active:scale-95 text-sm cursor-pointer"
-                      >
-                        ไว้ทีหลัง
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+    <Dialog open={isPaywallOpen} onOpenChange={(open) => !open && closePaywall()} className={mode === 'upgrade' ? 'max-w-lg' : 'max-w-md'}>
+      <DialogContent className="p-5 md:p-6">
+        {mode === 'signup' && <SignUpForm onClose={closePaywall} />}
+        {mode === 'upgrade' && <UpgradeInfo ended={paywallReason === 'trial_ended' || isExpired} onClose={closePaywall} />}
       </DialogContent>
     </Dialog>
   );

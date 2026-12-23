@@ -10,15 +10,15 @@ import {
 } from './sessionScope';
 
 const MEMBER_COLORS = [
-  'bg-rose-600',
-  'bg-rose-600',
-  'bg-blue-600',
-  'bg-emerald-600',
-  'bg-amber-500',
-  'bg-orange-600',
-  'bg-rose-600',
-  'bg-pink-600',
-  'bg-slate-700',
+  'bg-bad-fill',
+  'bg-bad-fill',
+  'bg-brand',
+  'bg-good-fill',
+  'bg-warn-fill',
+  'bg-warn-fill',
+  'bg-bad-fill',
+  'bg-brand',
+  'bg-panel',
 ];
 
 export async function fetchTeamMembers() {
@@ -45,7 +45,7 @@ export async function fetchTeamMembers() {
     }
 
     console.error('Unable to load team members:', error);
-    throw new Error('Team members could not be loaded');
+    throw new Error('โหลดรายชื่อทีมไม่ได้');
   }
 
   return filterRowsByOwner('team_members', data, userId);
@@ -55,7 +55,7 @@ export async function updateTeamMember({ id, ...updates }) {
   await getRequiredUserId();
 
   if (!id) {
-    throw new Error('Team member ID is required');
+    throw new Error('ไม่พบสมาชิกคนนี้');
   }
 
   const payload = {
@@ -102,7 +102,7 @@ export async function updateTeamMember({ id, ...updates }) {
     }
 
     console.error('Unable to update team member:', error);
-    throw new Error('Team member could not be updated');
+    throw new Error('บันทึกสมาชิกไม่ได้');
   }
 
   return data;
@@ -113,7 +113,7 @@ export async function addTeamMember(member) {
   const name = member.name?.trim();
 
   if (!name) {
-    throw new Error('Team member name is required');
+    throw new Error('กรุณาระบุชื่อสมาชิก');
   }
 
   const { data: existingMembers, error: countError } = await supabase
@@ -123,7 +123,7 @@ export async function addTeamMember(member) {
   if (countError) {
     if (!isMissingColumnError(countError)) {
       console.error('Unable to inspect existing team members:', countError);
-      throw new Error('Team member could not be prepared');
+      throw new Error('เพิ่มสมาชิกไม่ได้');
     }
   }
 
@@ -154,7 +154,7 @@ export async function addTeamMember(member) {
 
     if (!isMissingColumnError(error)) {
       console.error('Unable to add team member:', error);
-      throw new Error('Could not add team member: ' + error.message);
+      throw new Error('เพิ่มสมาชิกไม่ได้: ' + error.message);
     }
 
     const nextPayload = removeMissingColumn(payload, error);
@@ -172,11 +172,11 @@ export async function deleteTeamMember(id) {
   const userId = await getRequiredUserId();
 
   if (!id) {
-    throw new Error('Team member ID is required');
+    throw new Error('ไม่พบสมาชิกคนนี้');
   }
 
   if (id === userId) {
-    throw new Error('The account owner cannot be deleted');
+    throw new Error('ลบเจ้าของบัญชีไม่ได้');
   }
 
   const deleteBuilder = supabase
@@ -193,7 +193,7 @@ export async function deleteTeamMember(id) {
     }
 
     console.error('Unable to delete team member:', error);
-    throw new Error('Could not delete team member: ' + error.message);
+    throw new Error('ลบสมาชิกไม่ได้: ' + error.message);
   }
 
   return true;

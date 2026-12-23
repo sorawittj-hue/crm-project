@@ -70,7 +70,7 @@ export function useAutoBackup() {
     const intervalId = setInterval(checkAndRunBackup, 12 * 60 * 60 * 1000);
     
     return () => clearInterval(intervalId);
-  }, [user?.id, queryClient]);
+  }, [user?.id, isPro, queryClient]);
 
   return { lastBackupTime };
 }
