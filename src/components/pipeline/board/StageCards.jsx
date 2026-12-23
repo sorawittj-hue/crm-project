@@ -1,7 +1,8 @@
 import { forwardRef, memo, useMemo } from "react";
 import { Draggable } from "@hello-pangea/dnd";
 import { ArrowRight, Sparkles, Star } from "lucide-react";
-import { STAGE_LABELS } from "../../../lib/constants";
+import CompanyTile from "../../ui/CompanyTile";
+import { STAGE_COLORS, STAGE_LABELS } from "../../../lib/constants";
 import { formatFullCurrency as formatCurrency } from "../../../lib/formatters";
 import { cn } from "../../../lib/utils";
 import ActivityButton from "./ActivityButton";
@@ -135,24 +136,29 @@ const DealCard = memo(
           {...dragHandleProps}
           onClick={openDeal}
           className={cn(
-            "group relative select-none rounded-lg border bg-surface px-3 pb-2 pt-2.5 cursor-grab active:cursor-grabbing",
+            "group relative select-none overflow-hidden rounded-xl border bg-surface px-3 pb-2.5 pt-3 transition-shadow cursor-grab active:cursor-grabbing",
             isDragging
               ? "border-brand shadow-drag"
               : isSelected || isPinned
                 ? "border-brand shadow-card"
-                : "border-line shadow-card hover:border-line-strong",
+                : "border-line/70 shadow-card hover:shadow-lift",
           )}
         >
-          <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-ink">
-            {isPinned && <Star size={12} fill="currentColor" className="-mt-0.5 mr-1 inline text-brand" aria-hidden="true" />}
-            {name}
-          </h4>
-          {deal.company && deal.title && deal.title !== deal.company && (
-            <p className="truncate text-[13px] text-ink-3">{deal.title}</p>
-          )}
+          <div className="flex items-start gap-2.5">
+            <CompanyTile name={name} size="sm" className="mt-0.5" />
+            <div className="min-w-0 flex-1">
+              <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-ink">
+                {isPinned && <Star size={12} fill="currentColor" className="-mt-0.5 mr-1 inline text-brand" aria-hidden="true" />}
+                {name}
+              </h4>
+              {deal.company && deal.title && deal.title !== deal.company && (
+                <p className="truncate text-[13px] text-ink-3">{deal.title}</p>
+              )}
+            </div>
+          </div>
 
           {!isClosed && (
-            <p className="mt-1 flex items-center gap-1.5 text-xs">
+            <p className="mt-2 flex items-center gap-1.5 text-xs">
               <span className={cn("shrink-0", isOverdue ? "rounded bg-bad-soft px-1.5 font-medium text-bad" : "text-ink-3")}>
                 {timing}
               </span>
@@ -181,7 +187,7 @@ const DealCard = memo(
                 {owner.name?.charAt(0).toUpperCase()}
               </span>
             )}
-            <strong className="text-[13px] font-semibold tabular-nums text-ink">
+            <strong className="text-sm font-semibold tabular-nums text-ink">
               {formatCurrency(deal.value)}
             </strong>
             {!isClosed && <span className="text-xs tabular-nums text-ink-3 group-hover:invisible" title="โอกาสปิด">{prob}%</span>}
@@ -191,10 +197,14 @@ const DealCard = memo(
             )}
           </div>
 
+          {!isClosed && (
+            <span aria-hidden="true" className="absolute bottom-0 left-0 h-[3px] rounded-r-full" style={{ width: `${prob}%`, backgroundColor: STAGE_COLORS[deal.stage] }} />
+          )}
+
           {/* Kept off the name, so a click there always opens the deal. Shown on hover or keyboard focus. On touch, a tap opens the deal, which has the same actions. */}
           <div
             className={cn(
-              "pointer-events-none absolute bottom-2 flex bg-surface pl-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-visible:pointer-events-auto group-focus-visible:opacity-100 group-has-[:focus-visible]:pointer-events-auto group-has-[:focus-visible]:opacity-100",
+              "pointer-events-none absolute bottom-2.5 flex bg-surface pl-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-visible:pointer-events-auto group-focus-visible:opacity-100 group-has-[:focus-visible]:pointer-events-auto group-has-[:focus-visible]:opacity-100",
               isClosed ? "right-2" : "right-10",
             )}
             onClick={(e) => e.stopPropagation()}

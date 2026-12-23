@@ -8,6 +8,7 @@ import { STAGE_LABELS } from '../../lib/constants';
 import { cn } from '../../lib/utils';
 import { loadCustomFields } from '../../utils/customFields';
 import { Button } from '../ui/Button';
+import CompanyTile from '../ui/CompanyTile';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
 import AiTab from './deal/AiTab';
 import Checklist from './deal/Checklist';
@@ -55,7 +56,8 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
   return (
     <div className="flex h-full flex-col">
       <header className="shrink-0 border-b border-line px-5 pt-4 md:px-6">
-        <div className="flex items-start gap-2">
+        <div className="flex items-start gap-3">
+          <CompanyTile name={deal.company || deal.title} size="lg" />
           <div className="min-w-0 flex-1">
             <Title className="text-xl font-semibold leading-snug text-ink">{deal.title || 'ไม่มีชื่อดีล'}</Title>
             <p className="mt-0.5 truncate text-sm text-ink-3">{[deal.company, deal.contact, owner && `ดูแลโดย ${owner.name}`].filter(Boolean).join(' · ') || 'ยังไม่ระบุบริษัท'}</p>

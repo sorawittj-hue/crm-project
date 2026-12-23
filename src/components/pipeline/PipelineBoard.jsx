@@ -11,6 +11,7 @@ import {
 } from "../../hooks/useHorizontalScroll";
 import { STAGE_COLORS, STAGE_IDS, STAGE_LABELS } from "../../lib/constants";
 import { toISODate } from "../../utils/workQueue";
+import CompanyTile from "../ui/CompanyTile";
 import DealFocus from "./board/DealFocus";
 import DealTable from "./board/DealTable";
 import StageCards from "./board/StageCards";
@@ -843,7 +844,7 @@ export default function PipelineBoard({
           >
             <div
               ref={scrollRef}
-              className="relative overflow-x-auto overflow-y-hidden rounded-xl border border-line bg-sunken"
+              className="relative overflow-x-auto overflow-y-hidden rounded-2xl bg-sunken/70"
             >
               <div className="flex min-h-[max(420px,calc(100dvh-19rem))] min-w-full">
                 {visibleKanbanStages.map((stageId, stageIndex) => {
@@ -892,21 +893,22 @@ export default function PipelineBoard({
                             ref={provided.innerRef}
                             className={cn(
                               "flex min-w-[218px] flex-1 flex-col transition-colors",
-                              stageIndex > 0 && "border-l border-line",
+                              stageIndex > 0 && "border-l border-line/70",
                               focusedStage && "max-w-[520px]",
                               snapshot.isDraggingOver && "bg-brand-soft",
                             )}
                           >
                             <div
                               className={cn(
-                                "chevron relative mb-2 bg-surface py-2 pr-4",
+                                "chevron relative mb-2 py-2.5 pr-4",
                                 stageIndex === 0 ? "chevron-first pl-3" : "-ml-1 pl-5",
                               )}
-                              style={{ boxShadow: `inset 0 -3px ${stage.dotColor}` }}
+                              style={{ backgroundColor: `color-mix(in srgb, ${stage.dotColor} 17%, rgb(var(--c-surface)))` }}
                             >
                               <div className="flex items-baseline justify-between gap-2">
-                                <h3 className="truncate text-sm font-semibold text-ink">
-                                  {stage.label}
+                                <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
+                                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stage.dotColor }} />
+                                  <span className="truncate">{stage.label}</span>
                                 </h3>
                                 {stageId === "lost" && !focusedStage && (
                                   <button type="button" onClick={() => setShowLost(false)} className="shrink-0 text-xs font-medium text-brand hover:underline">
@@ -922,13 +924,13 @@ export default function PipelineBoard({
                                   </span>
                                 )}
                               </div>
-                              <p className="truncate pb-0.5 text-xs tabular-nums text-ink-3">
-                                {formatCurrency(totalValue)} · {stageDeals.length} ดีล
+                              <p className="truncate pl-4 text-xs tabular-nums text-ink-2">
+                                <span className="font-semibold text-ink">{formatCurrency(totalValue)}</span> · {stageDeals.length} ดีล
                               </p>
                             </div>
 
                             {/* Column Cards List */}
-                            <div className="flex-1 min-h-[220px] space-y-1.5 px-1.5 pb-2">
+                            <div className="flex-1 min-h-[220px] space-y-2 px-2 pb-3">
                               <StageCards
                                 deals={stageDeals.slice(0, getStageLimit(stageId))}
                                 selectedDealId={selectedDealId}
@@ -1022,6 +1024,7 @@ export default function PipelineBoard({
                     className="block w-full p-4 text-left transition-colors hover:bg-sunken"
                   >
                     <div className="flex items-start justify-between gap-3">
+                      <CompanyTile name={deal.company || deal.title} className="mt-0.5" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-ink truncate">
                           {deal.company || "—"}

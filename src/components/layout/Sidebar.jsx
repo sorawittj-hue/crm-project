@@ -37,7 +37,7 @@ export default function Sidebar({ user, displayName, planLabel, target, won, bad
   };
 
   return (
-    <div className="flex h-full flex-col bg-panel text-white">
+    <div className="flex h-full flex-col rail text-white">
       <div className="flex h-14 shrink-0 items-center gap-2.5 px-4">
         <Logo />
         <span className="text-[15px] font-semibold">Nova CRM</span>

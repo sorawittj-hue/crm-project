@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Sparkles } from 'lucide-react';
+import CompanyTile from '../../ui/CompanyTile';
 import { STAGE_COLORS, STAGE_IDS, STAGE_LABELS } from '../../../lib/constants';
 import { formatFullCurrency, formatThaiDate } from '../../../lib/formatters';
 import { cn } from '../../../lib/utils';
@@ -33,7 +34,7 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
     <div className="card overflow-x-auto">
       <table className="text-sm">
         <thead>
-          <tr className="divide-x divide-line border-b border-line bg-sunken">
+          <tr className="border-b border-line">
             <th className="w-10 py-2 pl-5">
               <input type="checkbox" aria-label="เลือกดีลทั้งหมด" className="block h-4 w-4" checked={rows.every((d) => selectedIds.includes(d.id))} onChange={(e) => onSelect(e.target.checked ? rows.map((d) => d.id) : [])} />
             </th>
@@ -57,17 +58,22 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
             const overdue = !closed && (deal.urgency === 'overdue' || deal.carriedOver);
             const checked = selectedIds.includes(deal.id);
             return (
-              <tr key={deal.id} onClick={() => onOpen(deal)} className={cn('cursor-pointer divide-x divide-line transition-colors', checked ? 'bg-brand-soft' : 'hover:bg-sunken/60')}>
+              <tr key={deal.id} onClick={() => onOpen(deal)} className={cn('cursor-pointer transition-colors', checked ? 'bg-brand-soft' : 'hover:bg-sunken/60')}>
                 <td className="py-1.5 pl-5" onClick={(e) => e.stopPropagation()}>
                   <input type="checkbox" aria-label={`เลือก ${deal.title}`} className="block h-4 w-4" checked={checked} onChange={() => onSelect(checked ? selectedIds.filter((id) => id !== deal.id) : [...selectedIds, deal.id])} />
                 </td>
-                <td className="max-w-[280px] px-3 py-1.5">
-                  <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(deal); }} className="block max-w-full truncate text-left font-medium text-ink hover:text-brand hover:underline">{deal.company || deal.title}</button>
-                  {deal.company && <p className="truncate text-[13px] text-ink-3">{deal.title}</p>}
+                <td className="max-w-[320px] px-3 py-2">
+                  <div className="flex items-center gap-3">
+                    <CompanyTile name={deal.company || deal.title} />
+                    <div className="min-w-0">
+                      <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(deal); }} className="block max-w-full truncate text-left font-medium text-ink hover:text-brand hover:underline">{deal.company || deal.title}</button>
+                      {deal.company && <p className="truncate text-[13px] text-ink-3">{deal.title}</p>}
+                    </div>
+                  </div>
                 </td>
                 <td className="px-3 py-1.5" onClick={(e) => e.stopPropagation()}>
                   <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: STAGE_COLORS[deal.stage] }} />
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: STAGE_COLORS[deal.stage] }} />
                     <select aria-label={`เปลี่ยนขั้นตอนของ ${deal.title}`} value={deal.stage} onChange={(e) => onMove(deal.id, e.target.value)} className="h-8 cursor-pointer rounded-md bg-transparent pr-1 text-[13px] text-ink hover:bg-sunken">
                       {STAGE_IDS.map((id) => <option key={id} value={id} className="bg-surface text-ink">{STAGE_LABELS[id]}</option>)}
                     </select>

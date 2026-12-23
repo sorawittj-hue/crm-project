@@ -6,6 +6,7 @@ import { buildCloseUpdates, useDealWorkflow } from '../../hooks/useDealWorkflow'
 import { useAppStore } from '../../store/useAppStore';
 import { useToast } from '../ui/Toast';
 import { Button } from '../ui/Button';
+import CompanyTile from '../ui/CompanyTile';
 import WinLossModal from '../pipeline/WinLossModal';
 import { STAGE_LABELS } from '../../lib/constants';
 import { formatCurrency } from '../../lib/formatters';
@@ -134,15 +135,18 @@ function QueueRow({ item, first, mode, busy, onMode, onOpen, onFollowUp, onResch
   return (
     <li>
       <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4', first ? 'py-4' : 'py-3')}>
-        <button type="button" onClick={() => (deal ? onOpen(deal) : onTaskDone(item))} disabled={!deal} className="group min-w-0 flex-1 basis-60 text-left">
-          <span className="flex items-baseline gap-2">
-            <span className={cn('truncate font-medium text-ink group-enabled:group-hover:text-brand', first ? 'text-base' : 'text-sm')}>{title}</span>
-            {deal && <span className="shrink-0 text-sm tabular-nums text-ink-2">{formatCurrency(deal.value)}</span>}
-          </span>
-          <span className="block truncate text-[13px] text-ink-3">{detail}</span>
-          <span className={cn('block truncate text-[13px] font-medium', toneText[reason.tone])}>
-            {reason.text}
-            {task && deal && <span className="font-normal text-ink-2"> · {task.title}</span>}
+        <button type="button" onClick={() => (deal ? onOpen(deal) : onTaskDone(item))} disabled={!deal} className="group flex min-w-0 flex-1 basis-60 items-start gap-3 text-left">
+          <CompanyTile name={title} className="mt-0.5" />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-baseline gap-2">
+              <span className={cn('truncate font-medium text-ink group-enabled:group-hover:text-brand', first ? 'text-base' : 'text-sm')}>{title}</span>
+              {deal && <span className="shrink-0 text-sm tabular-nums text-ink-2">{formatCurrency(deal.value)}</span>}
+            </span>
+            <span className="block truncate text-[13px] text-ink-3">{detail}</span>
+            <span className={cn('block truncate text-[13px] font-medium', toneText[reason.tone])}>
+              {reason.text}
+              {task && deal && <span className="font-normal text-ink-2"> · {task.title}</span>}
+            </span>
           </span>
         </button>
 
@@ -315,7 +319,7 @@ export default function WorkQueue({ items, doneToday }) {
               />
             ))}
           </ul>
-          <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2.5">
+          {(items.length > limit || overdueCount > 5) && <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2.5">
             {items.length > limit && (
               <Button variant="ghost" size="sm" className="-ml-3" onClick={() => setLimit((v) => v + PAGE * 2)}>
                 แสดงเพิ่ม (เหลืออีก {items.length - limit})
@@ -326,7 +330,7 @@ export default function WorkQueue({ items, doneToday }) {
                 เคลียร์ {overdueCount} ดีลที่เลยกำหนดพร้อมกัน <ChevronRight size={15} />
               </Button>
             )}
-          </footer>
+          </footer>}
         </>
       )}
 

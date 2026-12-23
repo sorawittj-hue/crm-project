@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import CompanyTile from '../../ui/CompanyTile';
 import { STAGE_COLORS, STAGE_LABELS } from '../../../lib/constants';
 import { formatCurrency } from '../../../lib/formatters';
 import { cn } from '../../../lib/utils';
@@ -51,17 +52,20 @@ export default function DealFocus({ deals, pinnedIds, activeId, onActivate, onOp
                   type="button"
                   aria-current={current ? 'true' : undefined}
                   onClick={() => { onActivate(deal.id); if (!window.matchMedia('(min-width: 1024px)').matches) onOpen(deal); }}
-                  className={cn('block w-full px-4 py-3 text-left transition-colors', current ? 'lg:bg-brand-soft' : 'hover:bg-sunken/60')}
+                  className={cn('flex w-full items-start gap-3 px-4 py-3 text-left transition-colors', current ? 'lg:bg-brand-soft' : 'hover:bg-sunken/60')}
                 >
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-sm font-medium text-ink">{deal.company || deal.title}</span>
-                    <span className="shrink-0 text-sm font-medium tabular-nums text-ink">{formatCurrency(deal.value)}</span>
-                  </span>
-                  {deal.company && <span className="block truncate text-[13px] text-ink-3">{deal.title}</span>}
-                  <span className="mt-1 flex items-center gap-2 text-xs text-ink-3">
-                    <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: STAGE_COLORS[deal.stage] }} />
-                    {STAGE_LABELS[deal.stage]}
-                    <span className={cn('ml-auto', late && 'text-bad')}>{text}</span>
+                  <CompanyTile name={deal.company || deal.title} className="mt-0.5" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="truncate text-sm font-medium text-ink">{deal.company || deal.title}</span>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-ink">{formatCurrency(deal.value)}</span>
+                    </span>
+                    {deal.company && <span className="block truncate text-[13px] text-ink-3">{deal.title}</span>}
+                    <span className="mt-1 flex items-center gap-2 text-xs text-ink-3">
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: STAGE_COLORS[deal.stage] }} />
+                      {STAGE_LABELS[deal.stage]}
+                      <span className={cn('ml-auto', late && 'text-bad')}>{text}</span>
+                    </span>
                   </span>
                 </button>
               </li>

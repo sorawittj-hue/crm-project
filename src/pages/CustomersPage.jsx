@@ -7,6 +7,7 @@ import ImportCustomersDialog from '../components/customers/ImportCustomersDialog
 import { healthOf, lifetimeValue } from '../components/customers/health';
 import PageHeader from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
+import CompanyTile from '../components/ui/CompanyTile';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { Dialog, DialogContent, DialogTitle } from '../components/ui/Dialog';
 import { useToast } from '../components/ui/Toast';
@@ -40,14 +41,19 @@ function CustomerCard({ customer, onOpen }) {
   const health = healthOf(customer);
   const upgrade = suggestTierUpgrade(customer.dealStats?.wonValue || 0, customer.tier);
   return (
-    <button type="button" onClick={() => onOpen(customer)} className="card block w-full p-4 text-left transition-colors hover:border-line-strong">
-      <span className="flex items-baseline justify-between gap-3">
-        <span className="truncate text-[15px] font-medium text-ink">{customer.company || customer.name}</span>
-        <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{formatCurrency(lifetimeValue(customer))}</span>
-      </span>
-      <span className="mt-0.5 flex items-baseline justify-between gap-3 text-[13px] text-ink-3">
-        <span className="truncate">{customer.company && customer.name !== customer.company ? customer.name : customer.industry || customer.tier}</span>
-        <span className="shrink-0">{customer.dealStats.total} ดีล</span>
+    <button type="button" onClick={() => onOpen(customer)} className="card block w-full min-w-0 p-4 text-left transition-shadow hover:shadow-lift">
+      <span className="flex items-start gap-3">
+        <CompanyTile name={customer.company || customer.name} />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-[15px] font-medium text-ink">{customer.company || customer.name}</span>
+            <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{formatCurrency(lifetimeValue(customer))}</span>
+          </span>
+          <span className="mt-0.5 flex items-baseline justify-between gap-3 text-[13px] text-ink-3">
+            <span className="truncate">{customer.company && customer.name !== customer.company ? customer.name : customer.industry || customer.tier}</span>
+            <span className="shrink-0">{customer.dealStats.total} ดีล</span>
+          </span>
+        </span>
       </span>
       <span className="mt-3 flex items-center gap-3">
         <HealthBar customer={customer} className="flex-1" />
@@ -65,11 +71,16 @@ function CustomerRow({ customer, onOpen, onSelect, isSelected }) {
       <td className="w-10 py-3 pl-5" onClick={(e) => e.stopPropagation()}>
         <input type="checkbox" aria-label={`เลือก ${customer.name}`} checked={isSelected} onChange={() => onSelect(customer.id)} className="block h-4 w-4" />
       </td>
-      <td className="max-w-[280px] px-3 py-3">
-        <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(customer); }} className="block max-w-full truncate text-left font-medium text-ink">
-          {customer.company || customer.name}
-        </button>
-        {customer.company && customer.name !== customer.company && <p className="truncate text-[13px] text-ink-3">{customer.name}</p>}
+      <td className="max-w-[320px] px-3 py-2.5">
+        <div className="flex items-center gap-3">
+          <CompanyTile name={customer.company || customer.name} />
+          <div className="min-w-0">
+            <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(customer); }} className="block max-w-full truncate text-left font-medium text-ink">
+              {customer.company || customer.name}
+            </button>
+            {customer.company && customer.name !== customer.company && <p className="truncate text-[13px] text-ink-3">{customer.name}</p>}
+          </div>
+        </div>
       </td>
       <td className="px-3 py-3 text-[13px] text-ink-2">
         {customer.grade} <span className="text-ink-3">{GRADES[customer.grade]}</span>

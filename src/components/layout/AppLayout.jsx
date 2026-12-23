@@ -170,7 +170,8 @@ export default function AppLayout() {
             <Logo />
           </button>
           <div className="hidden flex-1 xl:block">
-            <button type="button" onClick={() => navigate('/sales')} className="-ml-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-ink-2 transition-colors hover:bg-sunken">
+            {/* These pages open with the same number */}
+            {!['/command', '/pipeline', '/sales'].includes(location.pathname) && <button type="button" onClick={() => navigate('/sales')} className="-ml-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-ink-2 transition-colors hover:bg-sunken">
               เป้าเดือนนี้
               <span className="h-1.5 w-24 overflow-hidden rounded-full bg-line">
                 <span className={cn('block h-full rounded-full', won >= target ? 'bg-good-fill' : 'bg-brand')} style={{ width: `${target > 0 ? Math.min(100, (won / target) * 100) : 0}%` }} />
@@ -180,7 +181,7 @@ export default function AppLayout() {
                   ? <><strong className="font-semibold text-ink">{Math.round((won / target) * 100)}%</strong> {formatCurrency(won)} จาก {formatCurrency(target)}</>
                   : 'ยังไม่ตั้ง'}
               </span>
-            </button>
+            </button>}
           </div>
           <button
             type="button"

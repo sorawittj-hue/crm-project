@@ -13,7 +13,7 @@
  * One rule: colour is information.
  *   - The page itself is neutral.
  *   - `action` (green) creates or confirms. `brand` (blue) is a link or where you are.
- *   - `stage-*` is one hue that deepens as a deal gets closer to closing.
+ *   - `stage-*` warms up from cyan to amber as a deal nears closing, then turns green.
  *   - `warn` / `bad` mean someone has to do something. Never decoration.
  *
  * Values are RGB channels so Tailwind can apply opacity.
@@ -21,11 +21,11 @@
 @layer base {
   :root {
     color-scheme: light;
-    --c-canvas: 245 245 248;
+    --c-canvas: 246 246 251;
     --c-surface: 255 255 255;
-    --c-sunken: 238 239 243;
-    --c-line: 221 223 230;
-    --c-line-strong: 181 186 198;
+    --c-sunken: 239 239 246;
+    --c-line: 226 227 237;
+    --c-line-strong: 188 191 206;
     --c-ink: 33 35 46;
     --c-ink-2: 71 75 91;
     --c-ink-3: 94 99 115;
@@ -54,12 +54,16 @@
     --c-panel: 32 28 62;
     --c-panel-accent: 169 190 255;
 
-    --c-stage-lead: 160 191 240;
-    --c-stage-contact: 106 152 228;
-    --c-stage-proposal: 54 110 208;
-    --c-stage-negotiation: 24 71 160;
-    --c-stage-won: 8 126 62;
+    --c-stage-lead: 26 159 192;
+    --c-stage-contact: 98 87 224;
+    --c-stage-proposal: 198 83 176;
+    --c-stage-negotiation: 212 123 15;
+    --c-stage-won: 10 127 67;
     --c-stage-lost: 157 161 174;
+
+    /* Quieter steps of `brand`, for past or secondary bars in a chart */
+    --c-chart-mid: 128 165 230;
+    --c-chart-soft: 182 205 244;
 
     --chart-1: #2f6fde;
     --chart-2: #c97a12;
@@ -72,10 +76,10 @@
 
   .dark {
     color-scheme: dark;
-    --c-canvas: 18 19 26;
-    --c-surface: 28 30 39;
-    --c-sunken: 38 41 52;
-    --c-line: 49 52 65;
+    --c-canvas: 17 17 26;
+    --c-surface: 28 28 40;
+    --c-sunken: 38 38 53;
+    --c-line: 49 50 67;
     --c-line-strong: 84 88 106;
     --c-ink: 236 237 243;
     --c-ink-2: 180 184 199;
@@ -100,15 +104,18 @@
     --c-bad-soft: 67 32 29;
     --c-bad-fill: 184 56 46;
 
-    --c-panel: 23 20 44;
+    --c-panel: 36 31 72;
     --c-panel-accent: 169 190 255;
 
-    --c-stage-lead: 70 96 150;
-    --c-stage-contact: 92 130 204;
-    --c-stage-proposal: 126 164 238;
-    --c-stage-negotiation: 176 202 250;
-    --c-stage-won: 79 178 119;
+    --c-stage-lead: 42 156 192;
+    --c-stage-contact: 122 112 238;
+    --c-stage-proposal: 201 90 168;
+    --c-stage-negotiation: 201 128 32;
+    --c-stage-won: 54 162 104;
     --c-stage-lost: 112 116 132;
+
+    --c-chart-mid: 74 104 168;
+    --c-chart-soft: 56 76 122;
 
     --chart-1: #5b8def;
     --chart-2: #c98a35;
@@ -155,7 +162,24 @@
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-line bg-surface shadow-card; }
+  .card { @apply rounded-2xl border border-line/80 bg-surface shadow-card; }
+
+  /* The one dark, deep surface on a page: the number that matters most */
+  .hero {
+    @apply rounded-2xl text-white shadow-card;
+    background:
+      radial-gradient(70% 180% at 100% 0%, rgb(104 84 214 / 0.55), transparent 70%),
+      radial-gradient(50% 140% at 0% 100%, rgb(18 128 104 / 0.35), transparent 70%),
+      rgb(var(--c-panel));
+  }
+  .rail { background: linear-gradient(180deg, rgb(46 40 92), rgb(24 20 50)); }
+
+  .company-tile {
+    @apply inline-flex shrink-0 select-none items-center justify-center font-semibold;
+    background: hsl(var(--hue) 78% 93%);
+    color: hsl(var(--hue) 58% 32%);
+  }
+  .dark .company-tile { background: hsl(var(--hue) 34% 25%); color: hsl(var(--hue) 78% 82%); }
 
   .field {
     @apply h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 hover:border-ink-3 focus:border-brand;

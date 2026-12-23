@@ -6,7 +6,7 @@ import { NAV_ITEMS } from './navItems';
 /** Desktop menu: a narrow dark strip that leaves the width to the work. */
 export default function Rail() {
   return (
-    <div className="flex h-full flex-col items-center bg-panel text-white">
+    <div className="flex h-full flex-col items-center rail text-white">
       <NavLink to="/command" aria-label="Nova CRM ไปหน้าวันนี้" className="flex h-14 w-full shrink-0 items-center justify-center focus-visible:outline-white">
         <Logo size={30} />
       </NavLink>

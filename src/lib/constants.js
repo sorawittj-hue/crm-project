@@ -20,7 +20,7 @@ export const STAGE_LABELS = STAGES.reduce((acc, s) => {
   return acc;
 }, {});
 
-// One hue that deepens as a deal gets closer to closing (tokens in index.css)
+// Warms up as a deal gets closer to closing (tokens in index.css)
 export const STAGE_COLORS = Object.fromEntries(
   STAGE_IDS.map((id) => [id, `rgb(var(--c-stage-${id}))`]),
 );
