@@ -1,115 +1,69 @@
-import { supabase } from '../utils/supabase';
-import { getLocalDeals, getLocalCustomers, getLocalActivities, endLocalTrial, isLocalTrialActive } from './localDb';
+import { addActivity } from '../services/apiActivities';
+import { createCustomer } from '../services/apiCustomers';
+import { addDeal } from '../services/apiDeals';
+import { mockActivities, mockCustomers, mockDeals } from './mockData';
+import { endLocalTrial, getLocalActivities, getLocalCustomers, getLocalDeals, isLocalTrialActive } from './localDb';
+
+const SAMPLE_IDS = new Set([...mockCustomers, ...mockDeals, ...mockActivities].map((r) => r.id));
+const ownRecords = (records) => records.filter((r) => !SAMPLE_IDS.has(r.id));
 
 /**
- * Migrates all local Sandbox data to Supabase cloud for a newly registered user.
- * Handles ID remapping (local string IDs → Supabase UUIDs) and reports progress.
- *
- * @param {string} userId - The authenticated Supabase user ID
- * @param {Function} onProgress - Optional callback: ({ step, total, label, migrated }) => void
- * @returns {{ success: boolean, migrated: object, errors: Array }}
+ * What the visitor added while trying the app. The sample companies the trial
+ * starts with are left out, so they never end up in a real account.
  */
-export const migrateLocalToSupabase = async (userId, onProgress = null) => {
-  if (!userId || !isLocalTrialActive()) {
-    return { success: false, message: 'No active local trial or missing user ID', migrated: {} };
-  }
+export function ownTrialData() {
+  return {
+    customers: ownRecords(getLocalCustomers()),
+    deals: ownRecords(getLocalDeals()),
+    activities: ownRecords(getLocalActivities()),
+  };
+}
 
-  const report = {
-    success: false,
-    migrated: { customers: 0, deals: 0, activities: 0 },
-    errors: [],
+let running = null;
+
+async function migrate() {
+  const { customers, deals, activities } = ownTrialData();
+  const customerIds = new Map();
+  const dealIds = new Map();
+  const moved = { customers: 0, deals: 0, activities: 0, failed: 0 };
+
+  const save = async (kind, work) => {
+    try {
+      const row = await work();
+      moved[kind] += 1;
+      return row;
+    } catch (error) {
+      console.error(`Trial ${kind} record was not moved:`, error);
+      moved.failed += 1;
+      return null;
+    }
   };
 
-  const notify = (step, total, label, migrated = {}) => {
-    if (typeof onProgress === 'function') {
-      onProgress({ step, total, label, migrated });
-    }
-  };
-
-  try {
-    const customers = getLocalCustomers();
-    const deals = getLocalDeals();
-    const activities = getLocalActivities();
-
-    const TOTAL_STEPS = 3;
-
-    const stripManagedFields = (record) => {
-      const clean = { ...record };
-      delete clean.id;
-      delete clean.created_at;
-      delete clean.updated_at;
-      return clean;
-    };
-
-    // ── Step 1: Customers ──────────────────────────────────────────────────
-    notify(1, TOTAL_STEPS, `กำลังย้ายข้อมูลลูกค้า (${customers.length} รายการ)...`);
-    const customerIdMap = {};
-
-    for (const c of customers) {
-      const oldId = c.id;
-      const payload = { ...stripManagedFields(c), owner_id: userId };
-
-      const { data, error } = await supabase.from('customers').insert(payload).select('id').single();
-      if (!error && data) {
-        customerIdMap[oldId] = data.id;
-        report.migrated.customers++;
-      } else if (error) {
-        report.errors.push({ entity: 'customer', id: oldId, error: error.message });
-      }
-    }
-
-    // ── Step 2: Deals ─────────────────────────────────────────────────────
-    notify(2, TOTAL_STEPS, `กำลังย้ายดีล (${deals.length} รายการ)...`, { customers: report.migrated.customers });
-    const dealIdMap = {};
-
-    for (const d of deals) {
-      const oldId = d.id;
-      const payload = {
-        ...stripManagedFields(d),
-        owner_id: userId,
-        customer_id: d.customer_id ? (customerIdMap[d.customer_id] ?? null) : null,
-      };
-
-      const { data, error } = await supabase.from('deals').insert(payload).select('id').single();
-      if (!error && data) {
-        dealIdMap[oldId] = data.id;
-        report.migrated.deals++;
-      } else if (error) {
-        report.errors.push({ entity: 'deal', id: oldId, error: error.message });
-      }
-    }
-
-    // ── Step 3: Activities ────────────────────────────────────────────────
-    notify(3, TOTAL_STEPS, `กำลังย้ายกิจกรรม (${activities.length} รายการ)...`, {
-      customers: report.migrated.customers,
-      deals: report.migrated.deals,
-    });
-
-    for (const a of activities) {
-      const payload = {
-        ...stripManagedFields(a),
-        owner_id: userId,
-        deal_id: a.deal_id ? (dealIdMap[a.deal_id] ?? null) : null,
-      };
-
-      const { error } = await supabase.from('activities').insert(payload);
-      if (!error) {
-        report.migrated.activities++;
-      } else {
-        report.errors.push({ entity: 'activity', id: a.id, error: error.message });
-      }
-    }
-
-    // ── Cleanup ───────────────────────────────────────────────────────────
-    endLocalTrial();
-    report.success = true;
-
-    notify(TOTAL_STEPS, TOTAL_STEPS, 'ย้ายข้อมูลสำเร็จ!', report.migrated);
-    return report;
-
-  } catch (err) {
-    console.error('[Migration] Failed:', err);
-    report.errors.push({ entity: 'system', error: err.message });
-    return report;
+  // Oldest first, so the newest record is also the newest in the account
+  for (const c of [...customers].reverse()) {
+    const row = await save('customers', () => createCustomer(c));
+    if (row) customerIds.set(c.id, row.id);
   }
-};
+  for (const d of [...deals].reverse()) {
+    const row = await save('deals', () => addDeal({ ...d, assigned_to: undefined, customer_id: customerIds.get(d.customer_id) || null }));
+    if (row) dealIds.set(d.id, row.id);
+  }
+  for (const a of [...activities].reverse()) {
+    // An activity on a sample deal has nothing to belong to in the account
+    if (a.deal_id && !dealIds.has(a.deal_id)) continue;
+    await save('activities', () => addActivity({ ...a, created_by: undefined, deal_id: dealIds.get(a.deal_id) || null, customer_id: customerIds.get(a.customer_id) || null }));
+  }
+
+  endLocalTrial();
+  return moved;
+}
+
+/**
+ * Moves the visitor's own trial data into the signed-in account, then ends the trial.
+ * Needs a session. Calls made while one is running share it, so nothing is saved twice.
+ */
+export function moveTrialToAccount() {
+  if (!isLocalTrialActive()) return Promise.resolve(null);
+  running ??= migrate().finally(() => { running = null; });
+  return running;
+}

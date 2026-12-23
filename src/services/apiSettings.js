@@ -41,7 +41,7 @@ async function safeUpsertSettings(initialPayload) {
 
     if (!isMissingColumnError(error)) {
       console.error('Unable to update app settings:', error);
-      throw new Error('Settings could not be updated: ' + error.message);
+      throw new Error('บันทึกการตั้งค่าไม่ได้: ' + error.message);
     }
 
     const nextPayload = removeMissingColumn(payload, error);
@@ -79,7 +79,7 @@ export async function fetchAppSettings() {
     }
 
     console.error('Unable to load app settings:', error);
-    throw new Error('Settings could not be loaded');
+    throw new Error('โหลดการตั้งค่าไม่ได้');
   }
 
   if (!data) {
@@ -92,21 +92,35 @@ export async function fetchAppSettings() {
   return { ...DEFAULTS, ...data };
 }
 
+// How each setting is cleaned before saving. Only the ones in `updates` are written,
+// so saving one section never resets another.
+const CLEAN = {
+  monthly_target: (v) => Number(v) || DEFAULT_MONTHLY_TARGET,
+  leader_target: (v) => Number(v) || 0,
+  member_target: (v) => Number(v) || DEFAULT_MEMBER_TARGET,
+  company_name: (v) => v ?? '',
+  company_industry: (v) => v ?? '',
+  currency: (v) => v || 'THB',
+  fiscal_month_start: (v) => Number(v) || 1,
+  timezone: (v) => v || 'Asia/Bangkok',
+  integrations: (v) => v ?? {},
+  disable_ai: (v) => Boolean(v),
+};
+
+export function cleanSettings(updates) {
+  return Object.fromEntries(
+    Object.keys(CLEAN)
+      .filter((key) => updates[key] !== undefined)
+      .map((key) => [key, CLEAN[key](updates[key])])
+  );
+}
+
 export async function updateAppSettings(updates) {
   const userId = await getRequiredUserId();
   const payload = {
     id: userId,
     owner_id: userId,
-    monthly_target: Number(updates.monthly_target) || DEFAULT_MONTHLY_TARGET,
-    leader_target: Number(updates.leader_target) || 0,
-    member_target: Number(updates.member_target) || DEFAULT_MEMBER_TARGET,
-    company_name: updates.company_name ?? '',
-    company_industry: updates.company_industry ?? '',
-    currency: updates.currency || 'THB',
-    fiscal_month_start: Number(updates.fiscal_month_start) || 1,
-    timezone: updates.timezone || 'Asia/Bangkok',
-    integrations: updates.integrations,
-    disable_ai: updates.disable_ai ?? false,
+    ...cleanSettings(updates),
     updated_at: new Date().toISOString(),
   };
 

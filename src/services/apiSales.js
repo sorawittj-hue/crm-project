@@ -20,7 +20,7 @@ export async function fetchMonthlySales(year) {
     console.error('Error fetching monthly sales:', error);
     // Silent fail if table doesn't exist yet for seamless transition
     if (error.message?.includes('does not exist')) return [];
-    throw new Error('Failed to load monthly sales: ' + error.message);
+    throw new Error('โหลดยอดขายไม่ได้: ' + error.message);
   }
 }
 
@@ -48,6 +48,6 @@ export async function upsertMonthlySale({ year, month, amount }) {
     return data;
   } catch (error) {
     console.error('Error upserting monthly sale:', error);
-    throw new Error('Failed to save monthly sale: ' + error.message);
+    throw new Error('บันทึกยอดขายไม่ได้: ' + error.message);
   }
 }

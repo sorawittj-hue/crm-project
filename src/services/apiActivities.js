@@ -33,7 +33,7 @@ export async function fetchActivitiesByDeal(dealId) {
     }
 
     console.error('Error fetching activities:', error);
-    throw new Error('Failed to fetch activities for deal: ' + error.message);
+    throw new Error('โหลดประวัติดีลไม่ได้: ' + error.message);
   }
 }
 
@@ -47,7 +47,7 @@ export async function fetchActivities() {
       .from('activities')
       .select('*')
       .order('created_at', { ascending: false })
-      .limit(100);
+      .limit(1000);
 
     if (error) throw error;
     return filterRowsByOwner('activities', data, userId);
@@ -57,13 +57,13 @@ export async function fetchActivities() {
         .from('activities')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(100);
+        .limit(1000);
 
       if (!legacyError) return data || [];
     }
 
     console.error('Error fetching activities:', error);
-    throw new Error('Failed to fetch activities: ' + error.message);
+    throw new Error('โหลดกิจกรรมไม่ได้: ' + error.message);
   }
 }
 
@@ -73,7 +73,7 @@ export async function fetchActivities() {
 export async function addActivity(activityData) {
   try {
     if (!activityData.type || !activityData.title) {
-      throw new Error('Activity type and title are required');
+      throw new Error('กรุณาระบุประเภทและหัวข้อกิจกรรม');
     }
 
     const userId = await getRequiredUserId();
@@ -109,7 +109,7 @@ export async function addActivity(activityData) {
     return payload;
   } catch (error) {
     console.error('Error creating activity:', error);
-    throw new Error('Failed to create activity: ' + error.message);
+    throw new Error('บันทึกกิจกรรมไม่ได้: ' + error.message);
   }
 }
 
@@ -137,7 +137,7 @@ export async function deleteActivity(id) {
     }
 
     console.error('Error deleting activity:', error);
-    throw new Error('Failed to delete activity: ' + error.message);
+    throw new Error('ลบกิจกรรมไม่ได้: ' + error.message);
   }
 }
 
@@ -167,6 +167,6 @@ export async function updateActivity(id, updates) {
     }
 
     console.error('Error updating activity:', error);
-    throw new Error('Failed to update activity: ' + error.message);
+    throw new Error('แก้ไขกิจกรรมไม่ได้: ' + error.message);
   }
 }

@@ -7,14 +7,7 @@
 // up again as unread, while the previous card is cleaned up as resolved
 // (see getResolvedNotificationIds / useProactiveEngine).
 
-const STAGE_LABEL = {
-  lead: 'ลีด',
-  contact: 'ติดต่อแล้ว',
-  proposal: 'เสนอราคา',
-  negotiation: 'กำลังปิด',
-  won: 'ปิดสำเร็จ',
-  lost: 'เสียดีล',
-};
+import { STAGE_LABELS } from '../lib/constants';
 
 const PRIORITY_RANK = { low: 1, medium: 2, high: 3, critical: 4 };
 
@@ -134,7 +127,7 @@ export function buildDealNotification(deal, signals, userId) {
     ? AT_RISK_PREFIX[top.priority] || AT_RISK_PREFIX.medium
     : TITLE_PREFIX[top.type];
   const ordered = [top, ...signals.filter((s) => s !== top)];
-  const stageLabel = STAGE_LABEL[deal.stage] || deal.stage;
+  const stageLabel = STAGE_LABELS[deal.stage] || deal.stage;
 
   return {
     notification_key: `deal_${deal.id}_${top.priority}`,
@@ -215,7 +208,7 @@ export function generateNotifications({
           user_id: userId,
           type: 'monthly_goal_at_risk',
           priority: progress < 0.3 ? 'critical' : 'high',
-          title: '📊 เป้าเดือนนี้เสี่ยงไม่ถึง',
+          title: 'เป้าเดือนนี้เสี่ยงไม่ถึง',
           message: `ทำได้ ${Math.round(progress * 100)}% จากเป้า ${fmt(monthlyTarget)} — เหลือ ${daysInMonth - daysPassed} วัน`,
           related_deal_id: null,
         });

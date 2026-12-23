@@ -48,7 +48,8 @@ export function useAddActivity() {
   const { isGuestAccount } = useSubscription();
 
   return useMutation({
-    mutationFn: async (newActivity) => {
+    // `silent` skips the toast when the caller reports the result itself
+    mutationFn: async ({ silent, ...newActivity }) => { // eslint-disable-line no-unused-vars
       if (isGuestAccount) {
         await new Promise(resolve => setTimeout(resolve, 300));
         return addLocalActivity(newActivity);
@@ -69,10 +70,10 @@ export function useAddActivity() {
           );
         });
       }
-      toast.success('Activity logged successfully');
+      if (!variables.silent) toast.success('บันทึกกิจกรรมแล้ว');
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to log activity');
+      toast.error(error.message || 'บันทึกกิจกรรมไม่สำเร็จ');
     },
   });
 }
@@ -93,10 +94,10 @@ export function useDeleteActivity() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['activities'] });
-      toast.success('Activity deleted');
+      toast.success('ลบกิจกรรมแล้ว');
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to delete activity');
+      toast.error(error.message || 'ลบกิจกรรมไม่ได้');
     },
   });
 }
@@ -119,10 +120,10 @@ export function useUpdateActivity() {
       if (variables.updates.deal_id || variables.deal_id) {
         queryClient.invalidateQueries({ queryKey: ['activities', 'deal', variables.updates.deal_id || variables.deal_id] });
       }
-      toast.success('Activity updated');
+      if (!variables.silent) toast.success('อัปเดตกิจกรรมแล้ว');
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update activity');
+      toast.error(error.message || 'อัปเดตกิจกรรมไม่สำเร็จ');
     },
   });
 }

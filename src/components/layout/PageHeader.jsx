@@ -1,58 +1,20 @@
-import { motion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
-export default function PageHeader({
-  icon: Icon,
-  title,
-  description,
-  badge,
-  breadcrumb,
-  rightContent,
-  children,
-  className,
-}) {
+export default function PageHeader({ title, description, badge, breadcrumb, rightContent, children, className }) {
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className={cn(
-        'crm-page-header relative mb-6 border-b border-[#E6E3DA] pb-5 dark:border-white/10',
-        className,
-      )}
-    >
-      <div className="relative z-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-        <div className="flex min-w-0 items-center gap-4">
-          {Icon && (
-            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white bg-[#222326] text-[#FACC15] shadow-[0_6px_16px_-4px_rgba(24,24,26,0.2)] dark:border-white/10 dark:bg-[#FACC15] dark:text-[#18181A]">
-              <Icon size={20} strokeWidth={2.2} />
-            </div>
-          )}
-
-          <div>
-            {breadcrumb && <div className="mb-1">{breadcrumb}</div>}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl md:text-[28px] font-bold tracking-tight text-zinc-900 dark:text-white">
-                {title}
-              </h1>
-              {badge}
-            </div>
-            {description && (
-              <div className="mt-1 text-xs md:text-sm font-medium text-zinc-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
-                {description}
-              </div>
-            )}
+    <header className={cn('mb-5', className)}>
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="min-w-0">
+          {breadcrumb && <div className="mb-1">{breadcrumb}</div>}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[22px] font-semibold leading-tight text-ink">{title}</h1>
+            {badge}
           </div>
+          {description && <div className="mt-0.5 max-w-2xl text-[13px] text-ink-3">{description}</div>}
         </div>
-
         {rightContent && <div className="w-full shrink-0 md:w-auto">{rightContent}</div>}
       </div>
-
-      {children && (
-        <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2 border-t border-[#EAE6E1] dark:border-white/[0.08] pt-3 md:flex-wrap">
-          {children}
-        </div>
-      )}
-    </motion.header>
+      {children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>}
+    </header>
   );
 }

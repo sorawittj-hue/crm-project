@@ -1,166 +1,119 @@
-import { useState, useRef } from 'react';
-import { Upload, AlertCircle, CheckCircle2, FileText, Sliders } from 'lucide-react';
+import { useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Type } from '@google/genai';
-import { Button } from '../ui/Button';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { FileText, Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { callGeminiAPI } from '../../services/ai';
+import { Button } from '../ui/Button';
+import DealDraftReview from './DealDraftReview';
 
-// Configure the worker explicitly for Vite
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
-const PDFImporter = ({ onDataExtracted }) => {
-    const [isDragging, setIsDragging] = useState(false);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [error, setError] = useState(null);
-    const [success, setSuccess] = useState(false);
-    const fileInputRef = useRef(null);
-
-    const extractTextFromPDF = async (file) => {
-        try {
-            const arrayBuffer = await file.arrayBuffer();
-            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-            let fullText = '';
-            for (let i = 1; i <= pdf.numPages; i++) {
-                const page = await pdf.getPage(i);
-                const textContent = await page.getTextContent();
-                const pageText = textContent.items.map(item => item.str).join(' ');
-                fullText += pageText + '\n';
-            }
-            return fullText;
-        } catch (err) {
-            console.error("PDF Extraction Error:", err);
-            throw new Error("Cannot extract text from this PDF file.");
-        }
-    };
-
-    const processFiles = async (fileList) => {
-        if (!fileList || fileList.length === 0) return;
-        const validFiles = Array.from(fileList).filter(f => f.type === 'application/pdf');
-        if (validFiles.length === 0) {
-            setError("Please upload valid PDF files.");
-            return;
-        }
-
-        setIsProcessing(true);
-        setError(null);
-        setSuccess(false);
-
-        try {
-            const extractedDeals = [];
-
-            for (const file of validFiles) {
-                const text = await extractTextFromPDF(file);
-                
-                const prompt = `Extract the following details from this quote/proposal PDF text:
-                - company: The name of the client company or target enterprise.
-                - contact: The name of the contact person or reference.
-                - value: The total numeric value/amount of the quote.
-                - title: A short descriptive title for the deal based on the context (e.g. 'Server Upgrade for X').
-
-                PDF Text:
-                ${text}`;
-
-                const schema = {
-                    type: Type.OBJECT,
-                    properties: {
-                        company: { type: Type.STRING },
-                        contact: { type: Type.STRING },
-                        value: { type: Type.NUMBER },
-                        title: { type: Type.STRING }
-                    },
-                    required: ["company", "contact", "value", "title"]
-                };
-
-                const result = await callGeminiAPI(prompt, schema);
-                if (result?.disabled) {
-                    throw new Error("ฟีเจอร์ AI ปิดใช้งานชั่วคราว — จะกลับมาเร็วๆนี้");
-                }
-                if (!result) {
-                    throw new Error("Failed to analyze PDF with AI.");
-                }
-
-                extractedDeals.push({
-                    contact: result.contact || "Direct Inquiry",
-                    company: result.company || "Unknown Enterprise",
-                    value: result.value || 0,
-                    title: result.title || `Procurement: ${result.company || "Unknown"}`,
-                    probability: 50,
-                    sourceFilename: file.name,
-                    stage: 'proposal'
-                });
-            }
-
-            setSuccess(true);
-            setIsProcessing(false);
-            setTimeout(() => {
-                onDataExtracted(extractedDeals);
-                setSuccess(false);
-            }, 1500);
-        } catch (err) {
-            console.error("Extraction error:", err);
-            setError(err.message || "Diagnostic error during AI extraction.");
-            setIsProcessing(false);
-        }
-    };
-
-    return (
-        <div className="relative">
-            <div
-                className={cn(
-                    "min-h-[300px] border-2 border-dashed rounded-[2rem] transition-all flex flex-col items-center justify-center p-8 text-center",
-                    isDragging ? "bg-primary/5 border-primary scale-[0.98]" : "bg-slate-50/50 border-slate-200",
-                    isProcessing && "pointer-events-none opacity-60"
-                )}
-                onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => { e.preventDefault(); setIsDragging(false); processFiles(e.dataTransfer.files); }}
-            >
-                <input type="file" accept="application/pdf" className="hidden" multiple ref={fileInputRef} onChange={(e) => processFiles(e.target.files)} />
-
-                <AnimatePresence mode="wait">
-                    {isProcessing ? (
-                        <motion.div key="proc" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-                            <div className="w-12 h-12 border-4 border-slate-900/20 border-t-slate-900 rounded-full animate-spin mx-auto" />
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-900 animate-pulse">Running AI Extraction...</p>
-                        </motion.div>
-                    ) : success ? (
-                        <motion.div key="succ" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
-                            <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto"><CheckCircle2 size={32} className="text-emerald-500" /></div>
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600">Extraction Complete</p>
-                        </motion.div>
-                    ) : (
-                        <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-                            <div className="w-20 h-20 rounded-[2rem] bg-white border border-slate-100 flex items-center justify-center mx-auto shadow-sm group-hover:scale-110 transition-transform">
-                                <FileText size={40} className="text-slate-300" />
-                            </div>
-                            <div className="space-y-2">
-                                <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">AI Importer</h3>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest max-w-[250px] mx-auto">
-                                    Drop your quote PDFs here for automatic AI synchronization.
-                                </p>
-                            </div>
-                            <Button onClick={() => fileInputRef.current?.click()} className="rounded-full px-10 h-14 shadow-lg shadow-slate-900/10 bg-slate-900 text-white font-black text-xs uppercase tracking-widest">
-                                <Upload size={18} className="mr-2" /> Sync Asset
-                            </Button>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                {error && (
-                    <div className="mt-8 p-4 bg-rose-50 border border-rose-100 text-rose-500 rounded-2xl text-[10px] font-bold uppercase tracking-widest flex items-center gap-3">
-                        <AlertCircle size={16} /> {error}
-                    </div>
-                )}
-            </div>
-            
-            <div className="mt-6 flex items-center justify-center gap-2">
-               <Sliders size={12} className="text-slate-400" />
-               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Gemini Proxy Endpoint: ACTIVE</p>
-            </div>
-        </div>
-    );
+const SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    company: { type: 'STRING', description: 'บริษัทลูกค้าที่ได้รับใบเสนอราคา' },
+    contact: { type: 'STRING', description: 'ชื่อผู้ติดต่อของลูกค้า ว่างได้' },
+    value: { type: 'NUMBER', description: 'ยอดรวมทั้งใบ' },
+    title: { type: 'STRING', description: 'ชื่อสั้น ๆ บอกว่าขายอะไร' },
+  },
+  required: ['company', 'value', 'title'],
 };
 
-export default PDFImporter;
+async function readText(file) {
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i += 1) {
+    const content = await (await pdf.getPage(i)).getTextContent();
+    pages.push(content.items.map((item) => item.str).join(' '));
+  }
+  return pages.join('\n').trim();
+}
+
+async function readQuote(file) {
+  let text;
+  try {
+    text = await readText(file);
+  } catch {
+    throw new Error(`เปิด ${file.name} ไม่ได้ ไฟล์อาจเสียหรือมีรหัสผ่าน`);
+  }
+  if (!text) throw new Error(`${file.name} เป็นภาพสแกน ระบบอ่านได้เฉพาะ PDF ที่มีตัวหนังสือ`);
+  const result = await callGeminiAPI(`อ่านใบเสนอราคานี้แล้วดึงข้อมูลออกมา ใช้เฉพาะสิ่งที่อยู่ในเอกสาร\n\n${text}`, SCHEMA);
+  if (result?.disabled) throw new Error('AI ปิดอยู่ เปิดได้ในหน้าตั้งค่า');
+  if (!result?.company && !result?.title) throw new Error('AI ยังอ่านไฟล์ไม่ได้ตอนนี้ ลองใหม่อีกครั้ง');
+  return {
+    key: `${file.name}-${file.size}`,
+    source: file.name,
+    company: result.company || '',
+    title: result.title || '',
+    contact: result.contact || '',
+    value: result.value || '',
+    expected_close_date: '',
+    stage: 'proposal',
+  };
+}
+
+/** Drop quote PDFs, let AI read them, check the result, then save. */
+export default function PDFImporter({ onSave }) {
+  const inputRef = useRef(null);
+  const [dragging, setDragging] = useState(false);
+  const [progress, setProgress] = useState(null);
+  const [drafts, setDrafts] = useState(null);
+  const [error, setError] = useState('');
+
+  const read = async (list) => {
+    const files = Array.from(list || []).filter((f) => f.type === 'application/pdf');
+    if (!files.length) return setError('เลือกไฟล์ PDF');
+    setError('');
+    const found = [];
+    const failed = [];
+    for (const [i, file] of files.entries()) {
+      setProgress(`กำลังอ่าน ${file.name} (${i + 1}/${files.length})`);
+      try {
+        found.push(await readQuote(file));
+      } catch (err) {
+        failed.push(err.message);
+      }
+    }
+    setProgress(null);
+    if (failed.length) setError(failed.join(' · '));
+    if (found.length) setDrafts(found);
+    return undefined;
+  };
+
+  const problem = error && <p role="alert" className="mt-4 text-[13px] text-bad">{error}</p>;
+  if (drafts) {
+    return (
+      <>
+        {problem}
+        <DealDraftReview
+          drafts={drafts}
+          onRestart={() => { setDrafts(null); setError(''); }}
+          onSave={onSave}
+        />
+      </>
+    );
+  }
+  return (
+    <>
+      <div
+        className={cn('mt-5 grid min-h-[220px] place-items-center rounded-xl border-2 border-dashed p-6 text-center', dragging ? 'border-brand bg-brand-soft' : 'border-line-strong')}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); if (!progress) read(e.dataTransfer.files); }}
+      >
+        <input ref={inputRef} type="file" accept="application/pdf" multiple className="hidden" aria-label="ไฟล์ใบเสนอราคา" onChange={(e) => { read(e.target.files); e.target.value = ''; }} />
+        {progress ? (
+          <p className="flex items-center gap-2 text-sm text-ink-2"><Loader2 size={18} className="animate-spin" /> {progress}</p>
+        ) : (
+          <div>
+            <FileText size={28} className="mx-auto text-ink-3" />
+            <p className="mt-3 text-sm text-ink">ลากใบเสนอราคา PDF มาวาง ได้หลายไฟล์</p>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => inputRef.current?.click()}>เลือกไฟล์</Button>
+          </div>
+        )}
+      </div>
+      {problem}
+    </>
+  );
+}

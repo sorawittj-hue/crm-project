@@ -103,6 +103,12 @@ export async function callGeminiAPI(prompt, schema = null) {
   }
 }
 
+/** The words in an AI reply, whichever shape callGeminiAPI returned. Empty when there are none. */
+export function aiText(result) {
+  if (typeof result === 'string') return result.trim();
+  return typeof result?.text === 'string' ? result.text.trim() : '';
+}
+
 /**
  * Extract deal information from transcribed voice text.
  */

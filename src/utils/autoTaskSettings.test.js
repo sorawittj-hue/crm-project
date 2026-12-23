@@ -33,7 +33,7 @@ describe('auto task settings', () => {
     const task = buildAutoTaskForStage('d1', 'won', DEFAULT_AUTO_TASK_SETTINGS, now);
     const at = new Date(task.scheduled_at);
     expect(task).toMatchObject({ deal_id: 'd1', type: 'task' });
-    expect(task.title).toContain('Invoice');
+    expect(task.title).toContain('ใบแจ้งหนี้');
     expect([at.getDate(), at.getHours()]).toEqual([13, 9]);
   });
 

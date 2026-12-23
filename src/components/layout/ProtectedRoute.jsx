@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { isLocalTrialActive } from '../../lib/localDb';
 
@@ -13,9 +14,8 @@ export default function ProtectedRoute({ children }) {
   // Show loading state while checking auth
   if (loading) {
     return (
-      <div style={styles.loadingContainer}>
-        <div className="protected-route-spinner" />
-        <p style={styles.loadingText}>กำลังตรวจสอบการเข้าสู่ระบบ...</p>
+      <div className="flex min-h-dvh items-center justify-center bg-canvas" role="status" aria-label="กำลังโหลด">
+        <Loader2 size={22} className="animate-spin text-ink-3" />
       </div>
     );
   }
@@ -29,19 +29,3 @@ export default function ProtectedRoute({ children }) {
   // If authenticated, render the children (protected content)
   return children;
 }
-
-const styles = {
-  loadingContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '100vh',
-    backgroundColor: '#f5f5f5',
-  },
-  loadingText: {
-    marginTop: '16px',
-    color: '#666',
-    fontSize: '14px',
-  },
-};

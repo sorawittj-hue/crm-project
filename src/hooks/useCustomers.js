@@ -119,7 +119,7 @@ export function useCreateCustomer() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['customers'] });
-      toast.success('เพิ่มลูกค้าสำเร็จ');
+      toast.success('เพิ่มลูกค้าแล้ว');
     },
     onError: (error, _, context) => {
       if (context?.previousCustomersQueries) {
@@ -127,7 +127,7 @@ export function useCreateCustomer() {
           queryClient.setQueryData(queryKey, oldData);
         });
       }
-      toast.error(error.message || 'Failed to create customer');
+      toast.error(error.message || 'เพิ่มลูกค้าไม่ได้');
     },
   });
 }
@@ -170,7 +170,7 @@ export function useUpdateCustomer() {
           return old.map(c => c.id === variables.id ? { ...c, ...variables } : c);
         });
       }
-      toast.success('อัปเดตลูกค้าสำเร็จ');
+      toast.success('บันทึกแล้ว');
     },
     onError: (error, _, context) => {
       if (context?.previousCustomersQueries) {
@@ -178,12 +178,12 @@ export function useUpdateCustomer() {
           queryClient.setQueryData(queryKey, oldData);
         });
       }
-      toast.error(error.message || 'Failed to update customer');
+      toast.error(error.message || 'บันทึกลูกค้าไม่ได้');
     },
   });
 }
 
-export function useDeleteCustomer() {
+export function useDeleteCustomer({ quiet = false } = {}) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const { isGuestAccount } = useSubscription();
@@ -210,7 +210,7 @@ export function useDeleteCustomer() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['customers'] });
-      toast.success('ลบลูกค้าสำเร็จ');
+      if (!quiet) toast.success('ลบลูกค้าแล้ว');
     },
     onError: (error, _, context) => {
       if (context?.previousCustomersQueries) {
@@ -218,7 +218,7 @@ export function useDeleteCustomer() {
           queryClient.setQueryData(queryKey, oldData);
         });
       }
-      toast.error(error.message || 'Failed to delete customer');
+      toast.error(error.message || 'ลบลูกค้าไม่ได้');
     },
   });
 }

@@ -32,7 +32,7 @@ export async function dispatchNotification(eventType, data) {
 
     if (!response.ok) {
       const err = await response.json();
-      throw new Error(err.error || 'Failed to dispatch integration on server');
+      throw new Error(err.error || 'ส่งข้อความไม่สำเร็จ');
     }
     
     console.log(`[Integration] Successfully dispatched event ${eventType} to server API`);

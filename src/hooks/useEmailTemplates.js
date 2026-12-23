@@ -18,9 +18,9 @@ export function useAddEmailTemplate() {
     mutationFn: addEmailTemplate,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['email_templates'] });
-      toast.success('เพิ่ม template สำเร็จ');
+      toast.success('เพิ่มแม่แบบแล้ว');
     },
-    onError: () => toast.error('ไม่สามารถเพิ่ม template ได้'),
+    onError: () => toast.error('เพิ่มแม่แบบไม่สำเร็จ'),
   });
 }
 
@@ -31,9 +31,9 @@ export function useUpdateEmailTemplate() {
     mutationFn: updateEmailTemplate,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['email_templates'] });
-      toast.success('อัปเดต template สำเร็จ');
+      toast.success('บันทึกแม่แบบแล้ว');
     },
-    onError: () => toast.error('ไม่สามารถอัปเดต template ได้'),
+    onError: () => toast.error('บันทึกแม่แบบไม่สำเร็จ'),
   });
 }
 
@@ -44,8 +44,8 @@ export function useDeleteEmailTemplate() {
     mutationFn: deleteEmailTemplate,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['email_templates'] });
-      toast.success('ลบ template สำเร็จ');
+      toast.success('ลบแม่แบบแล้ว');
     },
-    onError: () => toast.error('ไม่สามารถลบ template ได้'),
+    onError: () => toast.error('ลบแม่แบบไม่สำเร็จ'),
   });
 }

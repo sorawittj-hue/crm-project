@@ -65,11 +65,8 @@ function DialogContent({ className = '', children, showCloseButton = true, ...pr
         <motion.div
           {...overlayMotion}
           aria-hidden="true"
-          className="fixed inset-0 z-[100] overflow-hidden bg-[#18181A]/55 backdrop-blur-sm"
-        >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_8%,rgba(250,204,21,0.18),transparent_48%)]" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_90%,rgba(253,224,71,0.10),transparent_38%)]" />
-        </motion.div>
+          className="fixed inset-0 z-[100] bg-black/45"
+        />
       </DialogPrimitive.Overlay>
 
       <DialogPrimitive.Content
@@ -89,26 +86,20 @@ function DialogContent({ className = '', children, showCloseButton = true, ...pr
         >
           <div
             className={cn(
-              'relative isolate w-full overflow-hidden border border-white/80 bg-[#FAF9F5]/95 backdrop-blur-2xl text-[#18181A] shadow-[0_32px_100px_rgba(24,24,26,0.24),0_8px_30px_rgba(250,204,21,0.12)] dark:border-white/10 dark:bg-[#1A1B1F] dark:text-white dark:shadow-[0_32px_100px_rgba(0,0,0,0.62)]',
-              placement === 'right' ? 'h-dvh max-h-none max-w-xl rounded-l-3xl rounded-r-none' : 'max-h-[90dvh] max-w-lg rounded-[28px]',
+              'relative isolate w-full border border-line bg-surface text-ink shadow-pop',
+              placement === 'right'
+                ? 'h-dvh max-h-none max-w-xl overflow-hidden rounded-l-2xl rounded-r-none border-y-0 border-r-0'
+                : 'max-h-[90dvh] max-w-lg overflow-y-auto rounded-2xl',
               dialogClassName,
               className
             )}
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#FACC15]/80 to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-24 z-0 h-48 w-48 rounded-full bg-[#FACC15]/16 blur-3xl dark:bg-[#FACC15]/12"
-            />
-            <div className="relative z-[1]">{children}</div>
+            <div className={cn('relative z-[1]', placement === 'right' && 'h-full')}>{children}</div>
             {showCloseButton && (
               <DialogPrimitive.Close asChild>
                 <button
                   type="button"
-                  className="absolute right-3 top-3 z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E3DA] bg-white text-[#78756E] shadow-sm transition-colors hover:border-[#FACC15] hover:bg-[#FEF9C3] hover:text-[#18181A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15] dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+                  className="icon-btn absolute right-3 top-3 z-30"
                   aria-label="ปิดหน้าต่าง"
                 >
                   <X className="h-4 w-4" />
@@ -128,14 +119,14 @@ const DialogHeader = ({ className, ...props }) => (
 
 const DialogTitle = ({ className, ...props }) => (
   <DialogPrimitive.Title
-    className={cn('text-xl font-bold tracking-tight text-slate-900 dark:text-white', className)}
+    className={cn('text-lg font-semibold text-ink', className)}
     {...props}
   />
 );
 
 const DialogDescription = ({ className, ...props }) => (
   <DialogPrimitive.Description
-    className={cn('text-sm font-medium leading-relaxed text-slate-500 dark:text-slate-400', className)}
+    className={cn('text-sm text-ink-3', className)}
     {...props}
   />
 );

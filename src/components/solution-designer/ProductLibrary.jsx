@@ -25,11 +25,11 @@ const ProductLibrary = () => {
             {/* Search & Filter */}
             <div className="flex gap-2">
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-2.5 text-gray-400" size={16} />
+                    <Search className="absolute left-3 top-2.5 text-ink-3" size={16} />
                     <input
                         type="text"
                         placeholder="Search..."
-                        className="w-full pl-9 pr-3 py-2 bg-gray-50 dark:bg-gray-800 rounded-xl border-none focus:ring-2 focus:ring-accent text-sm"
+                        className="w-full pl-9 pr-3 py-2 bg-sunken rounded-xl border-none focus:ring-2 focus:ring-brand text-sm"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -42,8 +42,8 @@ const ProductLibrary = () => {
                         key={c}
                         onClick={() => setFilter(c)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${filter === c
-                            ? 'bg-accent text-white shadow-clay-sm'
-                            : 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200'
+                            ? 'bg-brand text-white'
+                            : 'bg-sunken text-ink-3 hover:bg-line'
                             }`}
                     >
                         {c}
@@ -58,21 +58,21 @@ const ProductLibrary = () => {
                         key={product.id}
                         draggable
                         onDragStart={(e) => handleDragStart(e, product)}
-                        className="group cursor-grab active:cursor-grabbing bg-white dark:bg-gray-800 p-3 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-all hover:scale-[1.02] flex gap-3 items-center select-none"
+                        className="group cursor-grab active:cursor-grabbing bg-surface p-3 rounded-2xl border border-line transition-all flex gap-3 items-center select-none"
                     >
-                        <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center p-1 shrink-0 overflow-hidden border border-gray-100">
+                        <div className="w-12 h-12 rounded-xl bg-sunken flex items-center justify-center p-1 shrink-0 overflow-hidden border border-line">
                             <img src={product.image} alt={product.name} className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal" />
                         </div>
                         <div className="flex-1 min-w-0">
-                            <h4 className="font-bold text-sm text-text-main truncate">{product.name}</h4>
-                            <p className="text-xs text-text-muted truncate">{product.description}</p>
+                            <h4 className="font-semibold text-sm text-ink truncate">{product.name}</h4>
+                            <p className="text-xs text-ink-3 truncate">{product.description}</p>
                             <div className="flex gap-2 mt-1.5">
-                                <span className="px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-bold">{product.u_height}U</span>
-                                <span className="px-1.5 py-0.5 bg-orange-50 text-orange-600 rounded text-[10px] font-bold">{product.watts}W</span>
+                                <span className="px-1.5 py-0.5 bg-brand-soft text-brand rounded text-[11px] font-semibold">{product.u_height}U</span>
+                                <span className="px-1.5 py-0.5 bg-warn-soft text-warn rounded text-[11px] font-semibold">{product.watts}W</span>
                             </div>
                         </div>
                         {/* Grab Handle Hint */}
-                        <div className="opacity-0 group-hover:opacity-100 text-gray-300">
+                        <div className="opacity-0 group-hover:opacity-100 text-ink-3">
                             ⋮⋮
                         </div>
                     </div>

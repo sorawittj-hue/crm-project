@@ -61,8 +61,9 @@ export default async function handler(req, res) {
   }
 
   // Verify Vercel Cron signature
+  // Without a secret configured, `Bearer undefined` would pass, so refuse everything
   const authHeader = req.headers.authorization;
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
@@ -102,7 +103,8 @@ export default async function handler(req, res) {
       const { data: deals, error: dealsError } = await supabase
         .from('deals')
         .select('*')
-        .eq('owner_id', userId);
+        .eq('owner_id', userId)
+        .is('deleted_at', null);
 
       if (dealsError) {
         console.error(`Failed to fetch deals for user ${userId}:`, dealsError.message);
@@ -113,8 +115,8 @@ export default async function handler(req, res) {
 
       // Filter deal changes yesterday
       const newDeals = userDeals.filter(d => d.created_at >= yesterdayISO);
-      const wonDeals = userDeals.filter(d => d.stage === 'won' && d.actual_close_date >= yesterdayISO);
-      const lostDeals = userDeals.filter(d => d.stage === 'lost' && d.actual_close_date >= yesterdayISO);
+      const wonDeals = userDeals.filter(d => d.stage === 'won' && d.actual_close_date >= yesterdayISO.slice(0, 10));
+      const lostDeals = userDeals.filter(d => d.stage === 'lost' && d.actual_close_date >= yesterdayISO.slice(0, 10));
 
       // Simple at-risk logic: inactive >= 7 days or probability < 25 for active deals
       const atRiskDeals = userDeals.filter(d => {

@@ -1,313 +1,105 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Plug, Webhook, MessageCircle, Send, Loader2, Save, AlertCircle, ToggleLeft, ToggleRight, X } from 'lucide-react';
-import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
-import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
-import { cn } from '../../lib/utils';
-import { useToast } from '../ui/Toast';
+import { useEffect, useRef, useState } from 'react';
+import { Loader2, MessageCircle, Send, Webhook } from 'lucide-react';
+import { useAccessGuard } from '../../hooks/useAccessGuard';
 import { useSettings, useUpdateSettings } from '../../hooks/useSettings';
+import { Button } from '../ui/Button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../ui/Dialog';
+import Field from '../ui/Field';
+import { Section, Switch } from './parts';
 
-const PLUGINS = [
+const CHANNELS = [
   {
-    id: 'line_oa',
-    name: 'LINE Official Account',
-    desc: 'รับการแจ้งเตือนเมื่อมี Lead ใหม่ หรือปิดดีลสำเร็จ ผ่าน LINE OA',
-    icon: MessageCircle,
-    color: 'bg-[#06C755]',
-    textColor: 'text-[#06C755]',
-    glow: 'shadow-[#06C755]/30',
-    fields: [
-      { key: 'channel_token', label: 'Channel Access Token', type: 'password', placeholder: 'eyJhbGciOiJIUzI1NiJ9...' },
-      { key: 'user_id', label: 'Default Target User/Group ID', type: 'text', placeholder: 'U1a2b3c4d5e6f...' }
-    ]
+    id: 'line_oa', name: 'LINE Official Account', icon: MessageCircle, color: '#06C755', required: 'channel_token',
+    fields: [['channel_token', 'Channel Access Token', 'password'], ['user_id', 'User ID หรือ Group ID ปลายทาง', 'text']],
   },
   {
-    id: 'telegram',
-    name: 'Telegram Bot',
-    desc: 'อัปเดตสถานะและรับแจ้งเตือนแบบ Real-time ผ่าน Telegram',
-    icon: Send,
-    color: 'bg-[#229ED9]',
-    textColor: 'text-[#229ED9]',
-    glow: 'shadow-[#229ED9]/30',
-    fields: [
-      { key: 'bot_token', label: 'Bot Token', type: 'password', placeholder: '123456789:ABCdefGhIJKlmNoPQRsTuvwxyZ' },
-      { key: 'chat_id', label: 'Chat ID', type: 'text', placeholder: '-1001234567890' }
-    ]
+    id: 'telegram', name: 'Telegram', icon: Send, color: '#229ED9', required: 'bot_token',
+    fields: [['bot_token', 'Bot Token', 'password'], ['chat_id', 'Chat ID', 'text']],
   },
   {
-    id: 'webhook',
-    name: 'Custom Webhook (Zapier/Make)',
-    desc: 'ยิงข้อมูล JSON ออกไปยังระบบอื่น เมื่อเกิดเหตุการณ์สำคัญใน CRM',
-    icon: Webhook,
-    color: 'bg-[#222326]',
-    textColor: 'text-amber-600',
-    glow: 'shadow-amber-500/20',
-    fields: [
-      { key: 'webhook_url', label: 'Webhook URL', type: 'url', placeholder: 'https://hooks.zapier.com/hooks/catch/...' },
-      { key: 'secret_key', label: 'Secret Key (Optional)', type: 'password', placeholder: 'my-super-secret-signature' }
-    ]
-  }
+    id: 'webhook', name: 'Webhook (Zapier, Make)', icon: Webhook, color: 'rgb(var(--c-brand))', required: 'webhook_url',
+    fields: [['webhook_url', 'Webhook URL', 'url'], ['secret_key', 'Secret Key (ไม่บังคับ)', 'password']],
+  },
 ];
+const LEGACY_KEY = 'nova_integrations';
 
 export function IntegrationSection() {
-  const [activePlugin, setActivePlugin] = useState(null);
-  const [settings, setSettings] = useState({});
-  const [isSaving, setIsSaving] = useState(false);
-  const toast = useToast();
+  const { data: settings, isLoading } = useSettings();
+  const update = useUpdateSettings();
+  const { guard } = useAccessGuard();
+  const [editing, setEditing] = useState(null); // { channel, form }
+  const saved = settings?.integrations || {};
 
-  const { data: appSettings, isLoading } = useSettings();
-  const updateSettings = useUpdateSettings();
-
-  // Load settings from database with localStorage fallback
+  // Older versions kept these in the browser: move them to the account once
+  const moved = useRef(false);
   useEffect(() => {
-    if (appSettings) {
-      if (appSettings.integrations && Object.keys(appSettings.integrations).length > 0) {
-        setSettings(appSettings.integrations);
-      } else {
-        // Fallback to local storage if DB is empty
-        try {
-          const saved = localStorage.getItem('nova_integrations');
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            setSettings(parsed);
-            // Sync to database
-            updateSettings.mutate(
-              { integrations: parsed },
-              {
-                onSuccess: () => {
-                  try {
-                    localStorage.removeItem('nova_integrations');
-                    console.log('[Integration] Migrated localStorage integrations to DB and cleared localStorage.');
-                  } catch (e) {
-                    console.error('Failed to remove legacy localStorage key', e);
-                  }
-                }
-              }
-            );
-          }
-        } catch (e) {
-          console.error('Failed to load integration settings fallback', e);
-        }
-      }
-    }
-  }, [appSettings, updateSettings]);
-
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setIsSaving(true);
-
+    if (!settings || moved.current) return;
+    moved.current = true;
+    if (Object.keys(settings.integrations || {}).length) return;
     try {
-      await updateSettings.mutateAsync({ integrations: settings });
-      setActivePlugin(null); // close modal
-    } catch (err) {
-      console.error('Failed to save integration settings:', err);
-    } finally {
-      setIsSaving(false);
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+      if (legacy) update.mutate({ integrations: legacy }, { onSuccess: () => localStorage.removeItem(LEGACY_KEY) });
+    } catch {
+      // Nothing usable stored
     }
+  }, [settings, update]);
+
+  const store = (id, values, done) => update.mutate({ integrations: { ...saved, [id]: { ...saved[id], ...values } } }, { onSuccess: done });
+  const edit = (channel) => guard(() => setEditing({ channel, form: { ...saved[channel.id] } }));
+  const toggle = (channel, on) => {
+    if (on && !saved[channel.id]?.[channel.required]) edit(channel);
+    else guard(() => store(channel.id, { enabled: on }));
   };
-
-  const togglePlugin = async (pluginId, e) => {
-    e.stopPropagation();
-    const current = settings[pluginId] || {};
-    const newSettings = {
-      ...settings,
-      [pluginId]: {
-        ...current,
-        enabled: !current.enabled
-      }
-    };
-    setSettings(newSettings);
-
-    try {
-      await updateSettings.mutateAsync({ integrations: newSettings });
-      toast.success(newSettings[pluginId].enabled ? `เปิดใช้งาน ${pluginId} แล้ว` : `ปิดใช้งาน ${pluginId} แล้ว`);
-    } catch (err) {
-      console.error('Failed to toggle plugin:', err);
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-12">
-        <Loader2 className="animate-spin text-[#92400E] dark:text-[#FACC15]" size={32} />
-      </div>
-    );
-  }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-1 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#222326] dark:bg-[#FACC15] flex items-center justify-center text-[#FACC15] dark:text-[#18181A] shadow-lg shadow-black/10 ring-1 ring-white/20">
-            <Plug size={20} strokeWidth={2.5} />
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">ปลั๊กอิน & การเชื่อมต่อ</h2>
-            <p className="text-[10px] font-bold text-[#92400E] dark:text-[#FACC15] uppercase tracking-widest mt-0.5">Integrations</p>
-          </div>
-        </div>
-        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2 pl-[3.25rem]">
-          เชื่อมต่อแอปพลิเคชันที่คุณใช้งานเป็นประจำ เพื่อรับการแจ้งเตือนและส่งต่อข้อมูลแบบอัตโนมัติ
-        </p>
-      </div>
+    <Section title="การเชื่อมต่อ" note="ส่งสรุปประจำวันและการแจ้งเตือนสำคัญออกไปที่ช่องทางเหล่านี้">
+      {isLoading ? (
+        <Loader2 className="mx-auto my-6 animate-spin text-ink-3" size={20} />
+      ) : (
+        <ul className="divide-y divide-line border-y border-line">
+          {CHANNELS.map((channel) => {
+            const { id, name, icon: Icon, color, required } = channel;
+            const ready = Boolean(saved[id]?.[required]);
+            const on = ready && Boolean(saved[id]?.enabled);
+            return (
+              <li key={id} className="flex items-center gap-3 py-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white" style={{ backgroundColor: color }}><Icon size={18} /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-ink">{name}</p>
+                  <p className="text-[13px] text-ink-3">{on ? 'เปิดอยู่' : ready ? 'ตั้งค่าแล้ว ยังไม่ได้เปิด' : 'ยังไม่ได้ตั้งค่า'}</p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => edit(channel)}>ตั้งค่า</Button>
+                <Switch label={`เปิดใช้ ${name}`} checked={on} onChange={(next) => toggle(channel, next)} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {PLUGINS.map(plugin => {
-          const Icon = plugin.icon;
-          const isEnabled = settings[plugin.id]?.enabled || false;
-
-          return (
-            <motion.div
-              key={plugin.id}
-              whileHover={{ y: -6, scale: 1.02 }}
-              className={cn(
-                "group relative overflow-hidden bg-[#FAF9F5] dark:bg-[#1A1B1F] rounded-[24px] border transition-all duration-500 cursor-pointer",
-                isEnabled
-                  ? `border-${plugin.textColor.split('-')[1]}-300/50 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.12)] ${plugin.glow}`
-                  : "border-white/80 dark:border-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-slate-900/5 dark:ring-white/5 hover:shadow-[0_15px_35px_rgb(0,0,0,0.06)]"
-              )}
-              onClick={() => setActivePlugin(plugin)}
+      <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)} className="max-w-md">
+        <DialogContent className="p-5 md:p-6">
+          <DialogTitle>{editing?.channel.name}</DialogTitle>
+          <DialogDescription className="mt-1">บันทึกแล้วจะเปิดใช้ทันที</DialogDescription>
+          {editing && (
+            <form
+              className="mt-5 space-y-4"
+              onSubmit={(e) => { e.preventDefault(); store(editing.channel.id, { ...editing.form, enabled: true }, () => setEditing(null)); }}
             >
-              {/* Premium Glow effect behind active card */}
-              {isEnabled && <div className={cn("absolute inset-0 opacity-5 bg-gradient-to-br from-transparent to-current", plugin.textColor)} />}
-
-              {isEnabled && (
-                <div className="absolute top-0 right-0 p-5 z-10">
-                  <div className={cn("flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full border shadow-sm backdrop-blur-md",
-                    plugin.color.replace('bg-', 'bg-').replace(']', ']/10'),
-                    plugin.color.replace('bg-', 'border-').replace(']', ']/20'),
-                    plugin.textColor)}>
-                    <span className={cn("w-1.5 h-1.5 rounded-full animate-pulse shadow-[0_0_8px_currentColor]", plugin.color)} />
-                    Connected
-                  </div>
-                </div>
-              )}
-
-              <div className="p-7 relative z-10">
-                <div className={cn(
-                  "w-14 h-14 rounded-[1.25rem] flex items-center justify-center text-white mb-5 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 relative",
-                  plugin.color,
-                  isEnabled ? plugin.glow : "shadow-md"
-                )}>
-                  <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent rounded-[1.25rem]" />
-                  <Icon size={26} strokeWidth={2.5} className="relative z-10 drop-shadow-md" />
-                </div>
-
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-2.5">{plugin.name}</h3>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-relaxed mb-6 line-clamp-2">
-                  {plugin.desc}
-                </p>
-
-                <div className="flex items-center justify-between pt-5 border-t border-slate-100/80 dark:border-white/[0.06]">
-                  <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors">
-                    {isEnabled ? 'Configure' : 'Setup Now'}
-                  </span>
-                  <button
-                    onClick={(e) => togglePlugin(plugin.id, e)}
-                    className={cn(
-                      "transition-all duration-300 cursor-pointer",
-                      isEnabled ? plugin.textColor : "text-slate-300 dark:text-slate-600 hover:text-slate-400 dark:hover:text-slate-400"
-                    )}
-                  >
-                    {isEnabled ? <ToggleRight size={32} /> : <ToggleLeft size={32} />}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          );
-        })}
-      </div>
-
-      {/* Configuration Dialog */}
-      <Dialog
-        open={Boolean(activePlugin)}
-        onOpenChange={(isOpen) => { if (!isOpen) setActivePlugin(null); }}
-        className="max-w-lg"
-      >
-        <DialogContent showCloseButton={false} className="max-h-[90dvh] overflow-y-auto rounded-[28px] border-white/50 bg-[#FAF9F5] p-0 shadow-[0_0_50px_-12px_rgba(0,0,0,0.3)] dark:border-white/10 dark:bg-[#1A1B1F]">
-          {activePlugin && (
-            <>
-              <div className={cn("h-2 w-full", activePlugin.color)} />
-
-              <div className="p-8">
-                <div className="flex items-start justify-between mb-8">
-                  <div className="flex items-center gap-5">
-                    <div className={cn("w-14 h-14 rounded-[1.25rem] flex items-center justify-center text-white shadow-lg relative", activePlugin.color)}>
-                      <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent rounded-[1.25rem]" />
-                      <activePlugin.icon size={26} className="relative z-10 drop-shadow-md" />
-                    </div>
-                    <div>
-                      <DialogTitle className="text-2xl font-bold leading-tight">{activePlugin.name}</DialogTitle>
-                      <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">Configuration</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActivePlugin(null)}
-                    aria-label="ปิดหน้าต่างตั้งค่าการเชื่อมต่อ"
-                    className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 dark:text-slate-500 transition-colors cursor-pointer"
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-
-                <form onSubmit={handleSave} className="space-y-5">
-                  {activePlugin.fields.map(field => (
-                    <div key={field.key} className="space-y-2">
-                      <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">
-                        {field.label}
-                      </label>
-                      <Input
-                        type={field.type}
-                        placeholder={field.placeholder}
-                        value={settings[activePlugin.id]?.[field.key] || ''}
-                        onChange={(e) => setSettings({
-                          ...settings,
-                          [activePlugin.id]: {
-                            ...settings[activePlugin.id],
-                            [field.key]: e.target.value
-                          }
-                        })}
-                        className="font-mono text-sm bg-white dark:bg-[#1D1E22] hover:bg-white dark:hover:bg-[#1D1E22] focus:bg-white dark:focus:bg-[#1D1E22] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white shadow-inner transition-colors rounded-2xl h-12 focus:border-[#222326] dark:focus:border-[#FACC15]"
-                      />
-                    </div>
-                  ))}
-
-                  <div className="pt-8 flex gap-4">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="flex-1 rounded-[1.25rem] h-14 font-bold border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/10 cursor-pointer"
-                      onClick={() => setActivePlugin(null)}
-                    >
-                      ยกเลิก
-                    </Button>
-                    <Button
-                      type="submit"
-                      disabled={isSaving}
-                      className={cn("flex-1 rounded-[1.25rem] h-14 font-bold text-white shadow-xl transition-all cursor-pointer", activePlugin.color.replace('bg-', 'hover:bg-').replace(']', ']/90'), activePlugin.color, activePlugin.glow)}
-                    >
-                      {isSaving ? <Loader2 className="animate-spin" size={20} /> : (
-                        <>
-                          <Save size={20} className="mr-2" /> บันทึกการเชื่อมต่อ
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </form>
-
-                <div className="mt-8 p-4 rounded-2xl bg-slate-50/80 dark:bg-white/[0.03] flex gap-3 border border-slate-100/50 dark:border-white/[0.06]">
-                  <AlertCircle size={20} className="text-slate-400 dark:text-slate-500 shrink-0" />
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold leading-relaxed">
-                    ข้อมูลการเชื่อมต่อจะถูกจัดเก็บไว้อย่างปลอดภัยบนฐานข้อมูล Supabase ส่วนตัวของคุณในฝั่งเซิร์ฟเวอร์ และเรียกใช้แบบเข้ารหัสผ่าน Secure Endpoint
-                  </p>
-                </div>
-              </div>
-            </>
+              {editing.channel.fields.map(([key, label, type]) => (
+                <Field
+                  key={key} label={label} type={type} autoComplete="off" required={key === editing.channel.required}
+                  value={editing.form[key] || ''}
+                  onChange={(e) => setEditing((s) => ({ ...s, form: { ...s.form, [key]: e.target.value } }))}
+                />
+              ))}
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setEditing(null)}>ยกเลิก</Button>
+                <Button type="submit" disabled={update.isPending}>{update.isPending && <Loader2 size={15} className="animate-spin" />} บันทึกและเปิดใช้</Button>
+              </DialogFooter>
+            </form>
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </Section>
   );
 }

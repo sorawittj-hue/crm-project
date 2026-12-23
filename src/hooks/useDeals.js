@@ -7,6 +7,8 @@ import { dispatchNotification } from '../services/integrationService';
 import { useSubscription } from './useSubscription';
 import { getLocalDeals, addLocalDeal, updateLocalDeal, deleteLocalDeals } from '../lib/localDb';
 import { supabase } from '../utils/supabase';
+import { toISODate } from '../utils/workQueue';
+import { useAppStore } from '../store/useAppStore';
 
 const selectDealRecords = records => records.map(deal => ({
   ...deal,
@@ -155,7 +157,7 @@ export function useUpdateDeal() {
           queryClient.setQueryData(queryKey, oldData);
         });
       }
-      toast.error(error.message || 'Failed to update deal');
+      toast.error(error.message || 'บันทึกดีลไม่ได้');
     },
   });
 }
@@ -185,7 +187,10 @@ export function useAddDeal() {
       } else {
         queryClient.invalidateQueries({ queryKey: ['deals'] });
       }
-      toast.success('Deal created successfully');
+      const boardDay = newRecord?.actual_close_date || newRecord?.expected_close_date;
+      const elsewhere = boardDay && boardDay.slice(0, 7) !== toISODate(new Date()).slice(0, 7);
+      toast.success(elsewhere ? `สร้างดีลแล้ว อยู่ในเดือน${new Date(boardDay).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}` : 'สร้างดีลแล้ว');
+      if (newRecord) useAppStore.getState().setCreatedDeal(newRecord);
       
       const mergedData = { ...(data?.[0] || data || {}), ...variables };
       dispatchNotification('DEAL_CREATED', {
@@ -194,7 +199,7 @@ export function useAddDeal() {
       });
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create deal');
+      toast.error(error.message || 'เพิ่มดีลไม่ได้');
     },
   });
 }
@@ -226,7 +231,7 @@ export function useAddMultipleDeals() {
       toast.success(`Successfully added ${deals.length} deal(s)`);
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to add multiple deals');
+      toast.error(error.message || 'เพิ่มดีลไม่ได้');
     },
   });
 }
@@ -254,10 +259,10 @@ export function useDeleteDeals() {
       } else {
         queryClient.invalidateQueries({ queryKey: ['deals'] });
       }
-      toast.success('Deal(s) deleted successfully');
+      toast.success('ลบดีลแล้ว');
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to delete deals');
+      toast.error(error.message || 'ลบดีลไม่ได้');
     },
   });
 }

@@ -1,5 +1,5 @@
 /**
- * Shared constants for Zenith CRM
+ * Shared constants for Nova CRM
  * All stage labels are Thai and are the single source of truth used
  * across PipelineBoard, PipelinePage, Analytics, and any forms.
  */
@@ -20,11 +20,7 @@ export const STAGE_LABELS = STAGES.reduce((acc, s) => {
   return acc;
 }, {});
 
-export const STAGE_COLORS = {
-  lead: '#222326',
-  contact: '#78716C',
-  proposal: '#F59E0B',
-  negotiation: '#FACC15',
-  won: '#10B981',
-  lost: '#EF4444',
-};
+// One hue that deepens as a deal gets closer to closing (tokens in index.css)
+export const STAGE_COLORS = Object.fromEntries(
+  STAGE_IDS.map((id) => [id, `rgb(var(--c-stage-${id}))`]),
+);

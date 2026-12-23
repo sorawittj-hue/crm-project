@@ -47,6 +47,10 @@ export const useAppStore = create(
       setPendingOpenDeal: (deal) => set({ pendingOpenDeal: deal }),
       clearPendingOpenDeal: () => set({ pendingOpenDeal: null }),
 
+      // The deal just created, so the board can turn to its month
+      createdDeal: null,
+      setCreatedDeal: (deal) => set({ createdDeal: deal }),
+
       // Pending customer for new deal creation
       pendingNewDealCustomer: null,
       setPendingNewDealCustomer: (customer) => set({ pendingNewDealCustomer: customer }),
