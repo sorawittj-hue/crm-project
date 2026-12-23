@@ -3,8 +3,8 @@ import { useEffect, useRef } from 'react';
 /**
  * Custom hook for natural horizontal scroll behavior
  * - Drag-to-scroll on empty space
- * - Shift + wheel to scroll horizontally
- * - Touch/swipe support for mobile
+ * The wheel and touch are left to the browser, so the page still scrolls
+ * down over the board and Shift + wheel or a swipe moves it sideways.
  */
 export function useHorizontalScroll() {
   const scrollRef = useRef(null);
@@ -22,7 +22,7 @@ export function useHorizontalScroll() {
     // Mouse down - start dragging
     const handleMouseDown = (e) => {
       // Only trigger on empty space, not on cards
-      if (e.target.closest('[data-draggable]')) return;
+      if (e.target.closest('[data-rfd-draggable-id], button, a, input')) return;
 
       isDown = true;
       offsetLeftVal = element.offsetLeft;
@@ -35,13 +35,13 @@ export function useHorizontalScroll() {
     // Mouse leave - stop dragging
     const handleMouseLeave = () => {
       isDown = false;
-      element.style.cursor = 'grab';
+      element.style.cursor = '';
     };
 
     // Mouse up - stop dragging
     const handleMouseUp = () => {
       isDown = false;
-      element.style.cursor = 'grab';
+      element.style.cursor = '';
     };
 
     // Mouse move - drag scroll
@@ -53,42 +53,13 @@ export function useHorizontalScroll() {
       element.scrollLeft = scrollLeft - walk;
     };
 
-    // Wheel — always scroll horizontally on the kanban board
-    const handleWheel = (e) => {
-      e.preventDefault();
-      element.style.scrollBehavior = 'auto';
-      element.scrollLeft += e.deltaY + e.deltaX;
-    };
-
-    // Touch events for mobile swipe
-    let touchStartX = 0;
-    let touchScrollLeft = 0;
-    let touchOffsetLeftVal = 0;
-
-    const handleTouchStart = (e) => {
-      touchOffsetLeftVal = element.offsetLeft;
-      touchStartX = e.touches[0].pageX - touchOffsetLeftVal;
-      touchScrollLeft = element.scrollLeft;
-    };
-
-    const handleTouchMove = (e) => {
-      const x = e.touches[0].pageX - touchOffsetLeftVal;
-      const walk = (x - touchStartX) * 1.5;
-      element.style.scrollBehavior = 'auto';
-      element.scrollLeft = touchScrollLeft - walk;
-    };
-
     // Add event listeners
     element.addEventListener('mousedown', handleMouseDown);
     element.addEventListener('mouseleave', handleMouseLeave);
     element.addEventListener('mouseup', handleMouseUp);
     element.addEventListener('mousemove', handleMouseMove);
-    element.addEventListener('wheel', handleWheel, { passive: false });
-    element.addEventListener('touchstart', handleTouchStart);
-    element.addEventListener('touchmove', handleTouchMove);
 
     // Set initial cursor
-    element.style.cursor = 'grab';
     element.style.overflowX = 'auto';
     element.style.overflowY = 'hidden';
     element.style.scrollBehavior = 'auto';
@@ -100,9 +71,6 @@ export function useHorizontalScroll() {
       element.removeEventListener('mouseleave', handleMouseLeave);
       element.removeEventListener('mouseup', handleMouseUp);
       element.removeEventListener('mousemove', handleMouseMove);
-      element.removeEventListener('wheel', handleWheel);
-      element.removeEventListener('touchstart', handleTouchStart);
-      element.removeEventListener('touchmove', handleTouchMove);
     };
   }, []);
 

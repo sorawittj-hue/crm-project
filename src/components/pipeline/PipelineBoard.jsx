@@ -2,7 +2,7 @@ import { buildCloseUpdates } from "../../hooks/useDealWorkflow";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DragDropContext, Droppable } from "@hello-pangea/dnd";
-import { CheckSquare, Maximize2, Minimize2, Plus, X } from "lucide-react";
+import { CheckSquare, Plus, X } from "lucide-react";
 import { cn, parseYearMonth } from "../../lib/utils";
 import { formatFullCurrency as formatCurrency } from "../../lib/formatters";
 import {
@@ -15,6 +15,7 @@ import DealFocus from "./board/DealFocus";
 import DealTable from "./board/DealTable";
 import StageCards from "./board/StageCards";
 import WinLossModal from "./WinLossModal";
+import { useActivities } from "../../hooks/useActivities";
 import { useAuth } from "../../hooks/useAuth";
 import { useSubscription } from "../../hooks/useSubscription";
 import { useAppStore } from "../../store/useAppStore";
@@ -24,6 +25,7 @@ import {
   getCloseDateUrgency,
 } from "../../utils/salesIntelligence";
 import AIFollowUpModal from "./AIFollowUpModal";
+import { pendingByDeal } from "../../utils/dealActivity";
 import { isCarriedOverDeal } from "../../utils/pipelineMonth";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import BulkDealActionsDialog from "./BulkDealActionsDialog";
@@ -53,6 +55,7 @@ export default function PipelineBoard({
   onDealClick,
   onUpdateDeal,
   onAddDeal,
+  teamMembers,
   selectedMonth,
   selectedYear,
   initialFilter = "all",
@@ -69,8 +72,7 @@ export default function PipelineBoard({
 
   const [activeFilter, setActiveFilter] = useState(initialFilter);
   const [focusedStage, setFocusedStage] = useState(null);
-  const [compactEmpty, setCompactEmpty] = useState(true);
-  const [expandedEmptyStages, setExpandedEmptyStages] = useState([]);
+  const [showLost, setShowLost] = useState(false);
   const [selectedDealId, setSelectedDealId] = useState(null);
   const [reasonModal, setReasonModal] = useState({
     open: false,
@@ -109,6 +111,21 @@ export default function PipelineBoard({
   }, [deals]);
 
   const scrollRef = useHorizontalScroll();
+  const { data: activities } = useActivities();
+  const pendingActivities = useMemo(
+    () => (activities ? pendingByDeal(activities) : null),
+    [activities],
+  );
+  // An avatar only says something when there is more than one owner
+  const owners = useMemo(
+    () => (teamMembers?.length > 1 ? new Map(teamMembers.map((m) => [m.id, m])) : null),
+    [teamMembers],
+  );
+  // The hook reports a failed save itself
+  const updateFromCard = useCallback(
+    (id, changes) => Promise.resolve(onUpdateDeal(id, changes)).catch(() => {}),
+    [onUpdateDeal],
+  );
   const [internalViewMode] = useState(() =>
     typeof window !== "undefined" && window.innerWidth < 768
       ? "list"
@@ -664,23 +681,6 @@ export default function PipelineBoard({
               {STAGE_CONFIG[dragTargetStage]?.label || dragTargetStage}
             </span>
           )}
-
-          {viewMode === "kanban" && !focusedStage && (
-            <button
-              type="button"
-              onClick={() => {
-                setCompactEmpty((v) => !v);
-                setExpandedEmptyStages([]);
-              }}
-              className={cn(
-                "hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-[13px] text-ink-2 hover:bg-sunken hover:text-ink transition-colors",
-              )}
-              title="ย่อคอลัมน์ที่ยังไม่มีดีลอัตโนมัติ เพื่อให้เห็นดีลสำคัญเต็มหน้าจอ"
-            >
-              {compactEmpty ? <Maximize2 size={14} /> : <Minimize2 size={14} />}
-              <span>{compactEmpty ? "กางขั้นที่ว่าง" : "ย่อขั้นที่ว่าง"}</span>
-            </button>
-          )}
         </div>
       </div>
 
@@ -843,30 +843,17 @@ export default function PipelineBoard({
           >
             <div
               ref={scrollRef}
-              className="flex-1 min-h-[420px] relative overflow-x-auto overflow-y-hidden"
+              className="relative overflow-x-auto overflow-y-hidden rounded-xl border border-line bg-sunken"
             >
-              <div className="flex gap-3.5 h-full pb-4 min-w-full">
-                {visibleKanbanStages.map((stageId) => {
+              <div className="flex min-h-[max(420px,calc(100dvh-19rem))] min-w-full">
+                {visibleKanbanStages.map((stageId, stageIndex) => {
                   const stage = STAGE_CONFIG[stageId];
                   const stageDeals = dealsByStage[stageId] || [];
-                  const {
-                    totalValue,
-                    avgInactive,
-                    isCritical,
-                    isWarning,
-                  } = stageStats[stageId] || {
-                    totalValue: 0,
-                    avgInactive: 0,
-                    isCritical: false,
-                    isWarning: false,
-                  };
-
-                  const isCollapsedRail =
-                    compactEmpty &&
-                    !focusedStage &&
-                    !isDraggingAny &&
-                    stageDeals.length === 0 &&
-                    !expandedEmptyStages.includes(stageId);
+                  const { totalValue, avgInactive, isCritical, isWarning } =
+                    stageStats[stageId];
+                  const isOpenStage = !["won", "lost"].includes(stageId);
+                  // Lost deals are out of the way until someone asks for them
+                  const isRail = stageId === "lost" && !focusedStage && !showLost;
 
                   return (
                     <Droppable
@@ -875,35 +862,25 @@ export default function PipelineBoard({
                       key={stageId}
                     >
                       {(provided, snapshot) => {
-                        if (isCollapsedRail && !snapshot.isDraggingOver) {
+                        if (isRail) {
                           return (
                             <div
                               {...provided.droppableProps}
                               ref={provided.innerRef}
-                              onClick={() =>
-                                setExpandedEmptyStages((prev) => [
-                                  ...prev,
-                                  stageId,
-                                ])
-                              }
-                              title={`กางขั้น ${stage.label}`}
-                              className="w-11 shrink-0 rounded-2xl border border-dashed border-line-strong transition-colors hover:border-brand hover:bg-brand-soft cursor-pointer group flex cursor-pointer select-none flex-col items-center px-2 py-4"
+                              className={cn(
+                                "w-14 shrink-0 border-l border-line",
+                                snapshot.isDraggingOver && "bg-bad-soft",
+                              )}
                             >
-                              <div className="flex flex-col items-center gap-2">
-                                <span
-                                  className="h-1 w-7 rounded-full"
-                                  style={{ backgroundColor: stage.dotColor }}
-                                />
-                                <span className="text-xs tabular-nums text-ink-3">
-                                  0
-                                </span>
-                              </div>
-
-                              <div className="my-4 [writing-mode:vertical-rl] rotate-180 text-[13px] text-ink-2 group-hover:text-ink">
-                                {stage.label}
-                              </div>
-
-                              <Plus size={14} className="text-ink-3 group-hover:text-ink" />
+                              <button
+                                type="button"
+                                onClick={() => setShowLost(true)}
+                                aria-label={`กางขั้น ${stage.label} ${stageDeals.length} ดีล`}
+                                className="flex h-full w-full flex-col items-center gap-2 pt-4 text-[13px] text-ink-2 transition-colors hover:bg-line/60 hover:text-ink"
+                              >
+                                <span className="tabular-nums text-ink-3">{stageDeals.length}</span>
+                                <span className="[writing-mode:vertical-rl]">{stage.label}</span>
+                              </button>
                               <div className="hidden">{provided.placeholder}</div>
                             </div>
                           );
@@ -914,65 +891,44 @@ export default function PipelineBoard({
                             {...provided.droppableProps}
                             ref={provided.innerRef}
                             className={cn(
-                              "flex-1 min-w-[272px] max-w-[400px] flex flex-col h-full rounded-2xl border bg-sunken/60",
-                              snapshot.isDraggingOver
-                                ? "border-brand bg-brand-soft"
-                                : "border-line",
+                              "flex min-w-[218px] flex-1 flex-col transition-colors",
+                              stageIndex > 0 && "border-l border-line",
+                              focusedStage && "max-w-[520px]",
+                              snapshot.isDraggingOver && "bg-brand-soft",
                             )}
                           >
                             <div
-                              className="mx-3 mt-3 h-1 rounded-full"
-                              style={{ backgroundColor: stage.dotColor }}
-                            />
-                            <div className="px-3 pb-2 pt-2.5">
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                  <h3 className="truncate text-sm font-semibold text-ink">
-                                    {stage.label}{" "}
-                                    <span className="font-normal tabular-nums text-ink-3">
-                                      {stageDeals.length}
-                                    </span>
-                                  </h3>
-                                  <p className="text-[13px] tabular-nums text-ink-2">
-                                    {formatCurrency(totalValue)}
-                                  </p>
-                                </div>
-
-                                <div className="flex items-center gap-1">
-                                  {stageDeals.length === 0 &&
-                                    compactEmpty &&
-                                    expandedEmptyStages.includes(stageId) && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          setExpandedEmptyStages((prev) =>
-                                            prev.filter((id) => id !== stageId),
-                                          )
-                                        }
-                                        className="h-7 px-2 rounded-lg text-[11px] font-semibold text-ink-3 hover:bg-sunken cursor-pointer"
-                                      >
-                                        ย่อเก็บ
-                                      </button>
-                                    )}
-                                  {!["won", "lost"].includes(stageId) &&
-                                    avgInactive > 0 && (
-                                      <span
-                                        className={cn(
-                                          "text-xs tabular-nums",
-                                          isCritical || isWarning
-                                            ? "text-warn"
-                                            : "text-ink-3",
-                                        )}
-                                      >
-                                        เงียบเฉลี่ย {avgInactive} วัน
-                                      </span>
-                                    )}
-                                </div>
+                              className={cn(
+                                "chevron relative mb-2 bg-surface py-2 pr-4",
+                                stageIndex === 0 ? "chevron-first pl-3" : "-ml-1 pl-5",
+                              )}
+                              style={{ boxShadow: `inset 0 -3px ${stage.dotColor}` }}
+                            >
+                              <div className="flex items-baseline justify-between gap-2">
+                                <h3 className="truncate text-sm font-semibold text-ink">
+                                  {stage.label}
+                                </h3>
+                                {stageId === "lost" && !focusedStage && (
+                                  <button type="button" onClick={() => setShowLost(false)} className="shrink-0 text-xs font-medium text-brand hover:underline">
+                                    ย่อ
+                                  </button>
+                                )}
+                                {isOpenStage && avgInactive > 0 && (
+                                  <span
+                                    title="เฉลี่ยจำนวนวันที่ไม่มีความเคลื่อนไหว"
+                                    className={cn("shrink-0 text-xs tabular-nums", isCritical || isWarning ? "text-warn" : "text-ink-3")}
+                                  >
+                                    เงียบ {avgInactive} วัน
+                                  </span>
+                                )}
                               </div>
+                              <p className="truncate pb-0.5 text-xs tabular-nums text-ink-3">
+                                {formatCurrency(totalValue)} · {stageDeals.length} ดีล
+                              </p>
                             </div>
 
                             {/* Column Cards List */}
-                            <div className="flex-1 min-h-[220px] space-y-2 px-2 pb-2">
+                            <div className="flex-1 min-h-[220px] space-y-1.5 px-1.5 pb-2">
                               <StageCards
                                 deals={stageDeals.slice(0, getStageLimit(stageId))}
                                 selectedDealId={selectedDealId}
@@ -984,7 +940,9 @@ export default function PipelineBoard({
                                 handleMoveDeal={handleMoveDeal}
                                 onSnooze={handleSnoozeDeal}
                                 onOpenAi={setAiModalDeal}
-                                isDraggingAny={isDraggingAny}
+                                pendingActivities={pendingActivities}
+                                owners={owners}
+                                onUpdateDeal={updateFromCard}
                               />
                               {provided.placeholder}
                               {stageDeals.length > getStageLimit(stageId) && (
@@ -1005,7 +963,7 @@ export default function PipelineBoard({
                               )}
                               {stageDeals.length === 0 &&
                                 !snapshot.isDraggingOver && (
-                                  <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong text-ink-3">
+                                  <div className="flex h-28 flex-col items-center justify-center gap-1 text-ink-3">
                                     <p className="text-[13px]">
                                       ยังไม่มีดีล
                                     </p>

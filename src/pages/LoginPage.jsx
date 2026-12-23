@@ -8,10 +8,10 @@ import { Button } from '../components/ui/Button';
 import Logo from '../components/layout/Logo';
 
 const STAGES = [
-  ['ลูกค้าใหม่', '#7DB7C0', '34%'],
-  ['นัดเจอ', '#A5D3DA', '52%'],
-  ['เสนอราคา', '#CBE9ED', '71%'],
-  ['ปิดได้', '#FFFFFF', '100%'],
+  ['ลูกค้าใหม่', '#6F7FC4', '34%'],
+  ['นัดเจอ', '#9AAEF0', '52%'],
+  ['เสนอราคา', '#CBD7FF', '71%'],
+  ['ปิดได้', '#5FD08F', '100%'],
 ];
 
 function Field({ label, children }) {

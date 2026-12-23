@@ -33,6 +33,8 @@ export default {
           soft: token('brand-soft'),
         },
         'on-brand': token('on-brand'),
+        action: { DEFAULT: token('action'), hover: token('action-hover') },
+        alert: token('alert'),
         good: status('good'),
         warn: status('warn'),
         bad: status('bad'),
@@ -49,18 +51,18 @@ export default {
       ringColor: { DEFAULT: 'rgb(var(--c-brand))' },
       ringOffsetColor: { DEFAULT: 'rgb(var(--c-surface))' },
       borderRadius: {
-        sm: '4px',
-        DEFAULT: '6px',
-        md: '6px',
-        lg: '8px',
-        xl: '10px',
-        '2xl': '12px',
-        '3xl': '14px',
+        sm: '3px',
+        DEFAULT: '4px',
+        md: '4px',
+        lg: '6px',
+        xl: '8px',
+        '2xl': '8px',
+        '3xl': '10px',
       },
       boxShadow: {
-        // Only things that float above the page cast a shadow.
-        pop: '0 12px 32px -8px rgb(8 28 30 / 0.22), 0 2px 6px rgb(8 28 30 / 0.08)',
-        drag: '0 16px 32px -10px rgb(8 28 30 / 0.32)',
+        card: '0 1px 2px rgb(24 26 40 / 0.06)',
+        pop: '0 12px 32px -8px rgb(20 20 45 / 0.22), 0 2px 6px rgb(20 20 45 / 0.08)',
+        drag: '0 16px 32px -10px rgb(20 20 45 / 0.32)',
       },
       keyframes: {
         shimmer: {

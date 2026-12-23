@@ -32,7 +32,7 @@ export default function PipelineHeader({
   const step = (months) => goTo(new Date(selectedYear, selectedMonth + months, 1));
 
   return (
-    <section className="card flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3" aria-label="สรุปประจำเดือน">
+    <section className="card flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-2" aria-label="สรุปประจำเดือน">
       <div className="flex items-center gap-0.5 max-md:w-full">
         <button type="button" onClick={() => step(-1)} aria-label="เดือนก่อน" className="icon-btn -ml-2"><ChevronLeft size={18} /></button>
         <span className="min-w-[118px] text-center max-md:flex-1 text-sm font-semibold text-ink">
