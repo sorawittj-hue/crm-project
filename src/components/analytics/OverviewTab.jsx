@@ -10,8 +10,8 @@ import { axis, niceMax } from '../charts/axis';
 import { Legend, MonthTip, Panel } from './parts';
 
 const BRAND = 'rgb(var(--c-brand))';
-const SOFT = 'rgb(var(--c-stage-lead))';
-const MID = 'rgb(var(--c-stage-contact))';
+const SOFT = 'rgb(var(--c-chart-soft))';
+const MID = 'rgb(var(--c-chart-mid))';
 
 const ACTIONS = {
   'coverage-gap': ['ดีลที่มีอยู่ยังไม่พอถึงเป้า', 'ขาดอีก'],

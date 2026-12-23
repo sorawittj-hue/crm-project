@@ -17,6 +17,7 @@ import { parseYearMonth } from '../lib/utils';
 import { buildAgenda, buildWorkQueue, countDoneToday } from '../utils/workQueue';
 
 const EMPTY = [];
+const greeting = (now) => (now.getHours() < 12 ? 'สวัสดีตอนเช้า' : now.getHours() < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น');
 const isOpen = (d) => d.stage !== 'won' && d.stage !== 'lost';
 const sumValue = (list) => list.reduce((s, d) => s + (Number(d.value) || 0), 0);
 
@@ -62,6 +63,7 @@ export default function CommandCenterPage() {
     return () => clearInterval(timer);
   }, []);
 
+  const firstName = (profile?.full_name || user?.user_metadata?.full_name || '').trim().split(/\s+/)[0];
   const deals = dealsQuery.data || EMPTY;
   const team = teamQuery.data || EMPTY;
   const member = scope === 'team' ? team.find((m) => m.id === memberId) : null;
@@ -121,9 +123,10 @@ export default function CommandCenterPage() {
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <h1 className="mr-auto text-[22px] font-semibold leading-tight text-ink">
-          {now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' })}
-        </h1>
+        <div className="mr-auto">
+          <h1 className="text-2xl font-semibold leading-tight text-ink">{greeting(now)}{firstName && ` ${firstName}`}</h1>
+          <p className="mt-0.5 text-[13px] text-ink-3">{now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="seg" role="group" aria-label="ขอบเขตข้อมูล">
             <button type="button" aria-pressed={scope === 'team'} onClick={() => setScope('team')}>ทั้งทีม</button>

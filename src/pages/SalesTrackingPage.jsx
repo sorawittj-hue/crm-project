@@ -5,6 +5,7 @@ import SafeResponsiveContainer from '../components/charts/SafeResponsiveContaine
 import { axis, niceMax } from '../components/charts/axis';
 import PageHeader from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
+import ProgressRing from '../components/ui/ProgressRing';
 import { useDeals } from '../hooks/useDeals';
 import { useMonthlySales, useUpsertMonthlySale } from '../hooks/useSales';
 import { useDealWorkflow } from '../hooks/useDealWorkflow';
@@ -15,10 +16,10 @@ import { buildYearSales } from '../utils/yearSales';
 
 const percent = (value, target) => (target > 0 ? Math.round((value / target) * 100) : 0);
 
-function Meter({ value, className }) {
+function Meter({ value, className, onDark }) {
   return (
-    <div className={cn('h-1.5 overflow-hidden rounded-full bg-sunken', className)}>
-      <div className={cn('h-full rounded-full', value >= 100 ? 'bg-good-fill' : 'bg-brand')} style={{ width: `${Math.min(100, value)}%` }} />
+    <div className={cn('h-1.5 overflow-hidden rounded-full', onDark ? 'bg-white/15' : 'bg-sunken', className)}>
+      <div className={cn('h-full rounded-full', onDark ? 'bg-[#4ADE94]' : value >= 100 ? 'bg-good-fill' : 'bg-brand')} style={{ width: `${Math.min(100, value)}%` }} />
     </div>
   );
 }
@@ -96,35 +97,37 @@ export default function SalesTrackingPage() {
         }
       />
 
-      <section className="card grid gap-x-10 gap-y-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div>
-          <p className="text-[13px] text-ink-3">ยอดสะสมปี {year + 543}</p>
-          <p className="number-display mt-0.5 text-4xl text-ink">{formatCurrency(total)}</p>
+      <section className="hero grid gap-x-10 gap-y-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="flex items-center gap-5">
+          {annualTarget > 0 && <ProgressRing percent={percent(total, annualTarget)} size={96} stroke={9} />}
+          <div className="min-w-0">
+          <p className="text-[13px] text-white/70">ยอดสะสมปี {year + 543}</p>
+          <p className="number-display mt-0.5 text-4xl">{formatCurrency(total)}</p>
           {annualTarget > 0 ? (
             <>
-              <Meter value={percent(total, annualTarget)} className="mt-4 h-2" />
-              <p className="mt-2 text-[13px] text-ink-2">
-                {percent(total, annualTarget)}% ของเป้าทั้งปี {formatCurrency(annualTarget)}
+              <p className="mt-1.5 text-[13px] text-white/75">
+                เป้าทั้งปี {formatCurrency(annualTarget)}
                 {' · '}
-                <span className={ahead >= 0 ? 'font-medium text-good' : 'font-medium text-bad'}>
+                <span className={ahead >= 0 ? 'font-semibold text-[#7BE8AE]' : 'font-semibold text-[#FFB9AE]'}>
                   {ahead >= 0 ? 'นำเป้า' : 'ตามหลังเป้า'} {formatCurrency(Math.abs(ahead))}
                 </span>{' '}
                 {year === thisYear ? 'ถึงเดือนนี้' : 'ทั้งปี'}
               </p>
             </>
           ) : (
-            <p className="mt-3 text-[13px] text-ink-3">ตั้งเป้ารายเดือนในหน้าตั้งค่าเพื่อเทียบกับยอดจริง</p>
+            <p className="mt-3 text-[13px] text-white/70">ตั้งเป้ารายเดือนในหน้าตั้งค่าเพื่อเทียบกับยอดจริง</p>
           )}
+          </div>
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 self-center">
           {quarters.map((q) => (
             <div key={q.label}>
-              <dt className="flex justify-between text-[13px] text-ink-3">
+              <dt className="flex justify-between text-[13px] text-white/70">
                 {q.label}
                 {monthlyTarget > 0 && <span className="tabular-nums">{percent(q.amount, monthlyTarget * 3)}%</span>}
               </dt>
-              <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-ink">{formatCurrency(q.amount)}</dd>
-              <Meter value={percent(q.amount, monthlyTarget * 3)} className="mt-1.5" />
+              <dd className="mt-0.5 text-[15px] font-semibold tabular-nums">{formatCurrency(q.amount)}</dd>
+              <Meter onDark value={percent(q.amount, monthlyTarget * 3)} className="mt-1.5" />
             </div>
           ))}
         </dl>
@@ -154,7 +157,7 @@ export default function SalesTrackingPage() {
                 <Tooltip cursor={{ fill: 'rgb(var(--c-sunken))' }} content={<ChartTip target={monthlyTarget} />} />
                 <Bar dataKey="amount" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
                   {shown.map((m) => (
-                    <Cell key={m.month} fill={m.isCurrent ? 'rgb(var(--c-brand))' : 'rgb(var(--c-stage-contact))'} />
+                    <Cell key={m.month} fill={m.isCurrent ? 'rgb(var(--c-brand))' : 'rgb(var(--c-chart-mid))'} />
                   ))}
                 </Bar>
                 {monthlyTarget > 0 && <ReferenceLine y={monthlyTarget} stroke="rgb(var(--c-ink))" strokeDasharray="4 4" />}

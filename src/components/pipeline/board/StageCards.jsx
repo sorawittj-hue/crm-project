@@ -1,9 +1,11 @@
 import { forwardRef, memo, useMemo } from "react";
 import { Draggable } from "@hello-pangea/dnd";
-import { ArrowLeft, ChevronRight, Sparkles, Star } from "lucide-react";
-import { STAGE_LABELS } from "../../../lib/constants";
+import { ArrowRight, Sparkles, Star } from "lucide-react";
+import CompanyTile from "../../ui/CompanyTile";
+import { STAGE_COLORS, STAGE_LABELS } from "../../../lib/constants";
 import { formatFullCurrency as formatCurrency } from "../../../lib/formatters";
 import { cn } from "../../../lib/utils";
+import ActivityButton from "./ActivityButton";
 import { getCloseDateUrgency, normalizeDealForIntelligence } from "../../../utils/salesIntelligence";
 
 const InnerList = memo(
@@ -18,7 +20,9 @@ const InnerList = memo(
     handleMoveDeal,
     onSnooze,
     onOpenAi,
-    isDraggingAny,
+    pendingActivities,
+    owners,
+    onUpdateDeal,
   }) => {
     return (
       <>
@@ -41,11 +45,9 @@ const InnerList = memo(
                   draggableProps={dragProvided.draggableProps}
                   dragHandleProps={dragProvided.dragHandleProps}
                   isDragging={dragSnapshot.isDragging}
-                  isDraggingAny={isDraggingAny}
                   deal={deal}
                   isSelected={selectedDealId === deal.id}
                   isPinned={pinnedDealIds.includes(deal.id)}
-                  canMoveLeft={stageIdx > 0}
                   canMoveRight={stageIdx < STAGES.length - 1}
                   nextStageLabel={
                     nextStageId ? STAGE_LABELS[nextStageId] : null
@@ -56,6 +58,10 @@ const InnerList = memo(
                   onMove={handleMoveDeal}
                   onSnooze={onSnooze}
                   onOpenAi={onOpenAi}
+                  pending={pendingActivities?.get(deal.id)}
+                  activitiesLoaded={!!pendingActivities}
+                  owner={owners?.get(deal.assigned_to)}
+                  onUpdateDeal={onUpdateDeal}
                 />
               )}
             </Draggable>
@@ -76,7 +82,6 @@ const DealCard = memo(
       isSelected,
       isPinned,
       isDragging,
-      canMoveLeft,
       canMoveRight,
       nextStageLabel,
       onSelect,
@@ -85,6 +90,10 @@ const DealCard = memo(
       onMove,
       onSnooze,
       onOpenAi,
+      pending,
+      activitiesLoaded,
+      owner,
+      onUpdateDeal,
       draggableProps,
       dragHandleProps,
     },
@@ -118,114 +127,99 @@ const DealCard = memo(
         ? `ปิดใน ${Math.max(0, normalized.daysUntilClose)} วัน`
         : "ไม่มีวันปิด";
 
+    const name = deal.company || deal.title || "ไม่ระบุชื่อ";
+    const tool = "flex h-7 w-7 items-center justify-center rounded-md text-ink-2 hover:bg-sunken hover:text-ink";
+
     return (
       <div ref={ref} {...draggableProps}>
         <article
           {...dragHandleProps}
           onClick={openDeal}
           className={cn(
-            "group select-none rounded-xl border bg-surface p-3 cursor-grab active:cursor-grabbing",
+            "group relative select-none overflow-hidden rounded-xl border bg-surface px-3 pb-2.5 pt-3 transition-shadow cursor-grab active:cursor-grabbing",
             isDragging
               ? "border-brand shadow-drag"
               : isSelected || isPinned
-                ? "border-brand"
-                : "border-line hover:border-line-strong",
+                ? "border-brand shadow-card"
+                : "border-line/70 shadow-card hover:shadow-lift",
           )}
         >
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-2.5">
+            <CompanyTile name={name} size="sm" className="mt-0.5" />
             <div className="min-w-0 flex-1">
-              <h4 className="line-clamp-2 text-sm font-medium leading-snug text-ink">
-                {deal.company || deal.title || "ไม่ระบุชื่อ"}
+              <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-ink">
+                {isPinned && <Star size={12} fill="currentColor" className="-mt-0.5 mr-1 inline text-brand" aria-hidden="true" />}
+                {name}
               </h4>
               {deal.company && deal.title && deal.title !== deal.company && (
                 <p className="truncate text-[13px] text-ink-3">{deal.title}</p>
               )}
             </div>
-            <button
-              type="button"
-              aria-pressed={isPinned}
-              aria-label={(isPinned ? "เลิกปักหมุด " : "ปักหมุด ") + deal.title}
-              onClick={(e) => {
-                e.stopPropagation();
-                onPin?.(deal.id);
-              }}
-              className={cn(
-                "-mr-1 -mt-1 rounded-md p-1.5 transition-colors hover:bg-sunken",
-                isPinned
-                  ? "text-brand"
-                  : "text-ink-3 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100",
-              )}
-            >
-              <Star size={14} fill={isPinned ? "currentColor" : "none"} />
-            </button>
           </div>
 
-          <p className="mt-2 flex items-baseline justify-between gap-2">
-            <strong className="text-[15px] font-semibold tabular-nums text-ink">
-              {formatCurrency(deal.value)}
-            </strong>
-            <span className="text-xs tabular-nums text-ink-3" title="โอกาสปิด">
-              {prob}%
-            </span>
-          </p>
-
           {!isClosed && (
-            <p className="mt-1 text-xs leading-snug">
-              <span className={isOverdue ? "font-medium text-bad" : "text-ink-3"}>
+            <p className="mt-2 flex items-center gap-1.5 text-xs">
+              <span className={cn("shrink-0", isOverdue ? "rounded bg-bad-soft px-1.5 font-medium text-bad" : "text-ink-3")}>
                 {timing}
               </span>
-              {deal.next_step && (
-                <span className="text-ink-2"> · {deal.next_step}</span>
+              {isOverdue && onSnooze ? (
+                <button
+                  type="button"
+                  aria-label={"เลื่อนวันปิด " + deal.title + " เป็นอีก 7 วันจากวันนี้"}
+                  title="เลื่อนวันปิดเป็นอีก 7 วันจากวันนี้"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSnooze(deal.id, 7);
+                  }}
+                  className="truncate font-medium text-brand hover:underline"
+                >
+                  เลื่อน 7 วัน
+                </button>
+              ) : (
+                deal.next_step && <span className="truncate text-ink-2">· {deal.next_step}</span>
               )}
             </p>
           )}
 
+          <div className="mt-1.5 flex min-h-6 items-center gap-2">
+            {owner && (
+              <span title={owner.name} className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-panel text-[10px] font-semibold text-white">
+                {owner.name?.charAt(0).toUpperCase()}
+              </span>
+            )}
+            <strong className="text-sm font-semibold tabular-nums text-ink">
+              {formatCurrency(deal.value)}
+            </strong>
+            {!isClosed && <span className="text-xs tabular-nums text-ink-3 group-hover:invisible" title="โอกาสปิด">{prob}%</span>}
+            <span className="flex-1" />
+            {!isClosed && activitiesLoaded && !isDragging && (
+              <ActivityButton deal={deal} pending={pending} onUpdate={onUpdateDeal} />
+            )}
+          </div>
+
+          {!isClosed && (
+            <span aria-hidden="true" className="absolute bottom-0 left-0 h-[3px] rounded-r-full" style={{ width: `${prob}%`, backgroundColor: STAGE_COLORS[deal.stage] }} />
+          )}
+
+          {/* Kept off the name, so a click there always opens the deal. Shown on hover or keyboard focus. On touch, a tap opens the deal, which has the same actions. */}
           <div
-            className="-mx-1 mt-2 flex items-center gap-0.5"
+            className={cn(
+              "pointer-events-none absolute bottom-2.5 flex bg-surface pl-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-visible:pointer-events-auto group-focus-visible:opacity-100 group-has-[:focus-visible]:pointer-events-auto group-has-[:focus-visible]:opacity-100",
+              isClosed ? "right-2" : "right-10",
+            )}
             onClick={(e) => e.stopPropagation()}
           >
-            {isOverdue && onSnooze && (
-              <button
-                type="button"
-                aria-label={"เลื่อนวันปิด " + deal.title + " เป็นอีก 7 วันจากวันนี้"}
-                title="เลื่อนวันปิดเป็นอีก 7 วันจากวันนี้"
-                onClick={() => onSnooze(deal.id, 7)}
-                className="h-7 rounded-md px-2 text-xs text-ink-2 hover:bg-sunken hover:text-ink"
-              >
-                เลื่อน 7 วัน
-              </button>
-            )}
+            <button type="button" aria-pressed={isPinned} aria-label={(isPinned ? "เลิกปักหมุด " : "ปักหมุด ") + deal.title} title={isPinned ? "เลิกปักหมุด" : "ปักหมุด"} onClick={() => onPin?.(deal.id)} className={cn(tool, isPinned && "text-brand")}>
+              <Star size={14} fill={isPinned ? "currentColor" : "none"} />
+            </button>
             {onOpenAi && !isClosed && (
-              <button
-                type="button"
-                aria-label={"ร่างข้อความติดตาม " + deal.title}
-                title="ร่างข้อความติดตามด้วย AI"
-                onClick={() => onOpenAi(deal)}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-ink-3 hover:bg-sunken hover:text-ink"
-              >
+              <button type="button" aria-label={"ร่างข้อความติดตาม " + deal.title} title="ร่างข้อความติดตามด้วย AI" onClick={() => onOpenAi(deal)} className={tool}>
                 <Sparkles size={14} />
               </button>
             )}
-            <span className="flex-1" />
-            {canMoveLeft && (
-              <button
-                type="button"
-                aria-label={"ย้ายดีล " + deal.title + " ย้อนขั้นตอน"}
-                title="ย้อนขั้นตอน"
-                onClick={() => onMove?.(deal.id, "left")}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-ink-3 hover:bg-sunken hover:text-ink"
-              >
-                <ArrowLeft size={14} />
-              </button>
-            )}
             {canMoveRight && !isClosed && (
-              <button
-                type="button"
-                aria-label={"ย้ายดีล " + deal.title + " ไปขั้นถัดไป"}
-                onClick={() => onMove?.(deal.id, "right")}
-                className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-brand hover:bg-brand-soft"
-              >
-                {nextStageLabel || "ถัดไป"} <ChevronRight size={13} />
+              <button type="button" aria-label={"ย้ายดีล " + deal.title + " ไปขั้น" + (nextStageLabel || "ถัดไป")} title={"ย้ายไป " + (nextStageLabel || "ขั้นถัดไป")} onClick={() => onMove?.(deal.id, "right")} className={tool}>
+                <ArrowRight size={14} />
               </button>
             )}
           </div>

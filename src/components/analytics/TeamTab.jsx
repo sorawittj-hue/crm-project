@@ -33,7 +33,7 @@ export default function TeamTab({ report }) {
                     </td>
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-3">
-                        <span className="h-2 rounded-r bg-stage-contact" style={{ width: `${(m.won / max) * 60}%`, minWidth: m.won ? 3 : 0 }} />
+                        <span className="h-2 rounded-r bg-chart-mid" style={{ width: `${(m.won / max) * 60}%`, minWidth: m.won ? 3 : 0 }} />
                         <span className="font-medium text-ink">{formatCurrency(m.won)}</span>
                         <span className="text-[13px] text-ink-3">{m.wonCount} ดีล</span>
                       </span>

@@ -53,7 +53,7 @@ class ErrorBoundary extends Component {
             <h1 className="text-xl font-semibold text-ink">หน้านี้เปิดไม่ขึ้น</h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-2">ข้อมูลของคุณไม่ได้หายไปไหน ลองเปิดหน้านี้ใหม่ ถ้ายังไม่ได้ให้แจ้งผู้ดูแลระบบ</p>
             <div className="mt-6 flex justify-center gap-2">
-              <button type="button" onClick={this.handleReload} className="h-10 rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:bg-brand-hover">โหลดหน้าใหม่</button>
+              <button type="button" onClick={this.handleReload} className="h-10 rounded-lg bg-action px-4 text-sm font-medium text-white hover:bg-brand-hover">โหลดหน้าใหม่</button>
               <a href="/command" className="inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-sm font-medium text-ink hover:bg-sunken">ไปหน้าวันนี้</a>
             </div>
             {import.meta.env.DEV && this.state.error && (

@@ -32,9 +32,9 @@ const TABS = [
 function Figure({ label, value, note, tone }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[13px] text-ink-3">{label}</dt>
-      <dd className="number-display mt-0.5 text-2xl text-ink">{value}</dd>
-      {note && <dd className={cn('mt-0.5 text-xs', tone || 'text-ink-3')}>{note}</dd>}
+      <dt className="text-[13px] text-white/70">{label}</dt>
+      <dd className="number-display mt-0.5 text-2xl">{value}</dd>
+      {note && <dd className={cn('mt-0.5 text-xs', tone || 'text-white/70')}>{note}</dd>}
     </div>
   );
 }
@@ -97,12 +97,12 @@ export default function AnalyticsPage() {
         }
       />
 
-      <dl className="card grid grid-cols-2 gap-x-6 gap-y-5 p-5 lg:grid-cols-5">
+      <dl className="hero grid grid-cols-2 gap-x-6 gap-y-5 p-5 lg:grid-cols-5">
         <Figure
           label="ปิดได้"
           value={formatCurrency(report.wonValue)}
           note={change === null ? `${report.won.length} ดีล` : `${change > 0 ? '+' : ''}${change}% จากช่วงก่อนหน้า`}
-          tone={change === null ? null : change >= 0 ? 'text-good' : 'text-bad'}
+          tone={change === null ? null : change >= 0 ? 'text-[#7BE8AE]' : 'text-[#FFB9AE]'}
         />
         <Figure label="อัตราปิดได้" value={report.winRate === null ? '–' : `${report.winRate}%`} note={closedCount ? `${report.won.length} จาก ${closedCount} ดีลที่จบแล้ว` : 'ยังไม่มีดีลที่จบ'} />
         <Figure label="มูลค่าเฉลี่ยต่อดีล" value={report.averageDeal === null ? '–' : formatCurrency(report.averageDeal)} note="เฉพาะที่ปิดได้" />

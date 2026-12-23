@@ -8,10 +8,10 @@ import { Button } from '../components/ui/Button';
 import Logo from '../components/layout/Logo';
 
 const STAGES = [
-  ['ลูกค้าใหม่', '#7DB7C0', '34%'],
-  ['นัดเจอ', '#A5D3DA', '52%'],
-  ['เสนอราคา', '#CBE9ED', '71%'],
-  ['ปิดได้', '#FFFFFF', '100%'],
+  ['ลูกค้าใหม่', '#3CC3E0', '34%'],
+  ['นัดเจอ', '#9A90F5', '52%'],
+  ['เสนอราคา', '#E07FCB', '71%'],
+  ['ปิดได้', '#5FD08F', '100%'],
 ];
 
 function Field({ label, children }) {
@@ -86,7 +86,7 @@ export default function LoginPage() {
 
   return (
     <main className="grid min-h-dvh bg-surface lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="hidden flex-col justify-between bg-panel p-12 text-white lg:flex">
+      <aside className="hidden flex-col justify-between hero !rounded-none p-12 lg:flex">
         <p className="flex items-center gap-3 text-[15px] font-semibold">
           <Logo size={32} /> Nova CRM
         </p>

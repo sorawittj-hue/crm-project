@@ -5,7 +5,7 @@ const base =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium select-none transition-colors disabled:pointer-events-none disabled:opacity-50';
 
 const quiet = 'text-ink-2 hover:bg-sunken hover:text-ink';
-const solid = 'bg-brand text-on-brand hover:bg-brand-hover';
+const solid = 'bg-action text-white hover:bg-action-hover';
 
 const variants = {
   default: solid,

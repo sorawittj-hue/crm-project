@@ -4,10 +4,11 @@ import { useAccessGuard } from '../../hooks/useAccessGuard';
 import { useDealActivities } from '../../hooks/useActivities';
 import { useSubscription } from '../../hooks/useSubscription';
 import { formatFullCurrency, formatThaiDate } from '../../lib/formatters';
-import { STAGE_COLORS, STAGE_LABELS } from '../../lib/constants';
+import { STAGE_LABELS } from '../../lib/constants';
 import { cn } from '../../lib/utils';
 import { loadCustomFields } from '../../utils/customFields';
 import { Button } from '../ui/Button';
+import CompanyTile from '../ui/CompanyTile';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
 import AiTab from './deal/AiTab';
 import Checklist from './deal/Checklist';
@@ -55,7 +56,8 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
   return (
     <div className="flex h-full flex-col">
       <header className="shrink-0 border-b border-line px-5 pt-4 md:px-6">
-        <div className="flex items-start gap-2">
+        <div className="flex items-start gap-3">
+          <CompanyTile name={deal.company || deal.title} size="lg" />
           <div className="min-w-0 flex-1">
             <Title className="text-xl font-semibold leading-snug text-ink">{deal.title || 'ไม่มีชื่อดีล'}</Title>
             <p className="mt-0.5 truncate text-sm text-ink-3">{[deal.company, deal.contact, owner && `ดูแลโดย ${owner.name}`].filter(Boolean).join(' · ') || 'ยังไม่ระบุบริษัท'}</p>
@@ -92,23 +94,35 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
             <Button variant="outline" size="sm" onClick={() => save({ stage: 'negotiation', actual_close_date: null, won_reason: null, lost_reason: null })}>เปิดดีลอีกครั้ง</Button>
           </div>
         ) : (
-          <>
-            <div className="mt-3 grid grid-cols-4 gap-1" role="group" aria-label="ขั้นตอนดีล">
+          <div className={cn('mt-3', inline ? 'flex items-center gap-4' : 'space-y-3')}>
+            <div className="flex min-w-0 flex-1" role="group" aria-label="ขั้นตอนดีล">
               {OPEN_STAGES.map((id, i) => {
                 const current = deal.stage === id;
+                const reached = i <= OPEN_STAGES.indexOf(deal.stage);
                 return (
-                  <button key={id} type="button" aria-pressed={current} onClick={() => !current && save({ stage: id })} className="group pt-1 text-left">
-                    <span className={cn('block h-1.5 rounded-full', i > OPEN_STAGES.indexOf(deal.stage) && 'bg-line group-hover:bg-line-strong')} style={i <= OPEN_STAGES.indexOf(deal.stage) ? { backgroundColor: STAGE_COLORS[deal.stage] } : undefined} />
-                    <span className={cn('mt-1 block truncate text-xs', current ? 'font-semibold text-ink' : 'text-ink-3 group-hover:text-ink')}>{STAGE_LABELS[id]}</span>
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={current}
+                    title={current ? 'ขั้นตอนตอนนี้' : `ย้ายไป ${STAGE_LABELS[id]}`}
+                    onClick={() => !current && save({ stage: id })}
+                    className={cn(
+                      'chevron h-8 min-w-0 flex-1 truncate px-3 text-xs transition-colors focus-visible:underline',
+                      i > 0 && '-ml-1.5',
+                      reached ? 'bg-good-fill text-white hover:brightness-110' : 'bg-sunken text-ink-2 hover:bg-line hover:text-ink',
+                      current && 'font-semibold',
+                    )}
+                  >
+                    {STAGE_LABELS[id]}
                   </button>
                 );
               })}
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className={cn('grid grid-cols-2 gap-2', inline && 'w-52 shrink-0')}>
               <Button variant="emerald" size="sm" onClick={() => guard(() => onRequestCloseStage('won'))}>ปิดได้</Button>
-              <Button variant="outline" size="sm" onClick={() => guard(() => onRequestCloseStage('lost'))}>ปิดไม่ได้</Button>
+              <Button variant="destructive" size="sm" onClick={() => guard(() => onRequestCloseStage('lost'))}>ปิดไม่ได้</Button>
             </div>
-          </>
+          </div>
         )}
 
         <div role="tablist" className="-mb-px mt-3 flex gap-5">

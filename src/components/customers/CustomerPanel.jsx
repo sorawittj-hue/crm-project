@@ -10,6 +10,7 @@ import { aiText, callGeminiAPI } from '../../services/ai';
 import { useAppStore } from '../../store/useAppStore';
 import { suggestTierUpgrade } from '../../utils/customerIntelligence';
 import { Button } from '../ui/Button';
+import CompanyTile from '../ui/CompanyTile';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
 import Tag from '../ui/Tag';
 import ContactsTab from './ContactsTab';
@@ -119,7 +120,8 @@ function PanelBody({ customer, activities, onClose, onSave, onCreate, onRequestD
   return (
     <div className="flex h-full flex-col">
       <header className="shrink-0 border-b border-line px-5 pt-4 md:px-6">
-        <div className="flex items-start gap-1">
+        <div className="flex items-start gap-3">
+          <CompanyTile name={customer.company || customer.name} size="lg" />
           <div className="min-w-0 flex-1">
             <DialogTitle className="text-xl leading-snug">{customer.company || customer.name}</DialogTitle>
             <p className="mt-0.5 truncate text-sm text-ink-3">{[customer.company && customer.name !== customer.company && customer.name, customer.industry, customer.tier].filter(Boolean).join(' · ')}</p>

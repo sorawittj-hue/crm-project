@@ -5,6 +5,7 @@ import { formatCurrency, formatFullCurrency } from '../../lib/formatters';
 import { cn } from '../../lib/utils';
 import { calendarDaysBetween, workingDaysLeft } from '../../utils/workQueue';
 import { Button } from '../ui/Button';
+import ProgressRing from '../ui/ProgressRing';
 
 const OPEN_STAGES = ['lead', 'contact', 'proposal', 'negotiation'];
 const stageColor = (stage) => `rgb(var(--c-stage-${stage}))`;
@@ -37,33 +38,36 @@ export function TargetPanel({ target, won, expected, now, mine }) {
   const daysLeft = workingDaysLeft(now);
 
   return (
-    <Panel title={now.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })} aside={`เป้า ${formatCurrency(target)}`}>
-      <p className="text-[13px] text-ink-3">{remaining ? 'ขาดอีก' : 'ถึงเป้าแล้ว ปิดได้'}</p>
-      <p className="number-display text-[34px] text-ink">{formatCurrency(remaining || won)}</p>
-      <div className="relative mt-3">
-        <div className="h-2.5 overflow-hidden rounded-full bg-sunken">
-          <div className={cn('h-full rounded-full', remaining ? 'bg-brand' : 'bg-good-fill')} style={{ width: `${Math.min(100, percent)}%` }} />
+    <section className="hero p-5">
+      <header className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[15px] font-semibold">{now.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}</h2>
+        <span className="text-[13px] tabular-nums text-white/70">เป้า {formatCurrency(target)}</span>
+      </header>
+      <div className="mt-4 flex items-center gap-4">
+        <ProgressRing percent={percent} size={84} stroke={8} />
+        <div className="min-w-0">
+          <p className="text-[13px] text-white/70">{remaining ? 'ขาดอีก' : 'ถึงเป้าแล้ว ปิดได้'}</p>
+          <p className="number-display text-[34px]">{formatCurrency(remaining || won)}</p>
         </div>
-        <span className="absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${timePercent}%` }} title={`วันนี้ผ่านไป ${Math.round(timePercent)}% ของเดือน`} />
       </div>
-      <p className="mt-2 text-[13px] text-ink-3">ปิดได้ {percent}% ของเป้า ขีดคือเวลาที่ผ่านไปของเดือน</p>
-      <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-[13px]">
+      <p className="mt-3 text-[13px] text-white/70">เดือนนี้ผ่านไปแล้ว {Math.round(timePercent)}% เหลือ {daysLeft} วันทำการ</p>
+      <dl className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-[13px]">
         <div className="flex justify-between gap-3">
-          <dt className="text-ink-2">ปิดได้แล้ว</dt>
-          <dd className="font-medium tabular-nums text-ink">{formatFullCurrency(won)}</dd>
+          <dt className="text-white/75">ปิดได้แล้ว</dt>
+          <dd className="font-semibold tabular-nums">{formatFullCurrency(won)}</dd>
         </div>
         {remaining > 0 && (
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-2">ต้องปิดต่อวันทำการ ({daysLeft} วัน)</dt>
-            <dd className="font-medium tabular-nums text-ink">{daysLeft ? formatCurrency(remaining / daysLeft) : '—'}</dd>
+            <dt className="text-white/75">ต้องปิดต่อวันทำการ</dt>
+            <dd className="font-semibold tabular-nums">{daysLeft ? formatCurrency(remaining / daysLeft) : '—'}</dd>
           </div>
         )}
         <div className="flex justify-between gap-3">
-          <dt className="text-ink-2" title="ปิดได้แล้ว รวมกับดีลที่มีกำหนดปิดเดือนนี้คูณโอกาสปิด">คาดว่าจบเดือนที่</dt>
-          <dd className="font-medium tabular-nums text-ink">{formatCurrency(expected)}</dd>
+          <dt className="text-white/75" title="ปิดได้แล้ว รวมกับดีลที่มีกำหนดปิดเดือนนี้คูณโอกาสปิด">คาดว่าจบเดือนที่</dt>
+          <dd className="font-semibold tabular-nums">{formatCurrency(expected)}</dd>
         </div>
       </dl>
-    </Panel>
+    </section>
   );
 }
 
@@ -159,7 +163,7 @@ export function RevenuePanel({ months, target }) {
             <div key={`${m.year}-${m.month}`} className="group flex h-full flex-1 flex-col items-center justify-end" title={`${m.name} ${m.year + 543}: ${formatFullCurrency(m.actual)}`}>
               <span className="relative bg-surface px-1 text-xs tabular-nums text-ink-2">{m.actual > 0 ? formatCurrency(m.actual) : '0'}</span>
               <span
-                className={cn('relative mt-1 w-6 rounded-t group-hover:opacity-80', i === months.length - 1 ? 'bg-brand' : 'bg-stage-contact')}
+                className={cn('relative mt-1 w-6 rounded-t group-hover:opacity-80', i === months.length - 1 ? 'bg-brand' : 'bg-chart-mid')}
                 style={{ height: `${(m.actual / max) * 100}%`, minHeight: m.actual > 0 ? 3 : 0 }}
               />
             </div>

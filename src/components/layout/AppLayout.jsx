@@ -13,6 +13,7 @@ import { useMyProfile } from '../../hooks/useUserProfiles';
 import { useSubscription } from '../../hooks/useSubscription';
 import { useNotifications, useProactiveEngine } from '../../hooks/useNotifications';
 import { useAutoBackup } from '../../hooks/useAutoBackup';
+import { formatCurrency } from '../../lib/formatters';
 import { cn, parseYearMonth } from '../../lib/utils';
 import { matchShortcut } from '../../lib/shortcuts';
 import PageTransition from '../ui/PageTransition';
@@ -21,6 +22,8 @@ import PaywallModal from '../ui/PaywallModal';
 import WelcomeModal from '../ui/WelcomeModal';
 import { Button } from '../ui/Button';
 import GlobalAddDealModal from '../pipeline/GlobalAddDealModal';
+import AccountMenu from './AccountMenu';
+import Rail from './Rail';
 import Sidebar from './Sidebar';
 import Logo from './Logo';
 import NotificationMenu from './NotificationMenu';
@@ -131,8 +134,8 @@ export default function AppLayout() {
         ข้ามไปยังเนื้อหา
       </a>
 
-      <aside className="no-print hidden w-60 shrink-0 border-r border-line lg:block">
-        <Sidebar {...sidebar} />
+      <aside className="no-print hidden w-[76px] shrink-0 lg:block">
+        <Rail />
       </aside>
 
       <AnimatePresence>
@@ -162,32 +165,53 @@ export default function AppLayout() {
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print z-30 flex h-14 shrink-0 items-center gap-1.5 border-b border-line bg-surface px-3 md:px-6">
+        <header className="no-print z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 md:px-6">
           <button type="button" onClick={() => navigate('/command')} aria-label="ไปหน้าวันนี้" className="mr-1 lg:hidden">
             <Logo />
           </button>
+          <div className="hidden flex-1 xl:block">
+            {/* These pages open with the same number */}
+            {!['/command', '/pipeline', '/sales'].includes(location.pathname) && <button type="button" onClick={() => navigate('/sales')} className="-ml-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-ink-2 transition-colors hover:bg-sunken">
+              เป้าเดือนนี้
+              <span className="h-1.5 w-24 overflow-hidden rounded-full bg-line">
+                <span className={cn('block h-full rounded-full', won >= target ? 'bg-good-fill' : 'bg-brand')} style={{ width: `${target > 0 ? Math.min(100, (won / target) * 100) : 0}%` }} />
+              </span>
+              <span className="tabular-nums">
+                {target > 0
+                  ? <><strong className="font-semibold text-ink">{Math.round((won / target) * 100)}%</strong> {formatCurrency(won)} จาก {formatCurrency(target)}</>
+                  : 'ยังไม่ตั้ง'}
+              </span>
+            </button>}
+          </div>
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
-            className="flex h-9 min-w-0 max-w-md flex-1 items-center gap-2 rounded-lg bg-sunken px-3 text-left text-[13px] text-ink-3 transition-colors hover:text-ink"
+            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-left text-[13px] text-ink-3 transition-colors hover:border-ink-3 hover:text-ink lg:max-w-[420px]"
           >
             <Search size={16} className="shrink-0" />
             <span className="flex-1 truncate">ค้นหาดีล ลูกค้า</span>
             <kbd className="hidden font-mono text-xs md:inline">Ctrl K</kbd>
           </button>
-          <div className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            onClick={openQuickAdd}
+            aria-label="สร้างดีล"
+            title="สร้างดีลใหม่ (กด C)"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-action text-white transition-colors hover:bg-action-hover lg:flex"
+          >
+            <Plus size={20} />
+          </button>
+          <div className="flex items-center justify-end gap-1 lg:flex-1">
             <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'ใช้ธีมสว่าง' : 'ใช้ธีมมืด'} className="icon-btn">
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             <NotificationMenu notifications={notifications} deals={deals} userId={userId} />
-            <Button size="sm" onClick={openQuickAdd} title="สร้างดีลใหม่ (กด C)" className="ml-1.5 hidden lg:inline-flex">
-              <Plus size={16} /> สร้างดีล
-            </Button>
+            <span className="max-lg:hidden"><AccountMenu user={user} displayName={displayName} planLabel={sidebar.planLabel} onSignOut={signOut} /></span>
           </div>
         </header>
 
         <main id="main" className="flex-1 overflow-y-auto">
-          <div className="mx-auto min-h-full max-w-[1480px] px-4 pb-8 pt-4 md:px-6 md:pt-5">
+          <div className="mx-auto min-h-full max-w-[1680px] px-4 pb-8 pt-4 md:px-6 md:pt-5">
             <TrialBanner />
             {!isGuestAccount && dataLoaded && (
               <SetupBanner target={target} customers={customers} deals={deals} activities={activities} />
@@ -213,7 +237,7 @@ export default function AppLayout() {
             type="button"
             onClick={openQuickAdd}
             aria-label="สร้างดีลใหม่"
-            className="mx-auto flex h-10 w-12 items-center justify-center rounded-xl bg-brand text-on-brand"
+            className="mx-auto flex h-10 w-12 items-center justify-center rounded-xl bg-action text-white"
           >
             <Plus size={22} />
           </button>

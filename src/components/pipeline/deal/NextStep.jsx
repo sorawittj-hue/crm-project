@@ -14,7 +14,7 @@ const CHIPS = [[1, 'พรุ่งนี้'], [3, '3 วัน'], [7, '1 ส�
 const inDays = (days) => toISODate(addDays(new Date(), days));
 
 /** The one thing to do next on this deal, with a date. Saving also books the follow-up task. */
-export default function NextStep({ deal, activities, onUpdate, canUseAi }) {
+export default function NextStep({ deal, activities, onUpdate, canUseAi, onSaved }) {
   const [text, setText] = useState('');
   const [date, setDate] = useState(() => inDays(3));
   const [closeOld, setCloseOld] = useState(true);
@@ -41,6 +41,7 @@ export default function NextStep({ deal, activities, onUpdate, canUseAi }) {
         onUpdate(deal.id, { next_step: title, last_activity: now });
         setText('');
         setDate(inDays(3));
+        onSaved?.();
       } catch {
         // The hook shows the error; what was typed stays
       } finally {

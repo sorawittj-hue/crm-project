@@ -4,8 +4,8 @@
     "description": "ระบบดูแลดีล ลูกค้า และยอดขาย",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#F3F6F6",
-    "theme_color": "#0E3036",
+    "background_color": "#F5F5F8",
+    "theme_color": "#201C3E",
     "orientation": "any",
     "icons": [
         {

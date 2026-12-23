@@ -10,7 +10,7 @@ import { useAppStore } from '../store/useAppStore';
 import { useDealWorkflow } from '../hooks/useDealWorkflow';
 import { useBulkDealActions } from '../hooks/useBulkDealActions';
 import MonthlyPipeline from '../components/pipeline/MonthlyPipeline';
-import { ChevronDown, Download, Loader2, Mic, Plus, ScanLine, Search, X } from 'lucide-react';
+import { ChevronDown, Download, KanbanSquare, List, Loader2, Mic, MoreHorizontal, Plus, RefreshCw, ScanLine, Search, SquareUser, X } from 'lucide-react';
 
 // Lazy-load PDFImporter to avoid bundling pdfjs-dist (~5MB) in initial load
 const PDFImporter = lazy(() => import('../components/pipeline/PDFImporter'));
@@ -26,10 +26,10 @@ import PageHeader from '../components/layout/PageHeader';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../components/ui/Dialog';
 
 const VIEWS = [
-  { id: 'kanban', label: 'บอร์ด' },
-  { id: 'list', label: 'ตาราง' },
-  { id: 'spotlight', label: 'ทีละดีล' },
-  { id: 'renewals', label: 'ต่ออายุ' },
+  { id: 'kanban', label: 'บอร์ด', icon: KanbanSquare },
+  { id: 'list', label: 'ตาราง', icon: List },
+  { id: 'spotlight', label: 'ทีละดีล', icon: SquareUser },
+  { id: 'renewals', label: 'ต่ออายุ', icon: RefreshCw },
 ];
 
 export default function PipelinePage() {
@@ -180,13 +180,14 @@ export default function PipelinePage() {
             <div className="seg max-w-full overflow-x-auto no-scrollbar max-md:order-last max-md:w-full max-md:[&>button]:flex-1" role="group" aria-label="รูปแบบการแสดงผล">
               {VIEWS.map((view) => (
                 <button key={view.id} type="button" aria-pressed={activeView === view.id} onClick={() => selectView(view.id)}>
-                  {view.label}
+                  <view.icon size={15} className="max-md:hidden" /> {view.label}
                 </button>
               ))}
             </div>
-            <div className="relative">
-              <Button variant="outline" size="sm" aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={() => setIsMenuOpen((v) => !v)}>
-                เพิ่ม / ส่งออก <ChevronDown size={15} />
+            <div className="relative flex">
+              <Button size="sm" className="rounded-r-none max-md:hidden" onClick={() => openQuickAdd()}><Plus size={16} /> ดีล</Button>
+              <Button size="sm" className="px-2 max-md:border max-md:border-line-strong max-md:bg-surface max-md:text-ink max-md:hover:bg-sunken md:rounded-l-none md:border-l md:border-white/30" aria-label="เพิ่มแบบอื่นและส่งออก" title="เพิ่มแบบอื่นและส่งออก" aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={() => setIsMenuOpen((v) => !v)}>
+                <ChevronDown size={16} className="max-md:hidden" /><MoreHorizontal size={18} className="md:hidden" />
               </Button>
               {isMenuOpen && (
                 <>
