@@ -1,175 +1,129 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
-import { authErrorMessage } from '../utils/authError';
-import { startLocalTrial } from '../lib/localDb';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import AuthShell from '../components/layout/AuthShell';
 import { Button } from '../components/ui/Button';
-import Logo from '../components/layout/Logo';
+import Field from '../components/ui/Field';
+import PasswordField from '../components/ui/PasswordField';
+import { emailLinkFailed, useAuth } from '../hooks/useAuth';
+import { startLocalTrial } from '../lib/localDb';
+import { authErrorMessage } from '../utils/authError';
+import { MIN_PASSWORD, passwordProblem } from '../utils/password';
 
-const STAGES = [
-  ['ลูกค้าใหม่', '#3CC3E0', '34%'],
-  ['นัดเจอ', '#9A90F5', '52%'],
-  ['เสนอราคา', '#E07FCB', '71%'],
-  ['ปิดได้', '#5FD08F', '100%'],
-];
-
-function Field({ label, children }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-[13px] font-medium text-ink">{label}</span>
-      {children}
-    </label>
-  );
-}
+const MODES = {
+  login: { title: 'เข้าสู่ระบบ', action: 'เข้าสู่ระบบ', failed: 'เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง' },
+  register: { title: 'สมัครสมาชิก', action: 'สมัครสมาชิก', failed: 'สมัครสมาชิกไม่สำเร็จ ลองใหม่อีกครั้ง' },
+  forgot: { title: 'ลืมรหัสผ่าน', action: 'ส่งลิงก์ตั้งรหัสใหม่', failed: 'ส่งลิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง' },
+};
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { signIn, signUp } = useAuth();
-  const [loading, setLoading] = useState(false);
+  const location = useLocation();
+  const [params] = useSearchParams();
+  const { signIn, signUp, sendResetLink, isAuthenticated } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState(MODES[params.get('mode')] ? params.get('mode') : 'login');
+  const [form, setForm] = useState({ email: '', password: '', repeated: '', fullName: '' });
+  const [problem, setProblem] = useState(emailLinkFailed ? 'ลิงก์ในอีเมลหมดอายุหรือถูกใช้ไปแล้ว เข้าสู่ระบบ หรือขอลิงก์ใหม่' : '');
+  const [notice, setNotice] = useState('');
 
-  const [mode, setMode] = useState('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [formError, setFormError] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
+  // Back to the page they were on their way to
+  const from = location.state?.from;
+  const next = from ? `${from.pathname}${from.search || ''}` : '/command';
+  if (isAuthenticated && !busy) return <Navigate to={next} replace />;
 
-  const isLogin = mode === 'login';
-
-  const switchMode = (next) => {
-    setMode(next);
-    setFormError('');
-    setSuccessMsg('');
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const switchMode = (to) => {
+    setMode(to);
+    setProblem('');
+    setNotice('');
   };
 
-  const handleSubmit = async (e) => {
+  const actions = {
+    login: async () => {
+      const { error } = await signIn(form.email, form.password);
+      if (!error) navigate(next, { replace: true });
+      return error;
+    },
+    register: async () => {
+      const { data, error } = await signUp(form.email, form.password, form.fullName);
+      if (error) return error;
+      if (data.session) navigate('/command', { replace: true });
+      else {
+        setMode('login');
+        setForm((f) => ({ ...f, password: '', repeated: '' }));
+        setNotice('สมัครเรียบร้อย เปิดลิงก์ยืนยันในอีเมลที่ส่งไป แล้วเข้าสู่ระบบ');
+      }
+      return null;
+    },
+    forgot: async () => {
+      const { error } = await sendResetLink(form.email);
+      if (!error) setNotice(`ถ้า ${form.email.trim()} มีบัญชีอยู่ จะได้รับลิงก์ตั้งรหัสใหม่ในไม่กี่นาที ดูในโฟลเดอร์จดหมายขยะด้วย ถ้าไม่ได้รับ ให้ผู้ดูแลของคุณตั้งรหัสใหม่ให้`);
+      return error;
+    },
+  };
+
+  const submit = async (e) => {
     e.preventDefault();
-    setFormError('');
-    setSuccessMsg('');
-
-    if (!email.trim()) return setFormError('กรุณากรอกอีเมล');
-    if (!password) return setFormError('กรุณากรอกรหัสผ่าน');
-
-    if (isLogin) {
-      setLoading(true);
-      const { error } = await signIn(email, password);
-      setLoading(false);
-      if (error) return setFormError(authErrorMessage(error, 'เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง'));
-      return navigate('/command');
-    }
-
-    if (password.length < 6) return setFormError('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
-    if (password !== confirmPassword) return setFormError('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
-    setLoading(true);
-    const { data, error } = await signUp(email, password, fullName);
-    setLoading(false);
-    if (error) return setFormError(authErrorMessage(error, 'สมัครสมาชิกไม่สำเร็จ ลองใหม่อีกครั้ง'));
-    if (data?.session) return navigate('/command');
-    setSuccessMsg('สมัครเรียบร้อย กรุณายืนยันตัวตนจากอีเมลที่ส่งไป แล้วเข้าสู่ระบบ');
-    setMode('login');
-    setPassword('');
-    setConfirmPassword('');
+    setNotice('');
+    const wrong = mode === 'register' ? passwordProblem(form.password, form.repeated) : '';
+    setProblem(wrong);
+    if (wrong) return;
+    setBusy(true);
+    const error = await actions[mode]();
+    setBusy(false);
+    if (error) setProblem(authErrorMessage(error, MODES[mode].failed));
   };
 
-  const handleGuestLogin = () => {
+  const tryIt = () => {
     try {
       startLocalTrial();
       navigate('/command');
     } catch (error) {
       console.error('Local trial could not start', error);
-      setFormError('เปิดโหมดทดลองไม่ได้: ' + error.message);
+      setProblem('เปิดโหมดทดลองไม่ได้ เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล');
     }
   };
 
+  const link = 'font-medium text-brand hover:underline';
+  const isLogin = mode === 'login';
+
   return (
-    <main className="grid min-h-dvh bg-surface lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="hidden flex-col justify-between hero !rounded-none p-12 lg:flex">
-        <p className="flex items-center gap-3 text-[15px] font-semibold">
-          <Logo size={32} /> Nova CRM
-        </p>
-        <div className="max-w-md">
-          <h1 className="text-[40px] font-semibold leading-[1.35]">เปิดมาแล้วรู้ทันทีว่าวันนี้ต้องตามใคร</h1>
-          <p className="mt-3 text-[15px] text-white/70">ดีล ลูกค้า นัดหมาย และยอดขายของคุณ เรียงตามสิ่งที่ควรทำก่อน</p>
-          <ol className="mt-10 space-y-3" aria-hidden="true">
-            {STAGES.map(([name, color, width]) => (
-              <li key={name} className="grid grid-cols-[88px_1fr] items-center gap-4 text-[13px] text-white/70">
-                {name}
-                <span className="h-2 rounded-full" style={{ width, backgroundColor: color }} />
-              </li>
-            ))}
-          </ol>
+    <AuthShell
+      title={MODES[mode].title}
+      subtitle={mode === 'forgot'
+        ? 'ใส่อีเมลที่ใช้สมัคร ระบบจะส่งลิงก์สำหรับตั้งรหัสใหม่ให้'
+        : <>{isLogin ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?'} <button type="button" disabled={busy} onClick={() => switchMode(isLogin ? 'register' : 'login')} className={link}>{isLogin ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</button></>}
+    >
+      <form onSubmit={submit} className="mt-7 space-y-4">
+        {problem && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2.5 text-[13px] text-bad">{problem}</p>}
+        {notice && <p role="status" className="rounded-lg bg-good-soft px-3 py-2.5 text-[13px] text-good">{notice}</p>}
+
+        {mode === 'register' && <Field label="ชื่อ-นามสกุล" autoComplete="name" value={form.fullName} onChange={set('fullName')} disabled={busy} />}
+        <Field label="อีเมล" type="email" autoComplete={mode === 'register' ? 'email' : 'username'} placeholder="name@company.com" required value={form.email} onChange={set('email')} disabled={busy} />
+        {mode !== 'forgot' && (
+          <PasswordField
+            label="รหัสผ่าน"
+            hint={mode === 'register' ? `อย่างน้อย ${MIN_PASSWORD} ตัวอักษร` : undefined}
+            autoComplete={isLogin ? 'current-password' : 'new-password'}
+            value={form.password} onChange={set('password')} disabled={busy}
+          />
+        )}
+        {mode === 'register' && <PasswordField label="พิมพ์รหัสผ่านอีกครั้ง" autoComplete="new-password" value={form.repeated} onChange={set('repeated')} disabled={busy} />}
+        {isLogin && <p className="!mt-2 text-right text-[13px]"><button type="button" onClick={() => switchMode('forgot')} className={link}>ลืมรหัสผ่าน?</button></p>}
+        <Button type="submit" size="lg" className="w-full" disabled={busy}>
+          {busy ? <Loader2 className="animate-spin" size={18} /> : MODES[mode].action}
+        </Button>
+      </form>
+
+      {mode === 'forgot' ? (
+        <p className="mt-6 text-center text-sm"><button type="button" onClick={() => switchMode('login')} className={link}>กลับไปเข้าสู่ระบบ</button></p>
+      ) : (
+        <div className="mt-6 border-t border-line pt-6">
+          <Button variant="outline" size="lg" className="w-full" onClick={tryIt} disabled={busy}>ลองใช้ก่อนโดยไม่ต้องสมัคร</Button>
+          <p className="mt-2 text-center text-xs text-ink-3">ใช้ข้อมูลตัวอย่าง เก็บไว้ในเบราว์เซอร์นี้เท่านั้น</p>
         </div>
-        <p className="text-xs text-white/60">
-          <Link to="/privacy" className="hover:text-white">ความเป็นส่วนตัว</Link>
-          <span className="mx-2">·</span>
-          <Link to="/terms" className="hover:text-white">ข้อกำหนดการใช้งาน</Link>
-        </p>
-      </aside>
-
-      <section className="flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-[380px]">
-          <p className="mb-8 flex items-center gap-2.5 text-[15px] font-semibold text-ink lg:hidden">
-            <Logo size={32} /> Nova CRM
-          </p>
-          <h2 className="text-2xl font-semibold text-ink">{isLogin ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก'}</h2>
-          <p className="mt-1 text-sm text-ink-3">
-            {isLogin ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?'}{' '}
-            <button type="button" disabled={loading} onClick={() => switchMode(isLogin ? 'register' : 'login')} className="font-medium text-brand hover:underline">
-              {isLogin ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}
-            </button>
-          </p>
-
-          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-            {formError && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2.5 text-[13px] text-bad">{formError}</p>}
-            {successMsg && <p role="status" className="rounded-lg bg-good-soft px-3 py-2.5 text-[13px] text-good">{successMsg}</p>}
-
-            {!isLogin && (
-              <Field label="ชื่อ-นามสกุล">
-                <input className="field h-11" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} disabled={loading} />
-              </Field>
-            )}
-            <Field label="อีเมล">
-              <input className="field h-11" type="email" autoComplete={isLogin ? 'username' : 'email'} placeholder="name@company.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} />
-            </Field>
-            <div className="relative">
-              <Field label="รหัสผ่าน">
-                <input
-                  className="field h-11 pr-11"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete={isLogin ? 'current-password' : 'new-password'}
-                  placeholder={isLogin ? '' : 'อย่างน้อย 6 ตัวอักษร'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={loading}
-                />
-              </Field>
-              <button type="button" className="icon-btn absolute bottom-1 right-1" aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'} onClick={() => setShowPassword((v) => !v)}>
-                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-              </button>
-            </div>
-            {!isLogin && (
-              <Field label="ยืนยันรหัสผ่าน">
-                <input className="field h-11" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} disabled={loading} />
-              </Field>
-            )}
-            <Button type="submit" size="lg" className="w-full" disabled={loading}>
-              {loading ? <Loader2 className="animate-spin" size={18} /> : isLogin ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก'}
-            </Button>
-          </form>
-
-          <div className="mt-6 border-t border-line pt-6">
-            <Button variant="outline" size="lg" className="w-full" onClick={handleGuestLogin} disabled={loading}>
-              ลองใช้ก่อนโดยไม่ต้องสมัคร
-            </Button>
-            <p className="mt-2 text-center text-xs text-ink-3">ใช้ข้อมูลตัวอย่าง เก็บไว้ในเบราว์เซอร์นี้เท่านั้น</p>
-          </div>
-          {isLogin && <p className="mt-6 text-center text-xs text-ink-3">ลืมรหัสผ่าน ติดต่อผู้ดูแลระบบของคุณ</p>}
-        </div>
-      </section>
-    </main>
+      )}
+    </AuthShell>
   );
 }

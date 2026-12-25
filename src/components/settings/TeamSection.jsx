@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useAccessGuard } from '../../hooks/useAccessGuard';
 import { useAddTeamMember, useDeleteTeamMember, useTeam, useUpdateTeamMember } from '../../hooks/useTeam';
+import { companyInitials } from '../../lib/companyMark';
 import { formatFullCurrency } from '../../lib/formatters';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { Button } from '../ui/Button';
@@ -56,7 +57,7 @@ export function TeamSection() {
                 <MemberForm member={m} saving={update.isPending} onSave={save} onCancel={() => setEditing(null)} />
               ) : (
                 <div className="flex items-center gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sunken text-sm font-semibold text-ink-2">{(m.name || '?').charAt(0)}</span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sunken text-sm font-semibold text-ink-2">{companyInitials(m.name)}</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-ink">{m.name}</p>
                     <p className="truncate text-[13px] text-ink-3">{m.role || 'ไม่ได้ระบุตำแหน่ง'}</p>

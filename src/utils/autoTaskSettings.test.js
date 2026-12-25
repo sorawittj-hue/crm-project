@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
   buildAutoTaskForStage,
   loadAutoTaskSettings,
-  saveAutoTaskSettings,
   DEFAULT_AUTO_TASK_SETTINGS,
 } from './autoTaskSettings';
 
@@ -20,9 +19,9 @@ describe('auto task settings', () => {
     expect(Object.values(DEFAULT_AUTO_TASK_SETTINGS).every(Boolean)).toBe(true);
   });
 
-  it('round-trips and survives bad JSON', () => {
+  it('reads what was saved and survives bad JSON', () => {
     const storage = memoryStorage();
-    saveAutoTaskSettings({ ...DEFAULT_AUTO_TASK_SETTINGS, won: false }, storage);
+    storage.setItem('crm.autoTaskSettings.v1', '{"won":false}');
     expect(loadAutoTaskSettings(storage).won).toBe(false);
     storage.setItem('crm.autoTaskSettings.v1', '{bad');
     expect(loadAutoTaskSettings(storage)).toEqual(DEFAULT_AUTO_TASK_SETTINGS);

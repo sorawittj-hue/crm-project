@@ -12,9 +12,50 @@ import { Button } from '../ui/Button';
 import { useToast } from '../ui/Toast';
 import { Row, Rows, Section } from './parts';
 import Field from '../ui/Field';
+import PasswordField from '../ui/PasswordField';
+import { authErrorMessage } from '../../utils/authError';
+import { MIN_PASSWORD, passwordProblem } from '../../utils/password';
 import TargetForm from './TargetForm';
 
 const THEMES = [['light', 'สว่าง'], ['dark', 'มืด'], ['system', 'ตามเครื่อง']];
+
+function PasswordForm({ onDone }) {
+  const { user, changePassword } = useAuth();
+  const { success } = useToast();
+  const [form, setForm] = useState({ current: '', next: '', repeated: '' });
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const wrong = passwordProblem(form.next, form.repeated);
+    setProblem(wrong);
+    if (wrong) return;
+    setBusy(true);
+    const { error } = await changePassword(form.current, form.next);
+    setBusy(false);
+    if (error) return setProblem(/invalid login/i.test(error.message) ? 'รหัสผ่านปัจจุบันไม่ถูกต้อง' : authErrorMessage(error, 'เปลี่ยนรหัสผ่านไม่สำเร็จ ลองใหม่อีกครั้ง'));
+    success('เปลี่ยนรหัสผ่านแล้ว');
+    return onDone();
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      {problem && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 text-[13px] text-bad">{problem}</p>}
+      <input type="email" name="username" autoComplete="username" value={user.email} readOnly hidden />
+      <PasswordField label="รหัสผ่านปัจจุบัน" autoComplete="current-password" autoFocus value={form.current} onChange={set('current')} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <PasswordField label="รหัสผ่านใหม่" hint={`อย่างน้อย ${MIN_PASSWORD} ตัวอักษร`} autoComplete="new-password" value={form.next} onChange={set('next')} />
+        <PasswordField label="พิมพ์อีกครั้ง" autoComplete="new-password" value={form.repeated} onChange={set('repeated')} />
+      </div>
+      <div className="flex justify-end gap-2">
+        <Button variant="ghost" onClick={onDone}>ยกเลิก</Button>
+        <Button type="submit" disabled={busy}>{busy && <Loader2 size={15} className="animate-spin" />} เปลี่ยนรหัสผ่าน</Button>
+      </div>
+    </form>
+  );
+}
 
 export function AccountSection() {
   const { user, signOut } = useAuth();
@@ -27,6 +68,7 @@ export function AccountSection() {
   const { success, error } = useToast();
   const [name, setName] = useState(null);
   const [busy, setBusy] = useState(null);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   const currentName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'ผู้ใช้ทดลอง';
 
@@ -82,12 +124,15 @@ export function AccountSection() {
               </form>
             )}
           </li>
+          {!isGuestAccount && (changingPassword
+            ? <li className="py-4"><PasswordForm onDone={() => setChangingPassword(false)} /></li>
+            : <Row label="รหัสผ่าน"><Button variant="outline" size="sm" onClick={() => setChangingPassword(true)}>เปลี่ยนรหัสผ่าน</Button></Row>)}
           <Row label="หน้าจอ">
             <div className="seg">
               {THEMES.map(([id, label]) => <button key={id} type="button" aria-pressed={theme === id} onClick={() => setTheme(id)}>{label}</button>)}
             </div>
           </Row>
-          <Row label="ออกจากระบบ"><Button variant="outline" size="sm" onClick={signOut}><LogOut size={15} /> ออก</Button></Row>
+          <Row label="ออกจากระบบ" note="เฉพาะเครื่องนี้"><Button variant="outline" size="sm" onClick={signOut}><LogOut size={15} /> ออก</Button></Row>
         </Rows>
       </Section>
 

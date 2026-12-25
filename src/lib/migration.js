@@ -2,7 +2,7 @@ import { addActivity } from '../services/apiActivities';
 import { createCustomer } from '../services/apiCustomers';
 import { addDeal } from '../services/apiDeals';
 import { mockActivities, mockCustomers, mockDeals } from './mockData';
-import { endLocalTrial, getLocalActivities, getLocalCustomers, getLocalDeals, isLocalTrialActive } from './localDb';
+import { endLocalTrial, isLocalTrialActive, localActivities, localCustomers, localDeals } from './localDb';
 
 const SAMPLE_IDS = new Set([...mockCustomers, ...mockDeals, ...mockActivities].map((r) => r.id));
 const ownRecords = (records) => records.filter((r) => !SAMPLE_IDS.has(r.id));
@@ -13,9 +13,9 @@ const ownRecords = (records) => records.filter((r) => !SAMPLE_IDS.has(r.id));
  */
 export function ownTrialData() {
   return {
-    customers: ownRecords(getLocalCustomers()),
-    deals: ownRecords(getLocalDeals()),
-    activities: ownRecords(getLocalActivities()),
+    customers: ownRecords(localCustomers.list()),
+    deals: ownRecords(localDeals.list()),
+    activities: ownRecords(localActivities.list()),
   };
 }
 

@@ -227,8 +227,48 @@
   }
 }
 
+/* The quotation: one A4 sheet, black on white in both themes, the same on screen and on paper */
+.quote-sheet {
+  width: 210mm; min-height: 297mm; padding: 14mm 15mm; background: #fff; color: #1b2433;
+  font-family: "Nova Sans", sans-serif; font-size: 10.5pt; line-height: 1.5; font-variant-numeric: tabular-nums;
+}
+.quote-sheet p, .quote-sheet h1, .quote-sheet dl, .quote-sheet dd { margin: 0; }
+.quote-sheet .qs-head { display: flex; justify-content: space-between; gap: 10mm; padding-bottom: 6mm; border-bottom: 0.6mm solid #1b2433; }
+.quote-sheet .qs-company { display: flex; gap: 5mm; min-width: 0; }
+.quote-sheet .qs-logo { max-width: 34mm; max-height: 20mm; object-fit: contain; object-position: left top; }
+.quote-sheet .qs-name { font-size: 13pt; font-weight: 600; line-height: 1.35; }
+.quote-sheet .qs-title { flex-shrink: 0; text-align: right; }
+.quote-sheet .qs-title h1 { font-size: 19pt; font-weight: 700; line-height: 1.2; color: inherit; }
+.quote-sheet .qs-title p, .quote-sheet .qs-label { font-size: 9pt; color: #5b6677; }
+.quote-sheet .qs-pre { white-space: pre-line; overflow-wrap: anywhere; }
+.quote-sheet .qs-strong { font-weight: 600; }
+.quote-sheet .qs-meta { display: grid; grid-template-columns: 1fr 70mm; gap: 10mm; margin: 6mm 0; }
+.quote-sheet .qs-meta dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5mm 5mm; align-content: start; }
+.quote-sheet .qs-meta dt { color: #5b6677; }
+.quote-sheet .qs-meta dd { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+.quote-sheet .qs-items { width: 100%; border-collapse: collapse; }
+.quote-sheet .qs-items thead { display: table-header-group; background: #eef1f6; }
+.quote-sheet .qs-items th { padding: 2.2mm 2.5mm; text-align: left; font-size: 9.5pt; font-weight: 600; color: #1b2433; }
+.quote-sheet .qs-items td { padding: 2.4mm 2.5mm; border-bottom: 0.2mm solid #d6dbe4; vertical-align: top; }
+.quote-sheet .qs-items tr { break-inside: avoid; }
+.quote-sheet .qs-items .qs-no { width: 14mm; text-align: center; }
+.quote-sheet .qs-items .qs-num { text-align: right; white-space: nowrap; }
+.quote-sheet .qs-sum { display: grid; grid-template-columns: 1fr 78mm; gap: 8mm; align-items: end; margin-top: 4mm; break-inside: avoid; }
+.quote-sheet .qs-words { padding: 2.5mm 0; }
+.quote-sheet .qs-sum dl > div { display: flex; justify-content: space-between; gap: 5mm; padding: 1mm 2.5mm; }
+.quote-sheet .qs-sum .qs-total { margin-top: 1mm; padding: 2.5mm; background: #eef1f6; font-size: 12pt; font-weight: 600; }
+.quote-sheet .qs-terms { margin-top: 7mm; break-inside: avoid; }
+.quote-sheet .qs-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 24mm; margin-top: 18mm; text-align: center; break-inside: avoid; }
+.quote-sheet .qs-sign span { display: block; margin: 0 6mm 2mm; border-bottom: 0.2mm solid #1b2433; height: 10mm; }
+#print-root { display: none; }
+
 /* Reports and exported pages print on white without the app chrome */
+@page { size: A4; margin: 14mm 15mm; }
 @media print {
   .no-print { display: none !important; }
+  body:has(> #print-root) > *:not(#print-root) { display: none !important; }
+  #print-root { display: block; }
+  html:has(#print-root), body:has(> #print-root) { background: #fff !important; height: auto !important; overflow: visible !important; }
+  #print-root .quote-sheet { width: auto; min-height: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .app-shell, .app-shell main { height: auto !important; overflow: visible !important; }
 }

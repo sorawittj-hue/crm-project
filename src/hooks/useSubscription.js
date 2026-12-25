@@ -34,7 +34,7 @@ export function useSubscription() {
     trialDaysLeft = getLocalTrialDaysLeft();
     isTrialActive = trialMsLeft > 0;
     isExpired = trialMsLeft === 0 && checkLocalExpired();
-  } else if (myProfile?.plan_type === 'trial' || (!isPro && user)) {
+  } else if (!isPro && user) {
     // Registered users trial logic
     const startDate = myProfile?.created_at ? new Date(myProfile.created_at) : new Date();
     let endDate = myProfile?.trial_ends_at ? new Date(myProfile.trial_ends_at) : null;

@@ -6,6 +6,7 @@ import Field from '../../ui/Field';
 const day = (value) => (value ? String(value).slice(0, 10) : '');
 const read = (deal) => ({
   title: deal.title || '',
+  description: deal.description || '',
   company: deal.company || '',
   value: String(deal.value ?? ''),
   probability: String(deal.probability ?? ''),
@@ -69,6 +70,7 @@ export default function EditTab({ deal, teamMembers, onUpdate, onDone }) {
             {teamMembers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </Field>
         )}
+        <Field as="textarea" rows={3} label="รายละเอียด" className="sm:col-span-2" value={form.description} onChange={set('description')} />
         <label className="flex cursor-pointer items-center gap-2 text-sm text-ink sm:col-span-2">
           <input type="checkbox" checked={form.is_recurring} onChange={(e) => setForm((f) => ({ ...f, is_recurring: e.target.checked }))} className="accent-brand" /> สัญญาที่ต้องต่ออายุ
         </label>

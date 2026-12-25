@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { csvToCustomers, parseCsv } from './csv';
+import { csvToCustomers, csvToDeals, parseCsv, parseDate } from './csv';
 
 describe('parseCsv', () => {
   it('keeps commas, quotes and line breaks inside quoted cells', () => {
@@ -25,5 +25,22 @@ describe('csvToCustomers', () => {
   });
   it('reports a file without usable columns', () => {
     expect(csvToCustomers('foo,bar\n1,2')).toEqual({ error: 'columns' });
+  });
+});
+
+describe('csvToDeals', () => {
+  it('reads values, Thai years and stage names, and counts what it could not read', () => {
+    const csv = 'ชื่อดีล,บริษัท,มูลค่า,ขั้นตอน,วันที่คาดว่าจะปิด\nServer,ABC,"฿300,000",เสนอราคา,31/12/2569\nServer,ABC,300000,,\nเก่า,OLD,5,ปิดได้,2026-11-02\n,XYZ,abc,อะไร,99/99/2026\n,,1,,';
+    const result = csvToDeals(csv, [], { lead: 'ลูกค้าใหม่', proposal: 'เสนอราคา', won: 'ปิดได้' });
+    expect(result).toMatchObject({ duplicates: 1, unnamed: 1, badDates: 1, badValues: 1, unknownStages: 1 });
+    expect(result.deals.map((d) => [d.title, d.value, d.stage, d.expected_close_date, d.actual_close_date])).toEqual([
+      ['Server', 300000, 'proposal', '2026-12-31', undefined],
+      ['เก่า', 5, 'won', '2026-11-02', '2026-11-02'],
+      ['XYZ', 0, 'lead', null, undefined],
+    ]);
+  });
+  it('rejects dates that do not exist', () => {
+    expect(parseDate('31/02/2026')).toBeNull();
+    expect(parseDate('5/1/2026')).toBe('2026-01-05');
   });
 });

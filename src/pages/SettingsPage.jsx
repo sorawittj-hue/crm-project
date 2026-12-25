@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Building2, Database, History, ListTree, Loader2, Plug, ShieldCheck, Target, User, Users } from 'lucide-react';
+import { Bell, Building2, Database, History, ListTree, Loader2, Plug, ShieldCheck, Target, Trash2, User, Users } from 'lucide-react';
 import PageHeader from '../components/layout/PageHeader';
 import { AccountSection } from '../components/settings/AccountSection';
 import { AuditLogSection } from '../components/settings/AuditLogSection';
@@ -11,6 +11,7 @@ import { NotificationSection } from '../components/settings/NotificationSection'
 import { PipelineSection } from '../components/settings/PipelineSection';
 import { TargetsSection } from '../components/settings/TargetsSection';
 import { TeamSection } from '../components/settings/TeamSection';
+import { TrashSection } from '../components/settings/TrashSection';
 import { UsersSection } from '../components/settings/UsersSection';
 import { useAuth } from '../hooks/useAuth';
 import { useSettings } from '../hooks/useSettings';
@@ -32,14 +33,15 @@ const GROUPS = [
       { id: 'targets', label: 'เป้าทีม', icon: Target, render: () => <TargetsSection /> },
       { id: 'team', label: 'ทีมงาน', icon: Users, render: () => <TeamSection /> },
       { id: 'pipeline', label: 'ขั้นตอนดีล', icon: ListTree, render: () => <div className="space-y-4"><PipelineSection /><CustomFieldsSection /></div> },
-      { id: 'company', label: 'บริษัทและ AI', icon: Building2, render: () => <CompanySection /> },
+      { id: 'company', label: 'บริษัท ใบเสนอราคา AI', icon: Building2, render: () => <CompanySection /> },
     ],
   },
   {
     label: 'ข้อมูล',
     items: [
       { id: 'data', label: 'สำรองและส่งออก', icon: Database, render: () => <BackupSection /> },
-      { id: 'plugins', label: 'การเชื่อมต่อ', icon: Plug, render: () => <IntegrationSection /> },
+      { id: 'trash', label: 'ถังขยะ', icon: Trash2, render: () => <TrashSection /> },
+      { id: 'plugins', label: 'การเชื่อมต่อและสรุปเช้า', icon: Plug, render: () => <IntegrationSection /> },
     ],
   },
 ];

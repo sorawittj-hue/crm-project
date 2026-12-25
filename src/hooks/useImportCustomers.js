@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../components/ui/Toast';
-import { addLocalCustomer } from '../lib/localDb';
+import { localCustomers } from '../lib/localDb';
 import { createCustomer } from '../services/apiCustomers';
 import { runInBatches } from '../utils/runInBatches';
 import { useSubscription } from './useSubscription';
@@ -14,7 +14,7 @@ export function useImportCustomers() {
   return useMutation({
     mutationFn: ({ customers, onProgress }) => runInBatches(
       customers,
-      async (customer) => (isGuestAccount ? addLocalCustomer(customer) : createCustomer(customer)),
+      async (customer) => (isGuestAccount ? localCustomers.add(customer) : createCustomer(customer)),
       { onProgress },
     ),
     onSuccess: ({ succeeded, failed }) => {

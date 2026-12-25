@@ -1,6 +1,7 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Settings } from 'lucide-react';
+import { companyInitials } from '../../lib/companyMark';
 
 const ITEM = 'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[13px] text-ink outline-none data-[highlighted]:bg-sunken';
 
@@ -9,7 +10,7 @@ export default function AccountMenu({ user, displayName, planLabel, onSignOut })
   return (
     <Menu.Root>
       <Menu.Trigger aria-label={`บัญชีของ ${displayName}`} className="ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel text-[13px] font-semibold text-white dark:ring-1 dark:ring-line-strong">
-        {displayName.charAt(0).toUpperCase()}
+        {companyInitials(displayName)}
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content align="end" sideOffset={8} className="z-50 w-64 rounded-xl border border-line bg-surface p-1.5 shadow-pop">

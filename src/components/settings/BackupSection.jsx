@@ -31,7 +31,7 @@ export function BackupSection() {
     (user?.id ? getAutoBackupHistory(user.id) : Promise.resolve([])).then(setHistory, () => setHistory([]));
   }, [user?.id]);
 
-  const refresh = () => Promise.all(TABLES.map(([key]) => queryClient.invalidateQueries({ queryKey: [key] })));
+  const refresh = () => queryClient.invalidateQueries();
 
   const run = async (name, task, failure) => {
     setBusy(name);

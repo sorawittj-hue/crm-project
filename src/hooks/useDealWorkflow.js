@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { useDeals, useUpdateDeal } from './useDeals';
-import { useCustomers, useUpdateCustomer } from './useCustomers';
 import { useAddActivity } from './useActivities';
 import { useSubscription } from './useSubscription';
 import { useAppStore } from '../store/useAppStore';
@@ -29,14 +28,11 @@ export function buildCloseUpdates(deal, targetStage, { reason, closeDate, lostRe
 
 /**
  * One way to change a deal, whichever page the change comes from. A stage
- * change also sets the default probability, adds the automatic follow-up task
- * and keeps the customer's total up to date.
+ * change also sets the default probability and adds the automatic follow-up task.
  */
 export function useDealWorkflow() {
   const { data: deals } = useDeals();
-  const { data: customers = [] } = useCustomers();
   const { mutateAsync: saveDeal } = useUpdateDeal();
-  const { mutate: saveCustomer } = useUpdateCustomer();
   const { mutate: addActivity } = useAddActivity();
   const { shouldBlockBasic, isGuestAccount } = useSubscription();
   const { openPaywall } = useAppStore();
@@ -61,21 +57,12 @@ export function useDealWorkflow() {
           if (updates.probability === undefined && DEFAULT_STAGE_PROBABILITY[nextStage] !== undefined) {
             updates.probability = DEFAULT_STAGE_PROBABILITY[nextStage];
           }
-          // Winning adds the deal to what the customer has spent; reopening takes it back out
-          const sign = nextStage === 'won' ? 1 : original.stage === 'won' ? -1 : 0;
-          const customer = sign !== 0 && customers.find((c) => c.id === original.customer_id);
-          if (customer) {
-            saveCustomer({
-              id: customer.id,
-              total_spent: Math.max(0, (Number(customer.total_spent) || 0) + sign * (Number(original.value) || 0)),
-            });
-          }
           const autoTask = buildAutoTaskForStage(id, nextStage, loadAutoTaskSettings());
           if (autoTask) addActivity({ ...autoTask, silent: true });
         }
         return saveDeal({ id, ...updates });
       }),
-    [guard, deals, customers, saveCustomer, addActivity, saveDeal],
+    [guard, deals, addActivity, saveDeal],
   );
 
   return { updateDeal, guard };

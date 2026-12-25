@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { addCustomField, loadCustomFields, saveCustomFields } from '../../utils/customFields';
+import { usePreference } from '../../hooks/usePreferences';
+import { addCustomField, loadCustomFields } from '../../utils/customFields';
 import { Button } from '../ui/Button';
 import Field from '../ui/Field';
 import { Section } from './parts';
@@ -8,10 +9,9 @@ import { Section } from './parts';
 const TYPES = [['text', 'ข้อความ'], ['number', 'ตัวเลข'], ['date', 'วันที่']];
 
 export function CustomFieldsSection() {
-  const [fields, setFields] = useState(loadCustomFields);
+  const [fields, store] = usePreference('customFields', loadCustomFields);
   const [label, setLabel] = useState('');
   const [type, setType] = useState('text');
-  const store = (next) => { setFields(next); saveCustomFields(next); };
 
   const add = (e) => {
     e.preventDefault();
@@ -21,7 +21,7 @@ export function CustomFieldsSection() {
   };
 
   return (
-    <Section title="ข้อมูลเพิ่มเติมในดีล" note="ช่องที่เพิ่มจะขึ้นในหน้ารายละเอียดดีล มีผลเฉพาะเบราว์เซอร์นี้">
+    <Section title="ข้อมูลเพิ่มเติมในดีล" note="ช่องที่เพิ่มจะขึ้นในหน้ารายละเอียดดีลของคุณทุกเครื่อง">
       {fields.length > 0 && (
         <ul className="mb-4 divide-y divide-line border-y border-line">
           {fields.map((f) => (

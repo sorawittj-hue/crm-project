@@ -1,95 +1,34 @@
 /* global process */
 import { GoogleGenAI } from '@google/genai';
-import { createClient } from '@supabase/supabase-js';
+import { authorize, limiter } from './_lib/request.js';
 
-const supabaseUrl = process.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = process.env.VITE_SUPABASE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+const MODEL = 'gemini-2.5-flash';
+const MAX_PROMPT = 60_000;
+const isLimited = limiter(15);
 
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-const rateLimitMap = new Map();
-const LIMIT_WINDOW = 60 * 1000; // 1 minute
-const MAX_REQUESTS = 15; // 15 requests per minute
-
-function isRateLimited(userId) {
-  const now = Date.now();
-  if (!rateLimitMap.has(userId)) {
-    rateLimitMap.set(userId, [now]);
-    return false;
-  }
-  
-  let timestamps = rateLimitMap.get(userId);
-  timestamps = timestamps.filter(t => now - t < LIMIT_WINDOW);
-  
-  if (timestamps.length >= MAX_REQUESTS) {
-    return true;
-  }
-  
-  timestamps.push(now);
-  rateLimitMap.set(userId, timestamps);
-  return false;
-}
-
+/** Passes a prompt to Gemini. The key stays on the server, and people who switched AI off are never sent. */
 export default async function handler(req, res) {
-  // CORS configuration
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  const account = await authorize(req, res, isLimited);
+  if (!account) return undefined;
+  if (account.settings.disable_ai) return res.status(403).json({ error: 'AI_DISABLED' });
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
+  const apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: 'AI_DISABLED' });
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  // 1. Authenticate Request using Supabase JWT
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Unauthorized: Missing or invalid token format' });
-  }
-
-  const token = authHeader.split(' ')[1];
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-  if (authError || !user) {
-    return res.status(401).json({ error: 'Unauthorized: Invalid token session' });
-  }
-
-  // 2. Rate Limiting by User ID
-  if (isRateLimited(user.id)) {
-    return res.status(429).json({ error: 'Too many requests. Please wait a minute before trying again.' });
-  }
-
-  const apiKey = process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(503).json({ error: 'AI_DISABLED', message: 'ฟีเจอร์ AI ปิดใช้งานชั่วคราว' });
-  }
+  const { prompt, schema } = req.body || {};
+  if (typeof prompt !== 'string' || !prompt.trim()) return res.status(400).json({ error: 'ไม่มีข้อความให้ AI' });
+  if (prompt.length > MAX_PROMPT) return res.status(413).json({ error: 'ข้อความยาวเกินไป' });
 
   try {
-    const { prompt, schema, model = 'gemini-2.5-flash' } = req.body;
-    
-    if (!prompt) {
-      return res.status(400).json({ error: 'Prompt is required' });
-    }
-
     const ai = new GoogleGenAI({ apiKey });
-    
-    const config = {};
-    if (schema) {
-      config.responseMimeType = 'application/json';
-      config.responseSchema = schema;
-    }
-
     const response = await ai.models.generateContent({
-      model,
+      model: MODEL,
       contents: prompt,
-      config: Object.keys(config).length > 0 ? config : undefined
+      config: schema ? { responseMimeType: 'application/json', responseSchema: schema } : undefined,
     });
-
     return res.status(200).json({ text: response.text });
   } catch (error) {
-    console.error("AI Error:", error.message);
-    return res.status(500).json({ error: error.message || 'AI generation failed' });
+    console.error('[gemini] failed:', error.message);
+    return res.status(502).json({ error: 'AI ตอบไม่ได้ในตอนนี้ ลองใหม่อีกครั้ง' });
   }
 }

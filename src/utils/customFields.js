@@ -1,20 +1,12 @@
-// Extra fields shown on every deal. Definitions live in this browser; values are stored on the deal.
-const STORAGE_KEY = 'crm_custom_fields';
+// Extra fields shown on every deal. Definitions follow the account; values are stored on the deal.
+export const CUSTOM_FIELDS_STORAGE_KEY = 'crm_custom_fields';
 
 export function loadCustomFields(storage = globalThis.localStorage) {
   try {
-    const fields = JSON.parse(storage?.getItem(STORAGE_KEY) || '[]');
+    const fields = JSON.parse(storage?.getItem(CUSTOM_FIELDS_STORAGE_KEY) || '[]');
     return Array.isArray(fields) ? fields : [];
   } catch {
     return [];
-  }
-}
-
-export function saveCustomFields(fields, storage = globalThis.localStorage) {
-  try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(fields));
-  } catch {
-    // Storage is full or blocked
   }
 }
 

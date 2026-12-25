@@ -1,74 +1,74 @@
 import { supabase } from '../utils/supabase';
+import { fetchAllRows } from './sessionScope';
 
-// Export all user data from Supabase into a JSON object
+// In restore order: a deal points to a customer, an activity to a deal
+const TABLES = ['customers', 'deals', 'activities', 'team_members', 'monthly_sales', 'email_templates'];
+const RESTORE_BATCH = 200;
+
+/** Everything the person owns, as one object. API keys of connected services are left out. */
 export async function exportWorkspaceData(userId) {
   if (!userId) throw new Error('กรุณาเข้าสู่ระบบก่อนสำรองข้อมูล');
-
-  const [
-    { data: deals, error: errDeals },
-    { data: customers, error: errCustomers },
-    { data: activities, error: errActivities },
-  ] = await Promise.all([
-    supabase.from('deals').select('*').eq('owner_id', userId),
-    supabase.from('customers').select('*').eq('owner_id', userId),
-    supabase.from('activities').select('*').eq('owner_id', userId)
-  ]);
-
-  if (errDeals) throw errDeals;
-  if (errCustomers) throw errCustomers;
-  if (errActivities) throw errActivities;
-
+  const rows = await Promise.all(TABLES.map((table) => fetchAllRows(() => supabase.from(table).select('*').eq('owner_id', userId).order('id'))));
+  const { data: settings, error } = await supabase
+    .from('app_settings')
+    .select('monthly_target, company_name, company_industry, company_profile, preferences')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) throw error;
   return {
-    version: '1.0',
+    version: '2.0',
     export_date: new Date().toISOString(),
     owner_id: userId,
-    data: {
-      deals: deals || [],
-      customers: customers || [],
-      activities: activities || []
-    }
+    data: { ...Object.fromEntries(TABLES.map((table, i) => [table, rows[i]])), settings: settings || null },
   };
 }
 
-// Restore data by inserting/overwriting records using Supabase upsert
-export async function restoreWorkspaceData(parsedJson, userId) {
+/** Puts a backup back: matching rows are replaced, missing rows return, rows made since then stay. */
+export async function restoreWorkspaceData(backup, userId) {
   if (!userId) throw new Error('กรุณาเข้าสู่ระบบก่อนกู้คืนข้อมูล');
-  if (!parsedJson || !parsedJson.data) throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบ');
+  if (!backup?.data) throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบ');
 
-  const { deals = [], customers = [], activities = [] } = parsedJson.data;
-
-  // Validate ownership
-  if (parsedJson.owner_id && parsedJson.owner_id !== userId) {
-    console.warn("Backup file belongs to a different user ID. It will be imported the current user.");
+  const own = prepareRestore(backup, userId);
+  for (const table of TABLES) {
+    const rows = own[table] || [];
+    const onConflict = table === 'monthly_sales' ? 'owner_id,year,month' : 'id';
+    for (let i = 0; i < rows.length; i += RESTORE_BATCH) {
+      const { error } = await supabase.from(table).upsert(rows.slice(i, i + RESTORE_BATCH), { onConflict });
+      if (error) throw new Error(`กู้คืน ${table} ไม่ได้: ${error.message}`);
+    }
   }
-
-  // Ensure all records have the correct owner_id for safety
-  const safeCustomers = customers.map(c => ({ ...c, owner_id: userId }));
-  const safeDeals = deals.map(d => ({ ...d, owner_id: userId }));
-  const safeActivities = activities.map(a => ({ ...a, owner_id: userId }));
-
-  // We should upsert in order: Customers -> Deals -> Activities (to respect foreign keys if any, though Supabase might not enforce strict FK if not configured, but it's best practice)
-  
-  if (safeCustomers.length > 0) {
-    const { error } = await supabase.from('customers').upsert(safeCustomers);
-    if (error) throw new Error(`กู้คืนลูกค้าไม่ได้: ${error.message}`);
+  if (own.settings) {
+    const { error } = await supabase.from('app_settings').upsert({ ...own.settings, id: userId, owner_id: userId }, { onConflict: 'id' });
+    if (error) throw new Error(`กู้คืนการตั้งค่าไม่ได้: ${error.message}`);
   }
+}
 
-  if (safeDeals.length > 0) {
-    const { error } = await supabase.from('deals').upsert(safeDeals);
-    if (error) throw new Error(`กู้คืนดีลไม่ได้: ${error.message}`);
-  }
-
-  if (safeActivities.length > 0) {
-    const { error } = await supabase.from('activities').upsert(safeActivities);
-    if (error) throw new Error(`กู้คืนกิจกรรมไม่ได้: ${error.message}`);
-  }
-
-  return {
-    customersCount: safeCustomers.length,
-    dealsCount: safeDeals.length,
-    activitiesCount: safeActivities.length
+/**
+ * Rows ready to save for this account. A backup taken in another account gets new ids,
+ * because the old ids still belong to the other person's rows.
+ */
+export function prepareRestore(backup, userId, newId = () => crypto.randomUUID()) {
+  const foreign = Boolean(backup.owner_id) && backup.owner_id !== userId;
+  const ids = new Map();
+  const mapId = (id) => {
+    if (!foreign || !id) return id ?? null;
+    if (id === backup.owner_id) return userId;
+    if (!ids.has(id)) ids.set(id, newId());
+    return ids.get(id);
   };
+  const result = { settings: foreign ? null : backup.data.settings || null };
+  for (const table of TABLES) {
+    result[table] = (backup.data[table] || []).map((row) => {
+      const copy = { ...row, id: mapId(row.id), owner_id: userId };
+      if (table === 'monthly_sales') delete copy.id; // Matched by month instead
+      for (const link of ['customer_id', 'deal_id', 'assigned_to']) if (link in copy) copy[link] = mapId(copy[link]);
+      if (foreign && 'created_by' in copy) copy.created_by = userId;
+      return copy;
+    });
+  }
+  // The owner's own team entry already exists in the account
+  if (foreign) result.team_members = result.team_members.filter((row) => row.id !== userId);
+  return result;
 }
 
 // Factory Reset - delete all user data

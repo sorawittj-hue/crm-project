@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 
 // Components (not lazy — always needed)
 import AppLayout from './components/layout/AppLayout';
@@ -8,15 +8,18 @@ import ErrorBoundary from './components/layout/ErrorBoundary';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import SkeletonLoader from './components/ui/SkeletonLoader';
 import { CookieBanner } from './components/ui/CookieBanner';
+import { queryClient } from './lib/queryClient';
 
 // Pages — lazy-loaded so each page only loads when visited
 const LoginPage = lazy(() => import('./pages/LoginPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const CommandCenterPage = lazy(() => import('./pages/CommandCenterPage'));
 const PipelinePage = lazy(() => import('./pages/PipelinePage'));
 const CustomersPage = lazy(() => import('./pages/CustomersPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const TeamPage = lazy(() => import('./pages/TeamPage'));
 const SalesTrackingPage = lazy(() => import('./pages/SalesTrackingPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
@@ -30,17 +33,6 @@ const DevTools = import.meta.env.DEV
       }))
     )
   : null;
-
-// Configure QueryClient with sensible defaults
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      refetchOnWindowFocus: false,
-      retry: 2,
-    },
-  },
-});
 
 const PageFallback = () => (
   <div className="p-6">
@@ -57,6 +49,7 @@ function App() {
             <Routes>
               {/* Public routes */}
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsOfServicePage />} />
 
@@ -75,6 +68,7 @@ function App() {
                 <Route path="dashboard" element={<Navigate replace to="/command" />} />
                 <Route path="analytics" element={<AnalyticsPage />} />
                 <Route path="sales" element={<SalesTrackingPage />} />
+                <Route path="team" element={<TeamPage />} />
                 <Route path="tools" element={<ToolsPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<NotFoundPage />} />

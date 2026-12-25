@@ -83,8 +83,8 @@ export function SetupBanner({ target, customers, deals, activities }) {
 
   return (
     <div className="card mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-[13px]">
-      <p className="font-medium text-ink">เริ่มต้นใช้งาน {steps.filter((s) => s.done).length} จาก {steps.length}</p>
-      <ul className="flex flex-1 flex-wrap gap-x-4 gap-y-1">
+      <p className="font-medium text-ink max-sm:flex-1">เริ่มต้นใช้งาน {steps.filter((s) => s.done).length} จาก {steps.length}</p>
+      <ul className="flex flex-1 flex-wrap gap-x-4 gap-y-1 max-sm:order-last max-sm:basis-full">
         {steps.map((s) => (
           <li key={s.label} className={cn('inline-flex items-center gap-1.5', s.done ? 'text-ink-3' : 'text-ink')}>
             <span className={cn('flex h-4 w-4 items-center justify-center rounded-full', s.done ? 'bg-good-fill text-white' : 'ring-1 ring-inset ring-line-strong')}>
