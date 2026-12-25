@@ -8,7 +8,7 @@ import { isLocalTrialActive } from '../../lib/localDb';
  * Redirects to login if user is not authenticated
  */
 export default function ProtectedRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, needsNewPassword } = useAuth();
   const location = useLocation();
 
   // Show loading state while checking auth
@@ -19,6 +19,8 @@ export default function ProtectedRoute({ children }) {
       </div>
     );
   }
+
+  if (needsNewPassword) return <Navigate to="/reset-password" replace />;
 
   // If not authenticated and not in local trial, redirect to login
   if (!isAuthenticated && !isLocalTrialActive()) {

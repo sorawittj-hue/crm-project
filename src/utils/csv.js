@@ -66,3 +66,65 @@ export function csvToCustomers(text, existing = []) {
   });
   return { customers, duplicates, unnamed, badEmails };
 }
+
+const DEAL_HEADERS = {
+  title: ['ชื่อดีล', 'ชื่องาน', 'งาน', 'โครงการ', 'title', 'deal', 'deal name', 'project'],
+  company: HEADERS.company.concat('ลูกค้า', 'ชื่อลูกค้า', 'customer'),
+  value: ['มูลค่า', 'มูลค่า (บาท)', 'ราคา', 'ยอด', 'value', 'amount', 'price'],
+  stage: ['ขั้นตอน', 'สถานะ', 'stage', 'status'],
+  expected_close_date: ['วันที่คาดว่าจะปิด', 'วันปิดที่ตั้งไว้', 'วันปิด', 'วันที่', 'expected close date', 'close date', 'date'],
+  contact: ['ผู้ติดต่อ', 'ชื่อผู้ติดต่อ', 'contact', 'contact name'],
+  contact_phone: HEADERS.phone,
+  contact_email: HEADERS.email,
+  description: ['รายละเอียด', 'หมายเหตุ', 'บันทึก', 'description', 'notes', 'note'],
+};
+
+/** 2026-12-31, 31/12/2026 or 31/12/2569 as an ISO date. Null when it is not a real date. */
+export function parseDate(text) {
+  const value = String(text || '').trim();
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(value);
+  const thai = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(value);
+  if (!iso && !thai) return null;
+  const [day, month] = iso ? [iso[3], iso[2]] : [thai[1], thai[2]];
+  let year = Number(iso ? iso[1] : thai[3]);
+  if (year > 2400) year -= 543;
+  const result = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const date = new Date(`${result}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(result) ? result : null;
+}
+
+const dealIdentity = (d) => `${norm(d.company)}|${norm(d.title)}|${Number(d.value) || 0}`;
+
+/** Turns a CSV file into deals ready to save. `stages` maps ids to Thai names. */
+export function csvToDeals(text, existing = [], stages = {}) {
+  const [header = [], ...lines] = parseCsv(text);
+  const columns = header.map((h) => Object.keys(DEAL_HEADERS).find((key) => DEAL_HEADERS[key].includes(norm(h))));
+  if (!columns.includes('title') && !columns.includes('company')) return { error: 'columns' };
+
+  const seen = new Set(existing.map(dealIdentity));
+  const result = { deals: [], duplicates: 0, unnamed: 0, badDates: 0, badValues: 0, unknownStages: 0 };
+  lines.forEach((cells) => {
+    const d = {};
+    columns.forEach((key, i) => { if (key) d[key] = (cells[i] || '').trim(); });
+    d.title = d.title || d.company || '';
+    if (!d.title) { result.unnamed += 1; return; }
+    const typed = (d.value || '').replace(/[฿,\s]|บาท|THB/gi, '');
+    d.value = Math.max(0, Number(typed) || 0);
+    if (typed && !Number.isFinite(Number(typed))) result.badValues += 1;
+    if (seen.has(dealIdentity(d))) { result.duplicates += 1; return; }
+    seen.add(dealIdentity(d));
+    if (d.expected_close_date) {
+      const date = parseDate(d.expected_close_date);
+      if (!date) result.badDates += 1;
+      d.expected_close_date = date;
+    }
+    const stage = Object.keys(stages).find((id) => norm(d.stage) === id || norm(d.stage) === norm(stages[id]));
+    if (d.stage && !stage) result.unknownStages += 1;
+    d.stage = stage || 'lead';
+    // A closed deal is counted in the month it closed
+    if (d.stage === 'won' || d.stage === 'lost') d.actual_close_date = d.expected_close_date || null;
+    if (d.contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.contact_email)) d.contact_email = '';
+    result.deals.push(d);
+  });
+  return result;
+}

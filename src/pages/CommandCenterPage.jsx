@@ -53,7 +53,7 @@ export default function CommandCenterPage() {
   const { monthlyTarget } = useAppStore();
   const { guard } = useDealWorkflow();
 
-  const [scope, setScope] = useState('team');
+  const [pickedScope, setScope] = useState(null);
   const [memberId, setMemberId] = useState('');
   const [dialog, setDialog] = useState(null);
   const [now, setNow] = useState(() => new Date());
@@ -66,11 +66,14 @@ export default function CommandCenterPage() {
   const firstName = (profile?.full_name || user?.user_metadata?.full_name || '').trim().split(/\s+/)[0];
   const deals = dealsQuery.data || EMPTY;
   const team = teamQuery.data || EMPTY;
-  const member = scope === 'team' ? team.find((m) => m.id === memberId) : null;
-
   // Team, personal and employee targets are three separate numbers
   const teamTarget = team.reduce((s, m) => s + (Number(m.goal) || 0), 0) || monthlyTarget;
-  const target = scope === 'mine' ? Number(profile?.personal_target) || 0 : member ? Number(member.goal) || 0 : teamTarget;
+  const personalTarget = Number(profile?.personal_target) || 0;
+  // Someone who only set a personal target starts on their own numbers
+  const scope = pickedScope ?? (personalTarget > 0 && !teamTarget ? 'mine' : 'team');
+  const member = scope === 'team' ? team.find((m) => m.id === memberId) : null;
+
+  const target = scope === 'mine' ? personalTarget : member ? Number(member.goal) || 0 : teamTarget;
 
   const assignee = scope === 'mine' ? user?.id : member?.id;
   const visibleDeals = useMemo(() => (assignee ? deals.filter((d) => d.assigned_to === assignee) : deals), [deals, assignee]);

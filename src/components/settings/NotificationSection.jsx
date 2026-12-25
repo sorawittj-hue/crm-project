@@ -1,46 +1,14 @@
-import { useState } from 'react';
 import { Play } from 'lucide-react';
 import { useToast } from '../ui/Toast';
+import { usePreference } from '../../hooks/usePreferences';
 import { playChime } from '../../utils/chime';
+import { loadNotificationSettings, NOTIFICATION_CATEGORIES } from '../../utils/notificationSettings';
 import { Row, Rows, Section, Switch } from './parts';
-
-const STORAGE_KEY = 'crm.notificationSettings.v1';
-const CATEGORIES = [
-  ['deal_closing_overdue', 'ดีลเลยวันปิด', 'วันปิดที่ตั้งไว้ผ่านไปแล้ว'],
-  ['follow_up_overdue', 'งานติดตามครบกำหนด', 'ถึงวันนัดหรือเลยกำหนดแล้ว'],
-  ['deal_at_risk', 'ดีลสำคัญที่เงียบไป', 'ดีลใกล้ปิดที่ไม่มีความเคลื่อนไหว'],
-  ['deal_closing_soon', 'ดีลใกล้ถึงวันปิด', 'เตือนล่วงหน้า 3–7 วัน'],
-  ['monthly_goal_at_risk', 'ยอดเดือนนี้อาจไม่ถึงเป้า', null],
-  ['deal_stale', 'ดีลขั้นต้นที่เงียบไป', 'นานเกินจำนวนวันด้านล่าง'],
-];
-const DEFAULTS = {
-  soundEnabled: true,
-  desktopEnabled: false,
-  enabledCategories: Object.fromEntries(CATEGORIES.map(([id]) => [id, true])),
-  staleDaysThreshold: 3,
-};
-
-function load() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    return { ...DEFAULTS, ...stored, enabledCategories: { ...DEFAULTS.enabledCategories, ...stored.enabledCategories } };
-  } catch {
-    return DEFAULTS;
-  }
-}
 
 export function NotificationSection() {
   const { error } = useToast();
-  const [settings, setSettings] = useState(load);
-  const save = (changes) => {
-    const next = { ...settings, ...changes };
-    setSettings(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      error('บันทึกไม่ได้ เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล');
-    }
-  };
+  const [settings, store] = usePreference('notifications', loadNotificationSettings);
+  const save = (changes) => store({ ...settings, ...changes });
 
   const toggleDesktop = async (on) => {
     if (!on) return save({ desktopEnabled: false });
@@ -53,7 +21,7 @@ export function NotificationSection() {
 
   return (
     <div className="space-y-4">
-      <Section title="ช่องทาง" note="การตั้งค่าในหน้านี้มีผลเฉพาะเบราว์เซอร์นี้">
+      <Section title="ช่องทาง">
         <Rows>
           <Row label="เสียง">
             <span className="flex items-center gap-2">
@@ -61,12 +29,12 @@ export function NotificationSection() {
               <Switch label="เสียงแจ้งเตือน" checked={settings.soundEnabled} onChange={(on) => { save({ soundEnabled: on }); if (on) playChime(); }} />
             </span>
           </Row>
-          <Row label="แจ้งเตือนบนเครื่อง" note="ขึ้นแม้เปิดแท็บอื่นอยู่"><Switch label="แจ้งเตือนบนเครื่อง" checked={settings.desktopEnabled} onChange={toggleDesktop} /></Row>
+          <Row label="แจ้งเตือนบนเครื่อง" note="ขึ้นแม้เปิดแท็บอื่นอยู่ ต้องเปิดแยกในแต่ละเครื่อง"><Switch label="แจ้งเตือนบนเครื่อง" checked={settings.desktopEnabled} onChange={toggleDesktop} /></Row>
         </Rows>
       </Section>
       <Section title="เตือนเรื่องอะไรบ้าง">
         <Rows>
-          {CATEGORIES.map(([id, label, note]) => (
+          {NOTIFICATION_CATEGORIES.map(([id, label, note]) => (
             <Row key={id} label={label} note={note}>
               <Switch label={label} checked={settings.enabledCategories[id]} onChange={(on) => save({ enabledCategories: { ...settings.enabledCategories, [id]: on } })} />
             </Row>

@@ -1,9 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchActivitiesByDeal, fetchActivities, addActivity, deleteActivity, updateActivity } from '../services/apiActivities';
+import { addActivity, deleteActivity, fetchActivities, updateActivity } from '../services/apiActivities';
 import { useToast } from '../components/ui/Toast';
 import { useAuth } from './useAuth';
 import { useSubscription } from './useSubscription';
-import { getLocalActivities, addLocalActivity, updateLocalActivity, deleteLocalActivity } from '../lib/localDb';
+import { localActivities } from '../lib/localDb';
+
+const ACTIVITIES = { queryKey: ['activities'] };
 
 export function useActivities() {
   const { user } = useAuth();
@@ -11,16 +13,10 @@ export function useActivities() {
 
   return useQuery({
     queryKey: ['activities', user?.id, isGuestAccount],
-    queryFn: async () => {
-      if (isGuestAccount) {
-        await new Promise(resolve => setTimeout(resolve, 200));
-        return getLocalActivities();
-      }
-      return fetchActivities();
-    },
+    queryFn: async () => (isGuestAccount ? localActivities.list() : fetchActivities()),
     enabled: !!user?.id || isGuestAccount,
-    retry: 2,
     staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -30,14 +26,8 @@ export function useDealActivities(dealId) {
 
   return useQuery({
     queryKey: ['activities', user?.id, 'deal', dealId, isGuestAccount],
-    queryFn: async () => {
-      if (isGuestAccount) {
-        return getLocalActivities().filter(a => a.deal_id === dealId);
-      }
-      return fetchActivitiesByDeal(dealId);
-    },
+    queryFn: async () => (isGuestAccount ? localActivities.list().filter((a) => a.deal_id === dealId) : fetchActivities(dealId)),
     enabled: (!!user?.id || isGuestAccount) && !!dealId,
-    retry: 2,
     staleTime: 2 * 60 * 1000,
   });
 }
@@ -49,32 +39,14 @@ export function useAddActivity() {
 
   return useMutation({
     // `silent` skips the toast when the caller reports the result itself
-    mutationFn: async ({ silent, ...newActivity }) => { // eslint-disable-line no-unused-vars
-      if (isGuestAccount) {
-        await new Promise(resolve => setTimeout(resolve, 300));
-        return addLocalActivity(newActivity);
-      }
-      return addActivity(newActivity);
+    mutationFn: async ({ silent, ...activity }) => (isGuestAccount ? localActivities.add(activity) : addActivity(activity)), // eslint-disable-line no-unused-vars
+    onSuccess: (_, { deal_id: dealId, silent }) => {
+      queryClient.invalidateQueries(ACTIVITIES);
+      // The database moves the deal's last activity too, so show that without loading the deals again
+      if (dealId) queryClient.setQueriesData({ queryKey: ['deals'] }, (old) => old?.map((deal) => (deal.id === dealId ? { ...deal, last_activity: new Date().toISOString() } : deal)));
+      if (!silent) toast.success('บันทึกกิจกรรมแล้ว');
     },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['activities'] });
-      if (variables.deal_id) {
-        queryClient.invalidateQueries({ queryKey: ['activities', 'deal', variables.deal_id] });
-        // Instead of invalidating deals and triggering refetch, update the last_activity of the specific deal in the cache directly
-        queryClient.setQueriesData({ queryKey: ['deals'] }, (old) => {
-          if (!old) return old;
-          return old.map(deal =>
-            deal.id === variables.deal_id
-              ? { ...deal, last_activity: new Date().toISOString() }
-              : deal
-          );
-        });
-      }
-      if (!variables.silent) toast.success('บันทึกกิจกรรมแล้ว');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'บันทึกกิจกรรมไม่สำเร็จ');
-    },
+    onError: (error) => toast.error(error.message || 'บันทึกกิจกรรมไม่สำเร็จ'),
   });
 }
 
@@ -84,21 +56,12 @@ export function useDeleteActivity() {
   const { isGuestAccount } = useSubscription();
 
   return useMutation({
-    mutationFn: async (id) => {
-      if (isGuestAccount) {
-        await new Promise(resolve => setTimeout(resolve, 300));
-        deleteLocalActivity(id);
-        return { success: true };
-      }
-      return deleteActivity(id);
-    },
+    mutationFn: async (id) => (isGuestAccount ? localActivities.purge([id]) : deleteActivity(id)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['activities'] });
+      queryClient.invalidateQueries(ACTIVITIES);
       toast.success('ลบกิจกรรมแล้ว');
     },
-    onError: (error) => {
-      toast.error(error.message || 'ลบกิจกรรมไม่ได้');
-    },
+    onError: (error) => toast.error(error.message || 'ลบกิจกรรมไม่ได้'),
   });
 }
 
@@ -108,22 +71,11 @@ export function useUpdateActivity() {
   const { isGuestAccount } = useSubscription();
 
   return useMutation({
-    mutationFn: async ({ id, updates }) => {
-      if (isGuestAccount) {
-        await new Promise(resolve => setTimeout(resolve, 300));
-        return updateLocalActivity(id, updates);
-      }
-      return updateActivity(id, updates);
+    mutationFn: async ({ id, updates }) => (isGuestAccount ? localActivities.update(id, updates) : updateActivity(id, updates)),
+    onSuccess: (_, { silent }) => {
+      queryClient.invalidateQueries(ACTIVITIES);
+      if (!silent) toast.success('อัปเดตกิจกรรมแล้ว');
     },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['activities'] });
-      if (variables.updates.deal_id || variables.deal_id) {
-        queryClient.invalidateQueries({ queryKey: ['activities', 'deal', variables.updates.deal_id || variables.deal_id] });
-      }
-      if (!variables.silent) toast.success('อัปเดตกิจกรรมแล้ว');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'อัปเดตกิจกรรมไม่สำเร็จ');
-    },
+    onError: (error) => toast.error(error.message || 'อัปเดตกิจกรรมไม่สำเร็จ'),
   });
 }

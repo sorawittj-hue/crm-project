@@ -31,7 +31,7 @@ export function Row({ label, note, children, className }) {
   );
 }
 
-export function Switch({ checked, onChange, label }) {
+export function Switch({ checked, onChange, label, className }) {
   return (
     <button
       type="button"
@@ -39,7 +39,7 @@ export function Switch({ checked, onChange, label }) {
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', checked ? 'bg-brand' : 'bg-line-strong')}
+      className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', checked ? 'bg-brand' : 'bg-line-strong', className)}
     >
       <span className={cn('absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform', checked && 'translate-x-5')} />
     </button>

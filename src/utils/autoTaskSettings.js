@@ -1,6 +1,6 @@
 // Automatic follow-up tasks created when a deal changes stage.
 // Each one can be switched off in Settings > Pipeline. Defaults keep the
-// old behaviour (all on). Stored per browser, like notification settings.
+// old behaviour (all on). Saved to the account, with a copy in the browser.
 
 export const AUTO_TASK_STORAGE_KEY = 'crm.autoTaskSettings.v1';
 
@@ -43,14 +43,6 @@ export function loadAutoTaskSettings(storage = globalThis.localStorage) {
     return { ...DEFAULT_AUTO_TASK_SETTINGS, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
   } catch {
     return { ...DEFAULT_AUTO_TASK_SETTINGS };
-  }
-}
-
-export function saveAutoTaskSettings(settings, storage = globalThis.localStorage) {
-  try {
-    storage?.setItem(AUTO_TASK_STORAGE_KEY, JSON.stringify(settings));
-  } catch (e) {
-    console.error('Failed to save auto task settings:', e);
   }
 }
 

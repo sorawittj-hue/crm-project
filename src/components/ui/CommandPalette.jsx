@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Command } from 'cmdk';
 import { Building2, Moon, Plus, Search, Sun } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from './Dialog';
-import { NAV_ITEMS } from '../layout/navItems';
+import { useNavItems } from '../layout/navItems';
 import { useAppStore } from '../../store/useAppStore';
 import { formatCurrency } from '../../lib/formatters';
 import { STAGE_LABELS } from '../../lib/constants';
@@ -22,13 +22,14 @@ const search = (rows, query, fields, limit) => {
 /** Search and jump: every deal, every customer, every page. */
 export default function CommandPalette({ isOpen, onClose, deals = [], customers = [] }) {
   const navigate = useNavigate();
+  const navItems = useNavItems();
   const { setPendingOpenDeal, openQuickAdd, theme, toggleTheme } = useAppStore();
   const [query, setQuery] = useState('');
 
   const foundDeals = useMemo(() => search(deals, query, ['title', 'company', 'contact'], 8), [deals, query]);
   const foundCustomers = useMemo(() => search(customers, query, ['name', 'company', 'email', 'phone'], 5), [customers, query]);
   const q = query.trim().toLowerCase();
-  const pages = NAV_ITEMS.filter((p) => p.label.includes(q));
+  const pages = navItems.filter((p) => p.label.includes(q));
 
   const close = () => {
     setQuery('');

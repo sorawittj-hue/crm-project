@@ -38,6 +38,9 @@ const TRIAL_DURATION_MS = 3 * 24 * 60 * 60 * 1000;
 // 1. Trial State Management
 // ==============================
 
+/** The target the sample data is measured against. */
+export const DEMO_MONTHLY_TARGET = 10_000_000;
+
 export const startLocalTrial = () => {
   const keys = getSessionKeys();
   const trialState = {
@@ -146,101 +149,29 @@ const saveList = (key, list) => {
 
 const generateId = (prefix) => `${prefix}-${Math.random().toString(36).substr(2, 9)}-${Date.now()}`;
 
-// ==============================
-// 3. Deals
-// ==============================
-export const getLocalDeals = () => getList(getSessionKeys().DEALS);
-
-export const addLocalDeal = (deal) => {
-  const keys = getSessionKeys();
-  const deals = getLocalDeals();
-  const newDeal = { ...deal, id: generateId('deal'), created_at: new Date().toISOString() };
-  deals.unshift(newDeal);
-  saveList(keys.DEALS, deals);
-  return newDeal;
+// Deleted deals and customers stay in the list with `deleted_at`, so the trash works in the trial too.
+const table = (keyName, prefix) => {
+  const read = () => getList(getSessionKeys()[keyName]);
+  const write = (rows) => saveList(getSessionKeys()[keyName], rows);
+  const patch = (ids, changes) => write(read().map((row) => (ids.includes(row.id) ? { ...row, ...changes } : row)));
+  return {
+    list: () => read().filter((row) => !row.deleted_at),
+    trash: () => read().filter((row) => row.deleted_at),
+    add: (row) => {
+      const added = { ...row, id: generateId(prefix), created_at: new Date().toISOString() };
+      write([added, ...read()]);
+      return added;
+    },
+    update: (id, updates) => {
+      patch([id], { ...updates, updated_at: new Date().toISOString() });
+      return read().find((row) => row.id === id) || null;
+    },
+    trashRows: (ids) => patch(ids, { deleted_at: new Date().toISOString() }),
+    restore: (ids) => patch(ids, { deleted_at: null }),
+    purge: (ids) => write(read().filter((row) => !ids.includes(row.id))),
+  };
 };
 
-export const updateLocalDeal = (id, updates) => {
-  const keys = getSessionKeys();
-  const deals = getLocalDeals();
-  const idx = deals.findIndex(d => d.id === id);
-  if (idx !== -1) {
-    deals[idx] = { ...deals[idx], ...updates, updated_at: new Date().toISOString() };
-    saveList(keys.DEALS, deals);
-    return deals[idx];
-  }
-  return null;
-};
-
-export const deleteLocalDeals = (ids) => {
-  const keys = getSessionKeys();
-  const deals = getLocalDeals();
-  const filtered = deals.filter(d => !ids.includes(d.id));
-  saveList(keys.DEALS, filtered);
-};
-
-// ==============================
-// 4. Customers
-// ==============================
-export const getLocalCustomers = () => getList(getSessionKeys().CUSTOMERS);
-
-export const addLocalCustomer = (customer) => {
-  const keys = getSessionKeys();
-  const customers = getLocalCustomers();
-  const newCustomer = { ...customer, id: generateId('cust'), created_at: new Date().toISOString() };
-  customers.unshift(newCustomer);
-  saveList(keys.CUSTOMERS, customers);
-  return newCustomer;
-};
-
-export const updateLocalCustomer = (id, updates) => {
-  const keys = getSessionKeys();
-  const customers = getLocalCustomers();
-  const idx = customers.findIndex(c => c.id === id);
-  if (idx !== -1) {
-    customers[idx] = { ...customers[idx], ...updates, updated_at: new Date().toISOString() };
-    saveList(keys.CUSTOMERS, customers);
-    return customers[idx];
-  }
-  return null;
-};
-
-export const deleteLocalCustomer = (id) => {
-  const keys = getSessionKeys();
-  const customers = getLocalCustomers();
-  const filtered = customers.filter(c => c.id !== id);
-  saveList(keys.CUSTOMERS, filtered);
-};
-
-// ==============================
-// 5. Activities
-// ==============================
-export const getLocalActivities = () => getList(getSessionKeys().ACTIVITIES);
-
-export const addLocalActivity = (activity) => {
-  const keys = getSessionKeys();
-  const activities = getLocalActivities();
-  const newActivity = { ...activity, id: generateId('act'), created_at: new Date().toISOString() };
-  activities.unshift(newActivity);
-  saveList(keys.ACTIVITIES, activities);
-  return newActivity;
-};
-
-export const updateLocalActivity = (id, updates) => {
-  const keys = getSessionKeys();
-  const activities = getLocalActivities();
-  const idx = activities.findIndex(a => a.id === id);
-  if (idx !== -1) {
-    activities[idx] = { ...activities[idx], ...updates, updated_at: new Date().toISOString() };
-    saveList(keys.ACTIVITIES, activities);
-    return activities[idx];
-  }
-  return null;
-};
-
-export const deleteLocalActivity = (id) => {
-  const keys = getSessionKeys();
-  const activities = getLocalActivities();
-  const filtered = activities.filter(a => a.id !== id);
-  saveList(keys.ACTIVITIES, filtered);
-};
+export const localDeals = table('DEALS', 'deal');
+export const localCustomers = table('CUSTOMERS', 'cust');
+export const localActivities = table('ACTIVITIES', 'act');

@@ -34,9 +34,9 @@ export const useAppStore = create(
       toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
       closeSidebar: () => set({ isSidebarOpen: false }),
 
-      // Monthly Target
-      monthlyTarget: 10000000,
-      setMonthlyTarget: (value) => set({ monthlyTarget: Number(value) || 10000000 }),
+      // Monthly target of the signed-in account, 0 when none is set. AppLayout keeps it in step with the settings.
+      monthlyTarget: 0,
+      setMonthlyTarget: (value) => set({ monthlyTarget: Number(value) || 0 }),
 
       // Global Search
       globalSearchTerm: '',

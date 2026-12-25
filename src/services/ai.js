@@ -19,86 +19,32 @@ const rateLimiter = {
 };
 
 /**
- * Call Gemini API using the secure Vercel Edge Function proxy.
- * @param {string} prompt - The prompt to send
- * @param {object} [schema] - Optional GoogleGenAI Type schema for structured output
- * @returns {object|string|null} Parsed JSON or text response
+ * Asks Gemini through the app's own server, which holds the key and respects the AI switch.
+ * Returns the parsed JSON or { text }, { disabled: true } when AI is off, or null when it did not answer.
  */
 export async function callGeminiAPI(prompt, schema = null) {
   if (!rateLimiter.canCall()) {
-    console.warn('AI rate limit reached — please wait before making more requests.');
-    return { text: 'คำขอ AI มากเกินไป กรุณารอสักครู่แล้วลองใหม่' };
+    console.warn('AI rate limit reached');
+    return null;
   }
-
   try {
     const { data: { session } } = await supabase.auth.getSession();
-    const token = session?.access_token;
-    const userId = session?.user?.id;
-
-    // Check if user disabled AI
-    if (userId) {
-      const { data: settings } = await supabase
-        .from('app_settings')
-        .select('disable_ai')
-        .eq('id', userId)
-        .single();
-        
-      if (settings?.disable_ai) {
-        return { disabled: true, text: null };
-      }
-    }
-
-    const headers = {
-      'Content-Type': 'application/json',
-    };
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
     const response = await fetch('/api/gemini', {
       method: 'POST',
-      headers,
-      body: JSON.stringify({ 
-        prompt,
-        schema,
-        model: 'gemini-2.5-flash'
-      }),
+      headers: { 'Content-Type': 'application/json', ...(session && { Authorization: `Bearer ${session.access_token}` }) },
+      body: JSON.stringify({ prompt, schema }),
     });
-
-    if (!response.ok) {
-      const err = await response.json();
-      if (err.error === 'AI_DISABLED') {
-        throw new Error('AI_DISABLED');
-      }
-      throw new Error(err.error || 'Failed to fetch from AI proxy');
-    }
-
-    const data = await response.json();
-    const text = data.text;
+    const { text, error } = await response.json();
+    if (error === 'AI_DISABLED') return { disabled: true, text: null };
+    if (!response.ok) throw new Error(error);
     if (!text) return null;
-
-    // If schema was provided, the response should already be valid JSON string
-    if (schema) {
-      try {
-        return JSON.parse(text);
-      } catch {
-        return { text };
-      }
-    }
-
-    // Try parsing as JSON for legacy unstructured calls
-    const jsonStr = text.replace(/```json/g, '').replace(/```/g, '').trim();
     try {
-      return JSON.parse(jsonStr);
+      return JSON.parse(text.replace(/```json|```/g, '').trim());
     } catch {
-      return { text }; // Fallback if not JSON
+      return { text };
     }
   } catch (error) {
-    if (error.message === 'AI_DISABLED') {
-      console.info('AI features are currently disabled (missing API key).');
-      return { disabled: true, text: null };
-    }
-    console.error("AI Proxy Error:", error.message);
+    console.error('AI request failed:', error.message);
     return null;
   }
 }

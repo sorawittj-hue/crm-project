@@ -10,11 +10,12 @@ import { useAppStore } from '../store/useAppStore';
 import { useDealWorkflow } from '../hooks/useDealWorkflow';
 import { useBulkDealActions } from '../hooks/useBulkDealActions';
 import MonthlyPipeline from '../components/pipeline/MonthlyPipeline';
-import { ChevronDown, Download, KanbanSquare, List, Loader2, Mic, MoreHorizontal, Plus, RefreshCw, ScanLine, Search, SquareUser, X } from 'lucide-react';
+import { ChevronDown, Download, KanbanSquare, List, Loader2, Mic, MoreHorizontal, Plus, RefreshCw, ScanLine, Search, SquareUser, Upload, X } from 'lucide-react';
 
 // Lazy-load PDFImporter to avoid bundling pdfjs-dist (~5MB) in initial load
 const PDFImporter = lazy(() => import('../components/pipeline/PDFImporter'));
 import AddDealDialog from '../components/pipeline/AddDealDialog';
+import ImportDealsDialog from '../components/pipeline/ImportDealsDialog';
 import VoiceToDealModal from '../components/pipeline/VoiceToDealModal';
 
 import { Button } from '../components/ui/Button';
@@ -61,6 +62,7 @@ export default function PipelinePage() {
   const [presetCustomer, setPresetCustomer] = useState(null);
   const [isScanOpen, setIsScanOpen] = useState(false);
   const [pipelineFilter, setPipelineFilter] = useState(() => searchParams.get('filter') || (searchParams.get('owner') === 'me' ? 'my-deals' : 'all'));
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [boardType, setBoardType] = useState(() => searchParams.get('board') === 'renewals' ? 'renewals' : 'pipeline'); // 'pipeline' | 'renewals'
   const [viewMode, setViewMode] = useState(() => ['kanban', 'spotlight', 'list'].includes(searchParams.get('view')) ? searchParams.get('view') : 'kanban'); // 'kanban' | 'spotlight' | 'list'
@@ -139,6 +141,7 @@ export default function PipelinePage() {
     { label: 'กรอกดีลแบบละเอียด', icon: Plus, onSelect: () => guard(() => setIsAddModalOpen(true)) },
     { label: 'อ่านจากใบเสนอราคา PDF', icon: ScanLine, onSelect: () => guard(() => setIsScanOpen(true)) },
     { label: 'พูดเพื่อสร้างดีล', icon: Mic, onSelect: () => guard(() => setIsVoiceModalOpen(true)) },
+    { label: 'นำเข้าจาก CSV', icon: Upload, onSelect: () => guard(() => setIsImportOpen(true)) },
     { label: `ส่งออก CSV (${filteredDeals.length} ดีล)`, icon: Download, onSelect: exportCsv },
   ];
 
@@ -259,6 +262,13 @@ export default function PipelinePage() {
         customers={customers}
         teamMembers={teamMembers}
         onSave={(deal) => addDealMutation.mutateAsync(deal)}
+      />
+
+      <ImportDealsDialog
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        existing={deals || []}
+        onSave={async (rows) => { await addMultipleDealsMutation.mutateAsync(rows); }}
       />
 
       <VoiceToDealModal

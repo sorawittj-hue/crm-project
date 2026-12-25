@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { CalendarClock, FileText, Loader2, Mail, MessageSquare, Phone, Users } from 'lucide-react';
+import { CalendarClock, Check, FileText, Loader2, Mail, MessageSquare, Phone, Trash2, Users } from 'lucide-react';
 import { useAccessGuard } from '../../../hooks/useAccessGuard';
-import { useAddActivity } from '../../../hooks/useActivities';
+import { useAddActivity, useDeleteActivity, useUpdateActivity } from '../../../hooks/useActivities';
 import { formatThaiDateTime } from '../../../lib/formatters';
 import { Button } from '../../ui/Button';
+import ConfirmDialog from '../../ui/ConfirmDialog';
 import { Textarea } from '../../ui/Textarea';
 
 const TYPES = [
@@ -17,7 +18,10 @@ const TYPES = [
 export default function HistoryTab({ deal, activities, isLoading }) {
   const [type, setType] = useState('call');
   const [text, setText] = useState('');
+  const [removing, setRemoving] = useState(null);
   const addActivity = useAddActivity();
+  const updateActivity = useUpdateActivity();
+  const deleteActivity = useDeleteActivity();
   const { guard } = useAccessGuard();
 
   const save = (e) => {
@@ -56,11 +60,21 @@ export default function HistoryTab({ deal, activities, isLoading }) {
                   {extra && <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] text-ink-2">{extra}</p>}
                   <p className="mt-0.5 text-xs text-ink-3">{waiting ? <span className="text-warn">นัด {formatThaiDateTime(a.scheduled_at)}</span> : formatThaiDateTime(a.completed_at || a.created_at)}</p>
                 </div>
+                {waiting && <Button variant="outline" size="xs" disabled={updateActivity.isPending} onClick={() => guard(() => updateActivity.mutate({ id: a.id, updates: { completed_at: new Date().toISOString() } }))}><Check size={14} /> เสร็จแล้ว</Button>}
+                <button type="button" className="icon-btn shrink-0 hover:text-bad" aria-label={`ลบ ${a.title}`} onClick={() => guard(() => setRemoving(a))}><Trash2 size={15} /></button>
               </li>
             );
           })}
         </ul>
       )}
+      <ConfirmDialog
+        open={Boolean(removing)}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title="ลบกิจกรรมนี้?"
+        description={`"${removing?.title || ''}" จะหายไปจากประวัติและกู้คืนไม่ได้`}
+        confirmLabel="ลบ"
+        onConfirm={() => deleteActivity.mutateAsync(removing.id)}
+      />
     </div>
   );
 }

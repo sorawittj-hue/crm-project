@@ -1,17 +1,18 @@
 import { NavLink } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 import Logo from './Logo';
-import { NAV_ITEMS } from './navItems';
+import { useNavItems } from './navItems';
 
 /** Desktop menu: a narrow dark strip that leaves the width to the work. */
 export default function Rail() {
+  const items = useNavItems();
   return (
     <div className="flex h-full flex-col items-center rail text-white">
       <NavLink to="/command" aria-label="Nova CRM ไปหน้าวันนี้" className="flex h-14 w-full shrink-0 items-center justify-center focus-visible:outline-white">
         <Logo size={30} />
       </NavLink>
       <nav aria-label="เมนูหลัก" className="no-scrollbar flex w-full flex-1 flex-col gap-1 overflow-y-auto px-2 py-2">
-        {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
+        {items.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Loader2, Lock, Menu, Moon, Plus, Search, Sun } from 'lucide-react';
 import ErrorBoundary from './ErrorBoundary';
+import { DEMO_MONTHLY_TARGET } from '../../lib/localDb';
 import { useAppStore } from '../../store/useAppStore';
 import { useDeals } from '../../hooks/useDeals';
 import { useCustomers } from '../../hooks/useCustomers';
@@ -13,6 +14,8 @@ import { useMyProfile } from '../../hooks/useUserProfiles';
 import { useSubscription } from '../../hooks/useSubscription';
 import { useNotifications, useProactiveEngine } from '../../hooks/useNotifications';
 import { useAutoBackup } from '../../hooks/useAutoBackup';
+import { useLiveSync } from '../../hooks/useLiveSync';
+import { usePreferencesSync } from '../../hooks/usePreferences';
 import { formatCurrency } from '../../lib/formatters';
 import { cn, parseYearMonth } from '../../lib/utils';
 import { matchShortcut } from '../../lib/shortcuts';
@@ -28,7 +31,7 @@ import Sidebar from './Sidebar';
 import Logo from './Logo';
 import NotificationMenu from './NotificationMenu';
 import { SetupBanner, TrialBanner } from './AccountBanners';
-import { NAV_ITEMS } from './navItems';
+import { useNavItems } from './navItems';
 
 const EMPTY = [];
 
@@ -69,6 +72,7 @@ const tabClass = ({ isActive }) =>
 export default function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const navItems = useNavItems();
   const reduceMotion = useReducedMotion();
   const {
     isSidebarOpen, toggleSidebar, closeSidebar,
@@ -91,12 +95,13 @@ export default function AppLayout() {
 
   useProactiveEngine({ deals, customers, activities, monthlyTarget: target, userId, ready: dealsLoaded && activitiesLoaded });
   useAutoBackup();
+  useLiveSync();
+  usePreferencesSync();
 
   useEffect(() => {
-    if (settings?.monthly_target && settings.monthly_target !== monthlyTarget) {
-      setMonthlyTarget(settings.monthly_target);
-    }
-  }, [settings, monthlyTarget, setMonthlyTarget]);
+    if (settings) setMonthlyTarget(settings.monthly_target);
+    else if (isGuestAccount) setMonthlyTarget(DEMO_MONTHLY_TARGET);
+  }, [settings, isGuestAccount, setMonthlyTarget]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -230,7 +235,7 @@ export default function AppLayout() {
           className="no-print grid shrink-0 grid-cols-5 items-center border-t border-line bg-surface lg:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
-          {NAV_ITEMS.slice(0, 2).map(({ to, icon: Icon, label }) => (
+          {navItems.slice(0, 2).map(({ to, icon: Icon, label }) => (
             <NavLink key={to} to={to} className={tabClass}><Icon size={20} strokeWidth={1.8} />{label}</NavLink>
           ))}
           <button
@@ -241,7 +246,7 @@ export default function AppLayout() {
           >
             <Plus size={22} />
           </button>
-          {NAV_ITEMS.slice(2, 3).map(({ to, icon: Icon, label }) => (
+          {navItems.slice(2, 3).map(({ to, icon: Icon, label }) => (
             <NavLink key={to} to={to} className={tabClass}><Icon size={20} strokeWidth={1.8} />{label}</NavLink>
           ))}
           <button type="button" onClick={toggleSidebar} aria-expanded={isSidebarOpen} className={tabClass({ isActive: false })}>

@@ -1,6 +1,8 @@
-import { BarChart3, Home, KanbanSquare, Settings, TrendingUp, Users, Wrench } from 'lucide-react';
+import { BarChart3, Home, KanbanSquare, Settings, TrendingUp, Trophy, Users, Wrench } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
+import { useMyProfile } from '../../hooks/useUserProfiles';
 
-export const NAV_GROUPS = [
+const NAV_GROUPS = [
   {
     label: 'ทำงาน',
     items: [
@@ -14,6 +16,7 @@ export const NAV_GROUPS = [
     items: [
       { to: '/sales', icon: TrendingUp, label: 'ยอดขาย' },
       { to: '/analytics', icon: BarChart3, label: 'รายงาน' },
+      { to: '/team', icon: Trophy, label: 'ทีมขาย', adminOnly: true },
     ],
   },
   {
@@ -25,4 +28,12 @@ export const NAV_GROUPS = [
   },
 ];
 
-export const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+/** The menu for the signed-in person: admins also get the team page. */
+export function useNavGroups() {
+  const { user } = useAuth();
+  const { data: profile } = useMyProfile(user?.id);
+  const isAdmin = profile?.role === 'admin';
+  return NAV_GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => isAdmin || !item.adminOnly) }));
+}
+
+export const useNavItems = () => useNavGroups().flatMap((group) => group.items);

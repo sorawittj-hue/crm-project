@@ -1,121 +1,69 @@
-# 🌌 Nova Pipeline (Zenith CRM)
+# Nova CRM
 
-> **Next-Generation Sales Management System & SaaS Platform** designed for high-performance sales teams.
-> Transform your sales process from chaotic spreadsheets into a streamlined, AI-assisted revenue engine.
+ระบบจัดการงานขายภาษาไทยสำหรับทีมขาย IT: ดีล ลูกค้า นัดติดตาม ยอดขาย ใบเสนอราคา และเครื่องมือเลือกอุปกรณ์
 
-![Nova Pipeline Banner](./public/og-image.png)
+Developed by **Sorawit Thunthakij**
 
-**Nova Pipeline** is a state-of-the-art Customer Relationship Management (CRM) platform built to empower sales teams. It combines a beautiful, frictionless user interface with powerful automation, AI capabilities, and enterprise-grade security.
+## ทำอะไรได้
 
-Developed by: **Sorawit Thunthakij**
+| หน้า | สิ่งที่ทำได้ |
+| :-- | :-- |
+| วันนี้ | คิวงานที่ต้องตาม ยอดเดือนนี้เทียบเป้า นัด 7 วันข้างหน้า |
+| ดีล | บอร์ด ตาราง ทีละดีล และดีลที่ต้องต่ออายุ เพิ่มด่วนด้วยปุ่ม `C` นำเข้า CSV อ่านจาก PDF หรือพูด |
+| ใบเสนอราคา | ออกจากดีล คำนวณ VAT และส่วนลด พิมพ์หรือบันทึกเป็น PDF |
+| ลูกค้า | ผู้ติดต่อ ประวัติ สุขภาพความสัมพันธ์ นำเข้า CSV |
+| ยอดขาย / รายงาน | ยอดรายเดือน เทียบเป้า แนวโน้ม เหตุผลที่ปิดได้และไม่ได้ |
+| ทีมขาย (ผู้ดูแล) | ยอด เป้า และดีลที่ค้างของทุกคนในหน้าเดียว |
+| เครื่องมือ | คำนวณ UPS, RAID และคู่มือเลือกฮาร์ดแวร์ |
+| ตั้งค่า | บัญชี เป้า บริษัท ขั้นตอนดีล แจ้งเตือน สำรองข้อมูล ถังขยะ LINE / Telegram / Webhook สรุปทุกเช้า |
 
----
+แต่ละคนเห็นเฉพาะข้อมูลของตัวเอง ผู้ดูแลเห็นทั้งหมด การแยกข้อมูลบังคับที่ฐานข้อมูล (Row Level Security)
 
-## ✨ Why Nova Pipeline?
+## ให้ทีมเข้าใช้
 
-Unlike traditional, clunky CRMs, Nova Pipeline is designed with the end-user in mind. We prioritize speed, clarity, and actionable insights.
+ผู้ดูแลเปิด **ตั้งค่า > ผู้ใช้งาน** แล้วเลือกอย่างใดอย่างหนึ่ง
 
-*   **⚡ Lightning Fast:** Built on React 18, Vite, and tailwindcss with optimistic UI updates for zero-latency interactions.
-*   **🧠 AI-Powered:** Let Gemini AI analyze your deals, write your follow-up emails, and extract data from PDF contracts.
-*   **🔒 Secure by Design:** Strict Row-Level Security (RLS) policies in PostgreSQL ensure absolute data privacy across team members.
-*   **🇹🇭 Localized for Thailand:** Full Thai language support, PromptPay payment visual flows, and PDPA compliance built-in.
-*   **👑 SaaS Ready & Managed:** Fully functional administrative console allowing owners to manage users, plans, and access states dynamically.
+- **อนุมัติอีเมล** ทีมสมัครเองด้วยอีเมลนั้นและใช้งานเต็มได้ทันที คนที่ไม่ได้อนุมัติจะได้ทดลองใช้ 3 วัน
+- **เพิ่มผู้ใช้** สร้างบัญชีพร้อมรหัสชั่วคราว เจ้าตัวตั้งรหัสเองเมื่อเข้าครั้งแรก
 
----
+หน้าเดียวกันนี้ตั้งรหัสใหม่ โอนข้อมูล ระงับ และลบผู้ใช้ได้
 
-## 🚀 Core Features
+## Run locally
 
-### 1. 🎯 Visual Sales Pipeline
-*   **Kanban Board:** Drag-and-drop deals across customizable stages effortlessly.
-*   **Smart Indicators:** Deals automatically flag themselves if they are at risk, stale, or overdue for follow-up.
-*   **Quick Actions:** Log calls, meetings, and notes without leaving the board.
+Node.js 22 or later.
 
-### 2. 📊 Advanced Analytics & Command Center
-*   **Executive Dashboard:** Real-time pulse on monthly revenue, win rates, and team performance.
-*   **Forecasting:** AI-assisted revenue projections (Worst Case, Commit, Best Case).
-*   **Leaderboard:** Gamified sales tracking to motivate your team.
-
-### 3. 🤖 AI Copilot (Sales Intelligence)
-*   **PDF Deal Scanner:** Upload contracts or POs and let AI instantly create structured deals.
-*   **Email Generator:** Draft perfectly-toned follow-up emails based on the deal's context.
-*   **Deal Strategy:** Ask the AI for advice on how to close a specific high-value account.
-
-### 4. 🔌 Integration Hub
-*   **LINE OA & Telegram:** Get real-time push notifications straight to your phone when a new lead arrives or a deal is won.
-*   **Custom Webhooks:** Connect Nova Pipeline to Zapier or Make.com to trigger thousands of external workflows.
-
-### 5. 👑 Backoffice Admin Console (Console Center)
-*   *Accessible exclusively to `sorawittj@gmail.com`.*
-*   **User Provisioning:** Invite and register new user accounts (linked with Supabase Auth) directly from the dashboard without logging out the current admin.
-*   **Subscription Control:** Switch plans between `Pro`, `Trial`, `Free`, and `Suspended` in real-time.
-*   **Expiry Manager:** Quick-extend trial periods (+3, +7, +30 days) or select specific dates using a custom calendar.
-*   **Suspension Lockout:** Instantly lock suspended accounts with a full-screen lockout interface blocking all CRM interactions.
-*   **Role Management:** Change user permissions between `Member` and `Admin`.
-
----
-
-## 💻 Tech Stack
-
-We utilize a modern, scalable architecture to ensure reliability and performance.
-
-| Category | Technology | Description |
-| :--- | :--- | :--- |
-| **Frontend** | React 18, Vite | For a blazing fast Single Page Application (SPA). |
-| **Styling** | Tailwind CSS, Framer Motion | Providing a premium, glassmorphism UI with fluid animations. |
-| **State & Fetching**| Zustand, React Query | Robust client-side state management and caching. |
-| **Backend & DB** | Supabase (PostgreSQL) | Serverless backend with strict Row-Level Security (RLS). |
-| **AI Engine** | Google Gemini API | Powers the natural language and document processing features. |
-
----
-
-## 🛠️ Getting Started
-
-### Prerequisites
-*   Node.js (v18+)
-*   A Supabase Account (Free tier works perfectly)
-*   Google Gemini API Key (For AI features)
-
-### 1. Clone & Install
 ```bash
-git clone https://github.com/sorawittj-hue/crm-project.git
-cd crm-project
 npm install
+cp .env.example .env.local   # fill in the Supabase URL and anon key
+npm run dev                  # http://localhost:7777
 ```
 
-### 2. Environment Variables
-Create a `.env.local` file in the root directory:
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-VITE_GEMINI_API_KEY=your-gemini-api-key 
-```
+`npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` are the checks to run before a pull request. The functions in `api/` run on Vercel; plain `vite` does not serve them.
 
-### 3. Database Setup
-1. Open your Supabase project dashboard.
-2. Navigate to the **SQL Editor**.
-3. Copy and paste the contents of `supabase_schema_complete.sql` and `supabase_user_isolation_migration.sql`.
-4. Run the script. This will provision your tables, RLS policies, views, and triggers automatically.
+## Database
 
-### 4. Run Development Server
-```bash
-npm run dev
-```
-Open [http://localhost:7777](http://localhost:7777) in your browser.
+Run these in the Supabase SQL editor, in this order, on a new project:
 
----
+1. `supabase_schema_complete.sql`
+2. the other `supabase_*.sql` files that are older than the two below
+3. `supabase_team_access_migration.sql`: accounts, approved emails, admin tools, row security
+4. `supabase_morning_digest_migration.sql`: the morning summary, sent every hour on the hour by `pg_cron` and `pg_net`
 
-## 🛡️ Enterprise Security & SaaS Readiness
+Steps 3 and 4 can be run again safely.
 
-Nova Pipeline isn't just a prototype; it's architected for production:
-*   **Data Isolation:** Every row in the database is strictly tied to an `owner_id`. Sales reps cannot see each other's deals unless explicitly permitted.
-*   **PDPA/GDPR Compliance:** Features a one-click **CSV Data Export** to fulfill user data portability requests.
-*   **Protection:** `vercel.json` applies strict HTTP security headers (X-Frame-Options, X-Content-Type-Options) to prevent clickjacking and XSS.
-*   **SaaS Paywalls & Trials:** Built-in subscription logic supporting 3-day free trials, premium gated features, and real-time backend verification.
+Supabase settings to check:
 
----
+- **Authentication > URL Configuration**: Site URL is the address of the app, and `https://<address>/**` is in the redirect list. Password reset links need both.
+- **Authentication > SMTP**: the built-in sender only suits testing. Set up your own to send reset and confirmation mails to a whole team.
 
-## 📜 License & Copyright
+## Environment variables on Vercel
 
-**Proprietary Software.** All rights reserved.
-Developed by **Sorawit Thunthakij**. 
-Unauthorized copying, modification, or distribution is strictly prohibited.
+| Name | Used for |
+| :-- | :-- |
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_KEY` | Supabase anon key |
+| `GEMINI_API_KEY` | AI features. Leave out to run without AI |
+
+## License
+
+Proprietary software. All rights reserved. Unauthorized copying, modification or distribution is strictly prohibited.

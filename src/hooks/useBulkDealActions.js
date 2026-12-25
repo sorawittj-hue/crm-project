@@ -2,14 +2,14 @@ import { useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { updateDeal } from '../services/apiDeals';
 import { addActivity } from '../services/apiActivities';
-import { updateLocalDeal, addLocalActivity } from '../lib/localDb';
+import { localActivities, localDeals } from '../lib/localDb';
 import { useSubscription } from './useSubscription';
 import { useToast } from '../components/ui/Toast';
 import { runInBatches } from '../utils/runInBatches';
 import { buildBulkDealChange, BULK_CLOSED_STAGES } from '../utils/bulkDealUpdates';
 
 const ACTION_DONE_LABEL = {
-  lost: 'ปิดเป็น lost',
+  lost: 'ปิดเป็นปิดไม่ได้',
   reschedule: 'เลื่อนวันปิด',
   next_step: 'ตั้งขั้นตอนถัดไป',
 };
@@ -39,8 +39,8 @@ export function useBulkDealActions() {
       async (deal) => {
         const { updates, activity } = buildBulkDealChange(action, deal, payload, nowIso);
         if (isGuestAccount) {
-          updateLocalDeal(deal.id, updates);
-          if (activity) addLocalActivity(activity);
+          localDeals.update(deal.id, updates);
+          if (activity) localActivities.add(activity);
         } else {
           await updateDeal({ id: deal.id, ...updates });
           if (activity) await addActivity(activity);

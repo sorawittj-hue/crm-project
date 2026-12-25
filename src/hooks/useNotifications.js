@@ -13,6 +13,7 @@ import {
 import { generateNotifications, getResolvedNotificationIds } from '../utils/notificationEngine';
 import { useToast } from '../components/ui/Toast';
 import { playChime } from '../utils/chime';
+import { loadNotificationSettings } from '../utils/notificationSettings';
 
 const POLL_INTERVAL = 60_000;   // re-fetch from DB every 60s
 const ENGINE_INTERVAL = 5 * 60_000;  // run proactive engine every 5 min
@@ -46,13 +47,7 @@ export function useNotifications(userId) {
       const newUnread = notifs.filter(n => !n.is_read && !prevKeys.has(n.id));
 
       if (newUnread.length > 0) {
-        let settings = { soundEnabled: true, desktopEnabled: false };
-        try {
-          const stored = localStorage.getItem('crm.notificationSettings.v1');
-          if (stored) settings = { ...settings, ...JSON.parse(stored) };
-        } catch (e) {
-          console.error('Error loading notification preferences:', e);
-        }
+        const settings = loadNotificationSettings();
 
         // A synchronized batch can contain many records; keep the in-app surface concise.
         toast.info(
@@ -62,7 +57,7 @@ export function useNotifications(userId) {
           5000
         );
 
-        if (settings.desktopEnabled && Notification.permission === 'granted' && document.hidden) {
+        if (settings.desktopEnabled && 'Notification' in window && Notification.permission === 'granted' && document.hidden) {
           const latestNotifications = newUnread.slice(0, 3);
           for (const notif of latestNotifications) {
             try {
@@ -105,25 +100,7 @@ export function useProactiveEngine({ userId, deals, activities, monthlyTarget, r
       if (now - lastRunRef.current < ENGINE_INTERVAL) return;
       lastRunRef.current = now;
 
-      // Load user preferences for categories from localStorage to pass to engine
-      let settings = {
-        enabledCategories: {
-          deal_at_risk: true,
-          deal_closing_overdue: true,
-          follow_up_overdue: true,
-          deal_closing_soon: true,
-          monthly_goal_at_risk: true,
-          deal_stale: true,
-        },
-        staleDaysThreshold: 3
-      };
-      try {
-        const stored = localStorage.getItem('crm.notificationSettings.v1');
-        if (stored) settings = { ...settings, ...JSON.parse(stored) };
-      } catch (e) {
-        console.error('Error loading settings in proactive engine:', e);
-      }
-
+      const settings = loadNotificationSettings();
       const notifs = generateNotifications({ 
         deals, 
         activities: activities || [], 

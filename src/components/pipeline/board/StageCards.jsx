@@ -7,6 +7,7 @@ import { formatFullCurrency as formatCurrency } from "../../../lib/formatters";
 import { cn } from "../../../lib/utils";
 import ActivityButton from "./ActivityButton";
 import { getCloseDateUrgency, normalizeDealForIntelligence } from "../../../utils/salesIntelligence";
+import { companyInitials } from '../../../lib/companyMark';
 
 const InnerList = memo(
   ({
@@ -184,7 +185,7 @@ const DealCard = memo(
           <div className="mt-1.5 flex min-h-6 items-center gap-2">
             {owner && (
               <span title={owner.name} className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-panel text-[10px] font-semibold text-white">
-                {owner.name?.charAt(0).toUpperCase()}
+                {companyInitials(owner.name)}
               </span>
             )}
             <strong className="text-sm font-semibold tabular-nums text-ink">

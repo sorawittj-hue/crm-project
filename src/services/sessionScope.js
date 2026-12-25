@@ -3,53 +3,20 @@ import { supabase } from '../utils/supabase';
 export const DEFAULT_MONTHLY_TARGET = 0;
 export const DEFAULT_MEMBER_TARGET = 0;
 
-const OWNER_COLUMN_STORAGE_KEY = 'crm.ownerScopedTables.v1';
+const PAGE_SIZE = 1000; // The API returns at most this many rows at a time
 
-function readOwnerScopedTables() {
-  if (typeof window === 'undefined') return new Set();
-
-  try {
-    return new Set(JSON.parse(window.localStorage.getItem(OWNER_COLUMN_STORAGE_KEY) || '[]'));
-  } catch {
-    return new Set();
+/**
+ * Reads every row of a query, page by page.
+ * `query` builds a fresh query each time and must sort by something unique.
+ */
+export async function fetchAllRows(query) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await query().range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if ((data || []).length < PAGE_SIZE) return rows;
   }
-}
-
-function writeOwnerScopedTables(tables) {
-  if (typeof window === 'undefined') return;
-  window.localStorage.setItem(OWNER_COLUMN_STORAGE_KEY, JSON.stringify([...tables]));
-}
-
-const ownerScopedTables = readOwnerScopedTables();
-
-function rememberOwnerColumnSupport(tableName, rows) {
-  const items = Array.isArray(rows) ? rows : [rows];
-  if (!items.some((row) => row && Object.prototype.hasOwnProperty.call(row, 'owner_id'))) return;
-
-  ownerScopedTables.add(tableName);
-  writeOwnerScopedTables(ownerScopedTables);
-}
-
-export function forgetOwnerColumnSupport(tableName) {
-  ownerScopedTables.delete(tableName);
-  writeOwnerScopedTables(ownerScopedTables);
-}
-
-export function addOwnerIdIfSupported(tableName, payload, userId) {
-  ownerScopedTables.add(tableName);
-  writeOwnerScopedTables(ownerScopedTables);
-  return { ...payload, owner_id: userId };
-}
-
-export function filterRowsByOwner(tableName, rows, userId) {
-  rememberOwnerColumnSupport(tableName, rows);
-  return (rows || []).filter((row) => !row?.owner_id || row.owner_id === userId);
-}
-
-export function filterRowByOwner(tableName, row, userId) {
-  rememberOwnerColumnSupport(tableName, row);
-  if (row?.owner_id && row.owner_id !== userId) return null;
-  return row;
 }
 
 export function isMissingColumnError(error) {
@@ -103,69 +70,33 @@ export async function getRequiredUserId() {
   return userId;
 }
 
-export function createOwnerMember(user) {
-  const userId = user?.id;
-  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Owner';
+let ownerMember = null; // { userId, ready } for the signed-in person
 
-  if (!userId) {
-    throw new Error('กรุณาเข้าสู่ระบบก่อน');
-  }
-
-  const ownerMember = {
-    id: userId,
-    name: displayName,
-    role: 'Admin',
-    email: user?.email || null,
-    goal: DEFAULT_MONTHLY_TARGET,
-    color: 'bg-bad-fill',
-    icon_type: 'ShieldCheck',
-    is_active: true,
-  };
-
-  return addOwnerIdIfSupported('team_members', ownerMember, userId);
-}
-
+/** Makes sure the account owner is on their own team list. Asks once per sign-in and never changes an existing row. */
 export async function ensureOwnerTeamMember() {
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  const { data: { session } } = await supabase.auth.getSession();
+  const user = session?.user;
+  if (!user?.id) throw new Error('กรุณาเข้าสู่ระบบก่อน');
+  if (ownerMember?.userId === user.id) return ownerMember.ready;
 
-  if (error) {
-    console.error('Unable to read Supabase user:', error);
-    throw new Error('โหลดโปรไฟล์ไม่ได้');
-  }
-
-  if (!user) {
-    throw new Error('กรุณาเข้าสู่ระบบก่อน');
-  }
-
-  let ownerMember = createOwnerMember(user);
-
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    const { data, error: upsertError } = await supabase
-      .from('team_members')
-      .upsert(ownerMember, { onConflict: 'id' })
-      .select()
-      .single();
-
-    if (!upsertError) {
-      return data;
-    }
-
-    if (!isMissingColumnError(upsertError)) {
-      console.error('Unable to ensure owner team member:', upsertError);
+  const ready = (async () => {
+    const { error } = await supabase.from('team_members').upsert({
+      id: user.id,
+      owner_id: user.id,
+      name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Owner',
+      role: 'Admin',
+      email: user.email || null,
+      goal: DEFAULT_MONTHLY_TARGET,
+      color: 'bg-bad-fill',
+      icon_type: 'ShieldCheck',
+      is_active: true,
+    }, { onConflict: 'id', ignoreDuplicates: true });
+    if (error) {
+      ownerMember = null;
+      console.error('Unable to ensure owner team member:', error);
       throw new Error('เตรียมข้อมูลทีมไม่ได้');
     }
-
-    const nextOwnerMember = removeMissingColumn(ownerMember, upsertError);
-    if (nextOwnerMember === ownerMember) {
-      forgetOwnerColumnSupport('team_members');
-      return null;
-    }
-
-    ownerMember = nextOwnerMember;
-  }
-
-  return null;
+  })();
+  ownerMember = { userId: user.id, ready };
+  return ready;
 }

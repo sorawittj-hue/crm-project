@@ -1,19 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { 
-  fetchCustomers, 
-  getCustomerById, 
-  createCustomer, 
-  updateCustomer, 
-  deleteCustomer 
-} from '../services/apiCustomers';
+import { createCustomer, deleteCustomer, fetchCustomers, restoreCustomers, updateCustomer } from '../services/apiCustomers';
 import { useToast } from '../components/ui/Toast';
 import { useAuth } from './useAuth';
 import { useSubscription } from './useSubscription';
-import { getLocalCustomers, addLocalCustomer, updateLocalCustomer, deleteLocalCustomer } from '../lib/localDb';
-import { supabase } from '../utils/supabase';
+import { localCustomers } from '../lib/localDb';
 
-const selectCustomerRecords = records => records.map(customer => ({
+const CUSTOMERS = { queryKey: ['customers'] };
+
+const selectCustomerRecords = (records) => records.map((customer) => ({
   ...customer,
   name: customer.name || customer.contact_name || customer.company || customer.company_name || '',
   company: customer.company || customer.company_name || '',
@@ -22,73 +16,15 @@ const selectCustomerRecords = records => records.map(customer => ({
 export function useCustomers() {
   const { user } = useAuth();
   const { isGuestAccount } = useSubscription();
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if (isGuestAccount || !user?.id) return;
-
-    const channel = supabase
-      .channel('public:customers')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'customers' }, (payload) => {
-        const { eventType, new: newRecord, old: oldRecord } = payload;
-        queryClient.setQueriesData({ queryKey: ['customers'] }, (old) => {
-          if (!old) return old;
-          const isOwned = (record) => !record.owner_id || record.owner_id === user.id;
-
-          if (eventType === 'INSERT' && isOwned(newRecord)) {
-            if (old.some(c => c.id === newRecord.id)) return old;
-            return [newRecord, ...old];
-          }
-          if (eventType === 'UPDATE') {
-            const existing = old.find(c => c.id === newRecord.id);
-            if (existing && JSON.stringify(existing) === JSON.stringify(newRecord)) return old;
-            if (!isOwned(newRecord)) return old.filter(c => c.id !== newRecord.id);
-            return old.map(c => c.id === newRecord.id ? { ...c, ...newRecord } : c);
-          }
-          if (eventType === 'DELETE') {
-            return old.filter(c => c.id !== oldRecord.id);
-          }
-          return old;
-        });
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [isGuestAccount, user?.id, queryClient]);
 
   return useQuery({
     select: selectCustomerRecords,
     queryKey: ['customers', user?.id, isGuestAccount],
-    queryFn: async () => {
-      if (isGuestAccount) {
-        await new Promise(resolve => setTimeout(resolve, 200));
-        return getLocalCustomers();
-      }
-      return fetchCustomers();
-    },
+    queryFn: async () => (isGuestAccount ? localCustomers.list() : fetchCustomers()),
     enabled: !!user?.id || isGuestAccount,
-    retry: 2,
-    staleTime: 30 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: true,
     gcTime: 60 * 60 * 1000,
-  });
-}
-
-export function useCustomer(id) {
-  const { user } = useAuth();
-  const { isGuestAccount } = useSubscription();
-
-  return useQuery({
-    queryKey: ['customer', user?.id, id],
-    queryFn: async () => {
-      if (isGuestAccount) {
-        return getLocalCustomers().find(c => c.id === id) || null;
-      }
-      return getCustomerById(id);
-    },
-    enabled: !!user?.id && !!id,
-    retry: 2,
   });
 }
 
@@ -98,37 +34,12 @@ export function useCreateCustomer() {
   const { isGuestAccount } = useSubscription();
 
   return useMutation({
-    mutationFn: async (newCustomer) => {
-      if (isGuestAccount) {
-        await new Promise(resolve => setTimeout(resolve, 300));
-        return addLocalCustomer(newCustomer);
-      }
-      return createCustomer(newCustomer);
-    },
-    onMutate: async (newCustomer) => {
-      await queryClient.cancelQueries({ queryKey: ['customers'] });
-      const previousCustomersQueries = queryClient.getQueriesData({ queryKey: ['customers'] });
-
-      const tempId = `temp-${Date.now()}`;
-      queryClient.setQueriesData({ queryKey: ['customers'] }, (old) => {
-        if (!old) return old;
-        return [...old, { ...newCustomer, id: tempId, tier: newCustomer.tier || 'Silver', created_at: new Date().toISOString() }];
-      });
-
-      return { previousCustomersQueries };
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['customers'] });
+    mutationFn: async (customer) => (isGuestAccount ? localCustomers.add(customer) : createCustomer(customer)),
+    onSuccess: (customer) => {
+      queryClient.setQueriesData(CUSTOMERS, (old) => (old && !old.some((c) => c.id === customer.id) ? [customer, ...old] : old));
       toast.success('เพิ่มลูกค้าแล้ว');
     },
-    onError: (error, _, context) => {
-      if (context?.previousCustomersQueries) {
-        context.previousCustomersQueries.forEach(([queryKey, oldData]) => {
-          queryClient.setQueryData(queryKey, oldData);
-        });
-      }
-      toast.error(error.message || 'เพิ่มลูกค้าไม่ได้');
-    },
+    onError: (error) => toast.error(error.message || 'เพิ่มลูกค้าไม่ได้'),
   });
 }
 
@@ -138,46 +49,20 @@ export function useUpdateCustomer() {
   const { isGuestAccount } = useSubscription();
 
   return useMutation({
-    mutationFn: async (updatedCustomer) => {
-      if (isGuestAccount) {
-        await new Promise(resolve => setTimeout(resolve, 300));
-        return updateLocalCustomer(updatedCustomer.id, updatedCustomer);
-      }
-      return updateCustomer(updatedCustomer);
+    mutationFn: async (changes) => (isGuestAccount ? localCustomers.update(changes.id, changes) : updateCustomer(changes)),
+    onMutate: async (changes) => {
+      await queryClient.cancelQueries(CUSTOMERS);
+      const before = queryClient.getQueriesData(CUSTOMERS);
+      queryClient.setQueriesData(CUSTOMERS, (old) => old?.map((c) => (c.id === changes.id ? { ...c, ...changes } : c)));
+      return { before };
     },
-    onMutate: async (updatedCustomer) => {
-      await queryClient.cancelQueries({ queryKey: ['customers'] });
-      const previousCustomersQueries = queryClient.getQueriesData({ queryKey: ['customers'] });
-
-      queryClient.setQueriesData({ queryKey: ['customers'] }, (old) => {
-        if (!old) return old;
-        return old.map((c) =>
-          c.id === updatedCustomer.id ? { ...c, ...updatedCustomer } : c
-        );
-      });
-
-      return { previousCustomersQueries };
-    },
-    onSuccess: (data, variables) => {
-      if (data) {
-        queryClient.setQueriesData({ queryKey: ['customers'] }, (old) => {
-          if (!old) return [data];
-          return old.map(c => c.id === data.id ? data : c);
-        });
-      } else {
-        queryClient.setQueriesData({ queryKey: ['customers'] }, (old) => {
-          if (!old) return old;
-          return old.map(c => c.id === variables.id ? { ...c, ...variables } : c);
-        });
-      }
+    onSuccess: (saved, changes) => {
+      const row = saved || changes;
+      queryClient.setQueriesData(CUSTOMERS, (old) => old?.map((c) => (c.id === row.id ? { ...c, ...row } : c)));
       toast.success('บันทึกแล้ว');
     },
     onError: (error, _, context) => {
-      if (context?.previousCustomersQueries) {
-        context.previousCustomersQueries.forEach(([queryKey, oldData]) => {
-          queryClient.setQueryData(queryKey, oldData);
-        });
-      }
+      context?.before.forEach(([key, rows]) => queryClient.setQueryData(key, rows));
       toast.error(error.message || 'บันทึกลูกค้าไม่ได้');
     },
   });
@@ -188,37 +73,25 @@ export function useDeleteCustomer({ quiet = false } = {}) {
   const toast = useToast();
   const { isGuestAccount } = useSubscription();
 
+  const undo = async (id) => {
+    try {
+      if (isGuestAccount) localCustomers.restore([id]);
+      else await restoreCustomers([id]);
+      await queryClient.invalidateQueries(CUSTOMERS);
+      queryClient.invalidateQueries({ queryKey: ['trash'] });
+      toast.success('กู้คืนลูกค้าแล้ว');
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
   return useMutation({
-    mutationFn: async (id) => {
-      if (isGuestAccount) {
-        await new Promise(resolve => setTimeout(resolve, 300));
-        deleteLocalCustomer(id);
-        return { success: true };
-      }
-      return deleteCustomer(id);
+    mutationFn: async (id) => (isGuestAccount ? localCustomers.trashRows([id]) : deleteCustomer(id)),
+    onSuccess: (_, id) => {
+      queryClient.setQueriesData(CUSTOMERS, (old) => old?.filter((c) => c.id !== id));
+      queryClient.invalidateQueries({ queryKey: ['trash'] });
+      if (!quiet) toast.success('ลบลูกค้าแล้ว', { duration: 8000, action: { label: 'เลิกทำ', onClick: () => undo(id) } });
     },
-    onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: ['customers'] });
-      const previousCustomersQueries = queryClient.getQueriesData({ queryKey: ['customers'] });
-
-      queryClient.setQueriesData({ queryKey: ['customers'] }, (old) => {
-        if (!old) return old;
-        return old.filter((c) => c.id !== id);
-      });
-
-      return { previousCustomersQueries };
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['customers'] });
-      if (!quiet) toast.success('ลบลูกค้าแล้ว');
-    },
-    onError: (error, _, context) => {
-      if (context?.previousCustomersQueries) {
-        context.previousCustomersQueries.forEach(([queryKey, oldData]) => {
-          queryClient.setQueryData(queryKey, oldData);
-        });
-      }
-      toast.error(error.message || 'ลบลูกค้าไม่ได้');
-    },
+    onError: (error) => toast.error(error.message || 'ลบลูกค้าไม่ได้'),
   });
 }

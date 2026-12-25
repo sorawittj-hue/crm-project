@@ -7,6 +7,7 @@ import { formatFullCurrency, formatThaiDate } from '../../lib/formatters';
 import { STAGE_LABELS } from '../../lib/constants';
 import { cn } from '../../lib/utils';
 import { loadCustomFields } from '../../utils/customFields';
+import { quotesOf } from '../../utils/quote';
 import { Button } from '../ui/Button';
 import CompanyTile from '../ui/CompanyTile';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
@@ -17,9 +18,10 @@ import EditTab from './deal/EditTab';
 import HistoryTab from './deal/HistoryTab';
 import InlineEdit from './deal/InlineEdit';
 import NextStep from './deal/NextStep';
+import QuotesTab from './deal/QuotesTab';
 
 const OPEN_STAGES = ['lead', 'contact', 'proposal', 'negotiation'];
-const TABS = [['overview', 'ทำต่อ'], ['history', 'ประวัติ'], ['ai', 'AI'], ['edit', 'แก้ไข']];
+const TABS = [['overview', 'ทำต่อ'], ['history', 'ประวัติ'], ['quotes', 'ใบเสนอราคา'], ['ai', 'AI'], ['edit', 'แก้ไข']];
 
 // Computed or per-record fields that a copy must not carry over
 const CLONE_OMIT = new Set([
@@ -41,6 +43,7 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
   const owner = teamMembers.find((m) => m.id === deal.assigned_to);
   const custom = loadCustomFields().filter((f) => deal.metadata?.custom_fields?.[f.key]);
   const reason = deal.stage === 'won' ? deal.won_reason : deal.metadata?.close_reason || deal.lost_reason;
+  const counts = { history: activities.length, quotes: quotesOf(deal).length };
   // The hook reports a failed save, so quick edits have nothing more to do
   const quickUpdate = (id, changes) => Promise.resolve(onUpdate(id, changes)).catch(() => {});
   const save = (changes) => quickUpdate(deal.id, changes);
@@ -125,10 +128,10 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
           </div>
         )}
 
-        <div role="tablist" className="-mb-px mt-3 flex gap-5">
+        <div role="tablist" className="no-scrollbar -mb-px mt-3 flex gap-4 overflow-x-auto sm:gap-5">
           {TABS.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn('border-b-2 py-2.5 text-sm transition-colors', tab === id ? 'border-brand font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink')}>
-              {label}{id === 'history' && activities.length > 0 && <span className="ml-1 text-xs text-ink-3">{activities.length}</span>}
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn('shrink-0 border-b-2 py-2.5 text-sm transition-colors', tab === id ? 'border-brand font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink')}>
+              {label}{counts[id] > 0 && <span className="ml-1 text-xs text-ink-3">{counts[id]}</span>}
             </button>
           ))}
         </div>
@@ -154,6 +157,7 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
           </div>
         )}
         {tab === 'history' && <HistoryTab deal={deal} activities={activities} isLoading={isLoading} />}
+        {tab === 'quotes' && <QuotesTab deal={deal} onUpdate={onUpdate} />}
         {tab === 'ai' && <AiTab deal={deal} activities={activities} canUseAi={canUsePremiumFeatures} onLocked={() => premium(() => {})} />}
         {tab === 'edit' && <EditTab deal={deal} teamMembers={teamMembers} onUpdate={onUpdate} onDone={() => setTab('overview')} />}
       </div>

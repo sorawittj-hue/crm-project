@@ -21,26 +21,8 @@ export async function fetchMyProfile() {
       return null;
     }
 
+    if (!data) return null;
     const fullName = session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User';
-
-    // Self-Healing: Create the profile row if it doesn't exist
-    if (!data) {
-      try {
-        console.info(`Self-healing: Profile for user ${userId} not found. Creating a new one...`);
-        const newProfile = await createProfile({
-          id: userId,
-          email: session.user.email,
-          fullName,
-          role: 'member',
-          planType: 'trial',
-          trialEndsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString() // 3 days trial
-        });
-        return newProfile;
-      } catch (createErr) {
-        console.error('Failed to self-heal user profile:', createErr);
-        return null;
-      }
-    }
 
     // Session Syncing: Sync names/emails if they changed in Auth metadata
     if (data.email !== session.user.email || (fullName && data.full_name !== fullName)) {
@@ -117,34 +99,65 @@ export async function updateProfileSubscription(id, planType, trialEndsAt) {
   return data?.[0];
 }
 
-export async function deleteProfile(id) {
-  const { data, error } = await supabase
-    .from('user_profiles')
-    .delete()
-    .eq('id', id)
-    .select();
-  if (error) throw new Error('ลบผู้ใช้ไม่ได้: ' + error.message);
-  return data?.[0];
-}
+// ---- Admin only: the database checks who is asking ------------------------------
 
-export async function createProfile({ id, email, fullName, role, planType, trialEndsAt }) {
-  const newProfile = {
-    id,
-    email,
-    full_name: fullName,
-    role: role || 'member',
-    plan_type: planType || 'free',
-    created_at: new Date().toISOString()
-  };
-  if (trialEndsAt !== undefined) {
-    newProfile.trial_ends_at = trialEndsAt;
+const call = async (name, args, action) => {
+  const { data, error } = await supabase.rpc(name, args);
+  if (error) {
+    console.error(`${name} failed:`, error);
+    throw new Error(`${action}: ${error.message}`);
   }
+  return data;
+};
 
-  const { data, error } = await supabase
-    .from('user_profiles')
-    .insert([newProfile])
-    .select();
-  if (error) throw new Error('สร้างบัญชีผู้ใช้ไม่ได้: ' + error.message);
-  return data?.[0];
+/** One row per person: their deals, sales and what is overdue. */
+export const fetchTeamOverview = () => call('team_overview', undefined, 'โหลดภาพรวมทีมไม่ได้');
+
+export async function fetchApprovedEmails() {
+  const { data, error } = await supabase.from('approved_emails').select('*').order('created_at', { ascending: false });
+  if (error) throw new Error('โหลดรายชื่ออีเมลที่อนุมัติไม่ได้');
+  return data;
 }
 
+export const approveMembers = (emails) => call('approve_members', { emails }, 'อนุมัติไม่ได้');
+
+export async function removeApprovedEmail(email) {
+  const { error } = await supabase.from('approved_emails').delete().eq('email', email);
+  if (error) throw new Error('ลบอีเมลไม่ได้: ' + error.message);
+}
+
+/** Signs a new person up with a first password. They choose their own the first time they sign in. */
+export async function createMember({ email, fullName, password, planType, trialDays }) {
+  const { createClient } = await import('@supabase/supabase-js');
+  // A separate client, so signing the new person up does not sign the admin out
+  const client = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'nova-add-user' },
+  });
+  const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+  if (error) throw error;
+  // Supabase answers with an empty identity list when the email is already registered
+  if (!data?.user?.id || data.user.identities?.length === 0) throw new Error('already registered');
+  await call('admin_finish_new_user', {
+    target: data.user.id,
+    new_plan: planType,
+    trial_until: planType === 'trial' ? new Date(Date.now() + (Number(trialDays) || 3) * 86400000).toISOString() : null,
+  }, 'ตั้งสิทธิ์ใช้งานไม่ได้');
+}
+
+export const setMemberPassword = (id, password) => call('admin_set_password', { target: id, new_password: password }, 'ตั้งรหัสผ่านไม่ได้');
+
+/** Moves customers, deals and activities. Returns how many deals moved. */
+export const transferMemberData = (from, to) => call('admin_transfer_data', { from_user: from, to_user: to }, 'โอนข้อมูลไม่ได้');
+
+/** Removes the sign-in and everything the person still owns. */
+export const deleteMember = (id) => call('admin_delete_user', { target: id }, 'ลบผู้ใช้ไม่ได้');
+
+export async function countMemberData(id) {
+  const count = async (table) => {
+    const { count: n, error } = await supabase.from(table).select('id', { count: 'exact', head: true }).eq('owner_id', id).is('deleted_at', null);
+    if (error) throw new Error('นับข้อมูลไม่ได้');
+    return n || 0;
+  };
+  const [deals, customers] = await Promise.all([count('deals'), count('customers')]);
+  return { deals, customers };
+}

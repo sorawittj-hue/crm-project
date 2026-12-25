@@ -1,9 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { LogOut, X } from 'lucide-react';
+import { companyInitials } from '../../lib/companyMark';
 import { cn } from '../../lib/utils';
 import { formatCurrency } from '../../lib/formatters';
 import Logo from './Logo';
-import { NAV_GROUPS } from './navItems';
+import { useNavGroups } from './navItems';
 
 function TargetMeter({ target, won, onOpen }) {
   const hasTarget = Number(target) > 0;
@@ -31,6 +32,7 @@ function TargetMeter({ target, won, onOpen }) {
 
 export default function Sidebar({ user, displayName, planLabel, target, won, badges = {}, onNavigate, onClose, onSignOut }) {
   const navigate = useNavigate();
+  const groups = useNavGroups();
   const go = (to) => {
     navigate(to);
     onNavigate?.();
@@ -50,7 +52,7 @@ export default function Sidebar({ user, displayName, planLabel, target, won, bad
       </div>
 
       <nav aria-label="เมนูหลัก" className="flex-1 overflow-y-auto px-2.5 pb-4 pt-2">
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.label} className="mb-5">
             <p className="mb-1 px-3 text-xs text-white/60">{group.label}</p>
             {group.items.map(({ to, icon: Icon, label }) => (
@@ -85,7 +87,7 @@ export default function Sidebar({ user, displayName, planLabel, target, won, bad
             className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-colors hover:bg-white/10"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-[13px] font-semibold">
-              {displayName.charAt(0).toUpperCase()}
+              {companyInitials(displayName)}
             </span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-[13px] font-medium text-white">{displayName}</span>
