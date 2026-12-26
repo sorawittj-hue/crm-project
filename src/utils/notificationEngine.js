@@ -146,6 +146,7 @@ export function generateNotifications({
   activities = [],
   userId,
   monthlyTarget,
+  monthlySales = null, // Real sales from the linked file; won deals are counted when there are none
   enabledCategories,
   staleDaysThreshold,
   now = Date.now(),
@@ -189,7 +190,7 @@ export function generateNotifications({
   if (monthlyTarget && monthlyTarget > 0) {
     if (!enabledCategories || enabledCategories.monthly_goal_at_risk) {
       const today = new Date(now);
-      const wonThisMonth = deals
+      const wonThisMonth = monthlySales ?? deals
         .filter(d => {
           if (d.stage !== 'won') return false;
           const cd = new Date(d.actual_close_date || d.created_at);

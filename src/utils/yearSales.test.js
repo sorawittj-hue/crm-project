@@ -25,4 +25,14 @@ describe('buildYearSales', () => {
     const months = buildYearSales({ year: 2026, now, deals: [won(10, '2026-01-05'), won(20, '2026-02-05'), { stage: 'lost', value: 99, actual_close_date: '2026-02-05' }] });
     expect(months[11].cumulative).toBe(30);
   });
+
+  it('puts the sales file first, even for the running month, and fills its gaps as before', () => {
+    const sheet = Array.from({ length: 12 }, () => ({ amount: null, target: null, lastYear: null }));
+    sheet[0] = { amount: 500, target: 300, lastYear: 400 };
+    sheet[2] = { amount: 0, target: 300, lastYear: null };
+    const months = buildYearSales({ year: 2026, now, sheet, target: 200, records: [{ month: 1, amount: 7 }, { month: 2, amount: 8 }], deals: [won(70, '2026-03-02')] });
+    expect(months[0]).toMatchObject({ amount: 500, source: 'sheet', target: 300, lastYear: 400 });
+    expect(months[1]).toMatchObject({ amount: 8, source: 'manual', target: 200, goal: 500 });
+    expect(months[2]).toMatchObject({ amount: 0, fromDeals: 70, source: 'sheet', goal: 800 });
+  });
 });

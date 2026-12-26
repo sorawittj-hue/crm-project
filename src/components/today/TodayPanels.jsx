@@ -21,7 +21,7 @@ const Panel = ({ title, aside, children, className }) => (
 );
 
 /** The one number to move this month, and what it takes per working day. */
-export function TargetPanel({ target, won, expected, now, mine }) {
+export function TargetPanel({ target, won, expected, now, mine, fromFile }) {
   const navigate = useNavigate();
   if (!(target > 0)) {
     return (
@@ -46,14 +46,14 @@ export function TargetPanel({ target, won, expected, now, mine }) {
       <div className="mt-4 flex items-center gap-4">
         <ProgressRing percent={percent} size={84} stroke={8} />
         <div className="min-w-0">
-          <p className="text-[13px] text-white/70">{remaining ? 'ขาดอีก' : 'ถึงเป้าแล้ว ปิดได้'}</p>
+          <p className="text-[13px] text-white/70">{remaining ? 'ขาดอีก' : fromFile ? 'ถึงเป้าแล้ว ขายได้' : 'ถึงเป้าแล้ว ปิดได้'}</p>
           <p className="number-display text-[34px]">{formatCurrency(remaining || won)}</p>
         </div>
       </div>
       <p className="mt-3 text-[13px] text-white/70">เดือนนี้ผ่านไปแล้ว {Math.round(timePercent)}% เหลือ {daysLeft} วันทำการ</p>
       <dl className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-[13px]">
         <div className="flex justify-between gap-3">
-          <dt className="text-white/75">ปิดได้แล้ว</dt>
+          <dt className="text-white/75">{fromFile ? 'ยอดจริงจากไฟล์' : 'ปิดได้แล้ว'}</dt>
           <dd className="font-semibold tabular-nums">{formatFullCurrency(won)}</dd>
         </div>
         {remaining > 0 && (
@@ -63,7 +63,7 @@ export function TargetPanel({ target, won, expected, now, mine }) {
           </div>
         )}
         <div className="flex justify-between gap-3">
-          <dt className="text-white/75" title="ปิดได้แล้ว รวมกับดีลที่มีกำหนดปิดเดือนนี้คูณโอกาสปิด">คาดว่าจบเดือนที่</dt>
+          <dt className="text-white/75" title="ยอดตอนนี้ รวมกับดีลที่มีกำหนดปิดเดือนนี้คูณโอกาสปิด">คาดว่าจบเดือนที่</dt>
           <dd className="font-semibold tabular-nums">{formatCurrency(expected)}</dd>
         </div>
       </dl>
@@ -155,7 +155,7 @@ export function PipelinePanel({ deals }) {
 export function RevenuePanel({ months, target }) {
   const max = Math.max(target || 0, ...months.map((m) => m.actual), 1) * 1.12;
   return (
-    <Panel title="ยอดปิดได้ 6 เดือน" aside={target > 0 ? `เส้นประคือเป้า ${formatCurrency(target)}` : null}>
+    <Panel title="ยอดขาย 6 เดือน" aside={target > 0 ? `เส้นประคือเป้า ${formatCurrency(target)}` : null}>
       <div className="relative h-40 border-b border-line-strong">
         {target > 0 && <div className="absolute inset-x-0 border-t-[1.5px] border-dashed border-ink-3" style={{ bottom: `${(target / max) * 100}%` }} />}
         <div className="flex h-full items-end">

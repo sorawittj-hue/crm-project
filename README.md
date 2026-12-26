@@ -12,7 +12,7 @@ Developed by **Sorawit Thunthakij**
 | ดีล | บอร์ด ตาราง ทีละดีล และดีลที่ต้องต่ออายุ เพิ่มด่วนด้วยปุ่ม `C` นำเข้า CSV อ่านจาก PDF หรือพูด |
 | ใบเสนอราคา | ออกจากดีล คำนวณ VAT และส่วนลด พิมพ์หรือบันทึกเป็น PDF |
 | ลูกค้า | ผู้ติดต่อ ประวัติ สุขภาพความสัมพันธ์ นำเข้า CSV |
-| ยอดขาย / รายงาน | ยอดรายเดือน เทียบเป้า แนวโน้ม เหตุผลที่ปิดได้และไม่ได้ |
+| ยอดขาย / รายงาน | ยอดรายเดือน เทียบเป้า แนวโน้ม เหตุผลที่ปิดได้และไม่ได้ เชื่อมไฟล์ Excel ของทีมได้ |
 | ทีมขาย (ผู้ดูแล) | ยอด เป้า และดีลที่ค้างของทุกคนในหน้าเดียว |
 | เครื่องมือ | คำนวณ UPS, RAID และคู่มือเลือกฮาร์ดแวร์ |
 | ตั้งค่า | บัญชี เป้า บริษัท ขั้นตอนดีล แจ้งเตือน สำรองข้อมูล ถังขยะ LINE / Telegram / Webhook สรุปทุกเช้า |
@@ -27,6 +27,12 @@ Developed by **Sorawit Thunthakij**
 - **เพิ่มผู้ใช้** สร้างบัญชีพร้อมรหัสชั่วคราว เจ้าตัวตั้งรหัสเองเมื่อเข้าครั้งแรก
 
 หน้าเดียวกันนี้ตั้งรหัสใหม่ โอนข้อมูล ระงับ และลบผู้ใช้ได้
+
+## เชื่อมไฟล์ยอดขาย Excel
+
+หน้า **ยอดขาย > เชื่อมไฟล์ Excel** บน Chrome หรือ Edge ในคอมที่มีไฟล์ (เช่นโฟลเดอร์ OneDrive ที่ซิงก์ไว้) แอพขอสิทธิ์อ่านอย่างเดียว ไม่เขียนลงไฟล์ เปิดแอพไว้แล้วแอพจะเช็คยอดใหม่ทุกนาที เครื่องอื่นเห็นยอดที่อ่านไว้ล่าสุด
+
+ไฟล์ต้องมีชีตที่แต่ละเดือนเป็นหนึ่งแถว และมีหัวตาราง `ปี`, `เดือนที่`, `ยอด <ชื่อ>` และ `Target <ชื่อ>` ของแต่ละคน กับ `Last Year Sales` (ไม่บังคับ)
 
 ## Run locally
 
@@ -45,11 +51,12 @@ npm run dev                  # http://localhost:7777
 Run these in the Supabase SQL editor, in this order, on a new project:
 
 1. `supabase_schema_complete.sql`
-2. the other `supabase_*.sql` files that are older than the two below
+2. the other `supabase_*.sql` files that are older than the three below
 3. `supabase_team_access_migration.sql`: accounts, approved emails, admin tools, row security
-4. `supabase_morning_digest_migration.sql`: the morning summary, sent every hour on the hour by `pg_cron` and `pg_net`
+4. `supabase_sales_sheet_migration.sql`: figures read from the team's Excel sales file
+5. `supabase_morning_digest_migration.sql`: the morning summary, sent every hour on the hour by `pg_cron` and `pg_net`
 
-Steps 3 and 4 can be run again safely.
+Steps 3 to 5 can be run again safely.
 
 Supabase settings to check:
 
