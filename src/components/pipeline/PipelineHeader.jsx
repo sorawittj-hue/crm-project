@@ -17,11 +17,13 @@ const NAV = 'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg
 /** One line of context above the board: which month, how it is going, what is open. */
 export default function PipelineHeader({
   deals = [], selectedMonth, selectedYear, onMonthChange, onYearChange,
-  monthlyTotal, monthlyCount, monthlyTarget, lastMonthTotal, weightedPipelineValue = 0,
+  monthlyTotal, monthlyCount, monthlyTarget, fileMonth, lastMonthTotal, weightedPipelineValue = 0,
 }) {
   const today = new Date();
   const isCurrent = selectedMonth === today.getMonth() && selectedYear === today.getFullYear();
-  const progress = monthlyTarget > 0 ? Math.round((monthlyTotal / monthlyTarget) * 100) : 0;
+  // Real sales from the linked file say more about the target than the deals in the app
+  const target = fileMonth?.target ?? monthlyTarget;
+  const progress = target > 0 ? Math.round(((fileMonth?.amount ?? monthlyTotal) / target) * 100) : 0;
   const isFuture = new Date(selectedYear, selectedMonth, 1) > today;
   const change = lastMonthTotal > 0 && !isFuture ? Math.round(((monthlyTotal - lastMonthTotal) / lastMonthTotal) * 100) : null;
   const open = deals.filter((d) => d.stage !== 'won' && d.stage !== 'lost');
@@ -51,8 +53,11 @@ export default function PipelineHeader({
         <div className="flex min-w-0 items-center gap-3">
           <ProgressRing percent={progress} size={48} stroke={5} />
           <div className="min-w-0">
-            <dt className="truncate text-xs text-white/70">เทียบเป้า</dt>
-            <dd className="truncate text-lg font-semibold leading-snug tabular-nums">{formatCurrency(monthlyTarget)}</dd>
+            <dt className="truncate text-xs text-white/70">{fileMonth ? 'ยอดจากไฟล์' : 'เทียบเป้า'}</dt>
+            <dd className="truncate text-lg font-semibold leading-snug tabular-nums">
+              {formatCurrency(fileMonth?.amount ?? target)}
+              {fileMonth && <span className="ml-1.5 text-xs font-normal text-white/70 max-sm:hidden">เป้า {formatCurrency(target)}</span>}
+            </dd>
           </div>
         </div>
         <Stat label="ยังเปิดอยู่ทั้งหมด" value={formatCurrency(openValue)} note={`${open.length} ดีล`} />

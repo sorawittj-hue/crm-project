@@ -6,9 +6,11 @@ import PipelineHeader from './PipelineHeader';
 import PipelineBoard from './PipelineBoard';
 import RenewalsBoard from './RenewalsBoard';
 import { useCustomers } from '../../hooks/useCustomers';
+import { useSalesSheet } from '../../hooks/useSalesSheet';
 import { useAppStore } from '../../store/useAppStore';
 import { buildCloseUpdates } from '../../hooks/useDealWorkflow';
 import { parseYearMonth } from '../../lib/utils';
+import { sheetMonths } from '../../utils/salesSheet';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import WinLossModal from './WinLossModal';
 
@@ -51,6 +53,9 @@ export default function MonthlyPipeline({
 
   const selectedMonth = parentSelectedMonth !== undefined ? parentSelectedMonth : localMonth;
   const selectedYear = parentSelectedYear !== undefined ? parentSelectedYear : localYear;
+
+  const { data: sheet } = useSalesSheet(selectedYear);
+  const fileMonth = sheetMonths(sheet, 'mine')?.[selectedMonth];
 
   // Open a specific deal when triggered from notification or dashboard
   useEffect(() => {
@@ -163,6 +168,7 @@ export default function MonthlyPipeline({
         monthlyCount={monthlyCount}
         totalDeals={totalDeals}
         monthlyTarget={monthlyTarget || 0}
+        fileMonth={fileMonth?.amount != null && fileMonth.target > 0 ? fileMonth : null}
         lastMonthTotal={lastMonthTotal}
         atRiskValue={atRiskValue}
         atRiskCount={atRiskCount}

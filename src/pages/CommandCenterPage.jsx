@@ -7,6 +7,7 @@ import { useCommandCenterStats } from '../hooks/useCommandCenterStats';
 import { useDealWorkflow } from '../hooks/useDealWorkflow';
 import { useAuth } from '../hooks/useAuth';
 import { useMyProfile } from '../hooks/useUserProfiles';
+import { useSalesSheet, useSheetMonth } from '../hooks/useSalesSheet';
 import { useAppStore } from '../store/useAppStore';
 import { Button } from '../components/ui/Button';
 import QuickWinModal from '../components/pipeline/QuickWinModal';
@@ -14,6 +15,7 @@ import WorkQueue from '../components/today/WorkQueue';
 import TaskDialog from '../components/today/TaskDialog';
 import { AgendaPanel, PipelinePanel, RenewalsPanel, RevenuePanel, TargetPanel, TeamPanel } from '../components/today/TodayPanels';
 import { parseYearMonth } from '../lib/utils';
+import { sheetMonths } from '../utils/salesSheet';
 import { buildAgenda, buildWorkQueue, countDoneToday } from '../utils/workQueue';
 
 const EMPTY = [];
@@ -73,7 +75,10 @@ export default function CommandCenterPage() {
   const scope = pickedScope ?? (personalTarget > 0 && !teamTarget ? 'mine' : 'team');
   const member = scope === 'team' ? team.find((m) => m.id === memberId) : null;
 
-  const target = scope === 'mine' ? personalTarget : member ? Number(member.goal) || 0 : teamTarget;
+  // Real sales from the linked file come before won deals. A single employee is only known by deals.
+  const sheetMonth = useSheetMonth(now);
+  const actual = member ? null : sheetMonth[scope];
+  const target = actual?.target || (scope === 'mine' ? personalTarget : member ? Number(member.goal) || 0 : teamTarget);
 
   const assignee = scope === 'mine' ? user?.id : member?.id;
   const visibleDeals = useMemo(() => (assignee ? deals.filter((d) => d.assigned_to === assignee) : deals), [deals, assignee]);
@@ -90,6 +95,14 @@ export default function CommandCenterPage() {
     () => team.map((m) => summarizeMember(m, deals, now)).sort((a, b) => b.won - a.won || b.openValue - a.openValue),
     [team, deals, now],
   );
+
+  const thisYear = now.getFullYear();
+  const { data: sheet } = useSalesSheet(thisYear);
+  const { data: lastSheet } = useSalesSheet(thisYear - 1, { enabled: now.getMonth() < 5 });
+  const revenue = useMemo(() => {
+    const years = member ? {} : { [thisYear]: sheetMonths(sheet, scope), [thisYear - 1]: sheetMonths(lastSheet, scope) };
+    return (stats?.revenueStream || EMPTY).map((m) => ({ ...m, actual: years[m.year]?.[m.month]?.amount ?? m.actual }));
+  }, [stats, sheet, lastSheet, scope, member, thisYear]);
 
   if (dealsQuery.isLoading || teamQuery.isLoading) {
     return (
@@ -116,7 +129,7 @@ export default function CommandCenterPage() {
     );
   }
 
-  const won = sumValue(wonInMonth(visibleDeals, now));
+  const won = actual?.amount ?? sumValue(wonInMonth(visibleDeals, now));
   const expected =
     won +
     visibleDeals
@@ -150,14 +163,14 @@ export default function CommandCenterPage() {
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <WorkQueue items={queue} doneToday={countDoneToday(visibleActivities, now)} />
         <div className="space-y-4 max-xl:grid max-xl:items-start max-xl:gap-4 max-xl:space-y-0 md:max-xl:grid-cols-2">
-          <TargetPanel mine={scope === 'mine'} target={target} won={won} expected={expected} now={now} />
+          <TargetPanel mine={scope === 'mine'} target={target} won={won} expected={expected} now={now} fromFile={Boolean(actual)} />
           <AgendaPanel groups={agenda} now={now} onAddTask={() => guard(() => setDialog('task'))} />
         </div>
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <PipelinePanel deals={visibleDeals} />
-        <RevenuePanel months={stats?.revenueStream || EMPTY} target={target} />
+        <RevenuePanel months={revenue} target={target} />
         {scope === 'team' && members.length > 1 && <TeamPanel members={members} onSelect={setMemberId} />}
         <RenewalsPanel deals={stats?.renewalDeals || EMPTY} />
       </div>

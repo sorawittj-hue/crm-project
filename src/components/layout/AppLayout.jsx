@@ -16,6 +16,7 @@ import { useNotifications, useProactiveEngine } from '../../hooks/useNotificatio
 import { useAutoBackup } from '../../hooks/useAutoBackup';
 import { useLiveSync } from '../../hooks/useLiveSync';
 import { usePreferencesSync } from '../../hooks/usePreferences';
+import { useSalesSheetSync, useSheetMonth } from '../../hooks/useSalesSheet';
 import { formatCurrency } from '../../lib/formatters';
 import { cn, parseYearMonth } from '../../lib/utils';
 import { matchShortcut } from '../../lib/shortcuts';
@@ -30,6 +31,7 @@ import Rail from './Rail';
 import Sidebar from './Sidebar';
 import Logo from './Logo';
 import NotificationMenu from './NotificationMenu';
+import { SheetPermissionBanner } from '../sales/SheetBar';
 import { SetupBanner, TrialBanner } from './AccountBanners';
 import { useNavItems } from './navItems';
 
@@ -91,9 +93,15 @@ export default function AppLayout() {
   const { data: notifications = EMPTY } = useNotifications(userId);
   const { isPro, isGuestAccount, isSuspended } = useSubscription();
 
-  const target = Number(profile?.personal_target) > 0 ? Number(profile.personal_target) : monthlyTarget;
+  // My month: the linked sales file when it has figures, otherwise won deals and my own target
+  const { mine: sheetMonth, settled: sheetLoaded } = useSheetMonth();
+  const target = sheetMonth?.target || Number(profile?.personal_target) || monthlyTarget;
 
-  useProactiveEngine({ deals, customers, activities, monthlyTarget: target, userId, ready: dealsLoaded && activitiesLoaded });
+  useProactiveEngine({
+    deals, customers, activities, monthlyTarget: target, monthlySales: sheetMonth?.amount, userId,
+    ready: dealsLoaded && activitiesLoaded && (isGuestAccount || sheetLoaded),
+  });
+  useSalesSheetSync();
   useAutoBackup();
   useLiveSync();
   usePreferencesSync();
@@ -117,7 +125,8 @@ export default function AppLayout() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [openQuickAdd]);
 
-  const won = useMemo(() => wonThisMonth(deals), [deals]);
+  const wonDeals = useMemo(() => wonThisMonth(deals), [deals]);
+  const won = sheetMonth?.amount ?? wonDeals;
   const badges = useMemo(
     () => ({ '/pipeline': deals.filter((d) => d.stage !== 'won' && d.stage !== 'lost').length }),
     [deals],
@@ -218,6 +227,7 @@ export default function AppLayout() {
         <main id="main" className="flex-1 overflow-y-auto">
           <div className="mx-auto min-h-full max-w-[1680px] px-4 pb-8 pt-4 md:px-6 md:pt-5">
             <TrialBanner />
+            {location.pathname !== '/sales' && <SheetPermissionBanner />}
             {!isGuestAccount && dataLoaded && (
               <SetupBanner target={target} customers={customers} deals={deals} activities={activities} />
             )}

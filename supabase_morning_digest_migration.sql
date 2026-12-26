@@ -1,6 +1,6 @@
 -- Morning summary to LINE / Telegram / webhook, sent by the database itself.
 -- Each person turns it on in Settings > การเชื่อมต่อ and picks the hour (app_settings.integrations.digest).
--- Needs pg_cron and pg_net. Safe to run more than once.
+-- Needs pg_cron and pg_net, and the table from supabase_sales_sheet_migration.sql. Safe to run more than once.
 
 create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists pg_net with schema extensions;
@@ -44,6 +44,9 @@ declare
   part text;
   total integer;
   amount numeric;
+  sheet jsonb;
+  sheet_day date;
+  figures jsonb;
 begin
   select s.integrations -> 'digest' into prefs from public.app_settings s where s.id = uid::text;
 
@@ -92,8 +95,21 @@ begin
     and coalesce(d.actual_close_date, (d.updated_at at time zone 'Asia/Bangkok')::date) between month_start and today;
   select coalesce(nullif(p.personal_target, 0), nullif(s.monthly_target, 0)) into goal
   from public.user_profiles p left join public.app_settings s on s.id = p.id where p.id = uid::text;
-  body := body || E'\n\n💰 เดือนนี้ปิดได้ ' || private.baht(amount)
-    || case when goal > 0 then ' จากเป้า ' || private.baht(goal) || ' (' || round(amount * 100 / goal) || '%)' else '' end;
+
+  -- The linked sales file, when it has a figure for this month, counts more than the deals in the app
+  select r.data, r.day into sheet, sheet_day from public.sales_sheet_days r
+  where r.owner_id = uid and r.year = extract(year from today)::int order by r.day desc limit 1;
+  figures := sheet -> 'people' -> (sheet ->> 'me')::int;
+  part := figures -> 'sales' ->> (extract(month from today)::int - 1);
+  if part is not null then
+    amount := part::numeric;
+    if (sheet ->> 'useTargets')::boolean then
+      goal := coalesce(nullif((figures -> 'targets' ->> (extract(month from today)::int - 1))::numeric, 0), goal);
+    end if;
+  end if;
+  body := body || case when part is null then E'\n\n💰 เดือนนี้ปิดได้ ' else E'\n\n💰 ยอดขายเดือนนี้ ' end || private.baht(amount)
+    || case when goal > 0 then ' จากเป้า ' || private.baht(goal) || ' (' || round(amount * 100 / goal) || '%)' else '' end
+    || case when part is null then '' else ' ตามไฟล์ที่อ่านเมื่อ ' || extract(day from sheet_day) || ' ' || months[extract(month from sheet_day)::int] end;
 
   return 'สรุปเช้านี้ วัน' || days[extract(dow from today)::int + 1] || ' ' || extract(day from today) || ' ' || months[extract(month from today)::int]
     || body

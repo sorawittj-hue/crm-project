@@ -11,6 +11,7 @@ const backup = {
     activities: [{ id: 'a1', owner_id: 'me', deal_id: 'd1', customer_id: null, created_by: 'me' }],
     team_members: [{ id: 'me', owner_id: 'me' }, { id: 't1', owner_id: 'me' }],
     monthly_sales: [{ id: 'm1', owner_id: 'me', year: 2026, month: 1, amount: 5 }],
+    sales_sheet_days: [{ id: 's1', owner_id: 'me', year: 2026, day: '2026-01-02', data: {} }],
     settings: { monthly_target: 1 },
   },
 };
@@ -21,6 +22,7 @@ describe('prepareRestore', () => {
     expect(own.deals[0]).toMatchObject({ id: 'd1', customer_id: 'c1', assigned_to: 'me' });
     expect(own.settings).toEqual({ monthly_target: 1 });
     expect(own.monthly_sales[0]).toEqual({ owner_id: 'me', year: 2026, month: 1, amount: 5 });
+    expect(own.sales_sheet_days[0]).toEqual({ owner_id: 'me', year: 2026, day: '2026-01-02', data: {} });
   });
 
   it('gives new ids to a backup from another account and keeps the links between rows', () => {

@@ -64,6 +64,13 @@ describe('generateNotifications', () => {
     });
     expect(notifs).toHaveLength(0);
   });
+
+  it('judges the monthly goal by real sales when they are known', () => {
+    const now = new Date('2026-12-25T10:00:00+07:00').getTime();
+    const goal = (monthlySales) => generateNotifications({ deals: [], userId: 'u1', now, monthlyTarget: 100, monthlySales }).map((n) => n.type);
+    expect(goal(undefined)).toEqual(['monthly_goal_at_risk']);
+    expect(goal(95)).toEqual([]);
+  });
 });
 
 describe('getResolvedNotificationIds', () => {

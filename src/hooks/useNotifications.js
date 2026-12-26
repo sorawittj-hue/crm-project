@@ -88,7 +88,7 @@ export function useNotifications(userId) {
 // `ready` must be true only once deals AND activities have loaded, because the
 // engine removes cards whose signal is gone; running on half-loaded data would
 // remove cards that are still valid.
-export function useProactiveEngine({ userId, deals, activities, monthlyTarget, ready = true }) {
+export function useProactiveEngine({ userId, deals, activities, monthlyTarget, monthlySales, ready = true }) {
   const queryClient = useQueryClient();
   const lastRunRef = useRef(0);
 
@@ -106,6 +106,7 @@ export function useProactiveEngine({ userId, deals, activities, monthlyTarget, r
         activities: activities || [], 
         userId, 
         monthlyTarget,
+        monthlySales,
         enabledCategories: settings.enabledCategories,
         staleDaysThreshold: settings.staleDaysThreshold
       });
@@ -142,7 +143,7 @@ export function useProactiveEngine({ userId, deals, activities, monthlyTarget, r
     const timer = setInterval(runEngine, ENGINE_INTERVAL);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, deals, activities, monthlyTarget, ready]);
+  }, [userId, deals, activities, monthlyTarget, monthlySales, ready]);
 }
 
 export function useMarkNotificationRead() {
