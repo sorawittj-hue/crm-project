@@ -6,7 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import AppLayout from './components/layout/AppLayout';
 import ErrorBoundary from './components/layout/ErrorBoundary';
 import ProtectedRoute from './components/layout/ProtectedRoute';
-import SkeletonLoader from './components/ui/SkeletonLoader';
+import Logo from './components/layout/Logo';
 import { CookieBanner } from './components/ui/CookieBanner';
 import { queryClient } from './lib/queryClient';
 
@@ -35,8 +35,8 @@ const DevTools = import.meta.env.DEV
   : null;
 
 const PageFallback = () => (
-  <div className="p-6">
-    <SkeletonLoader />
+  <div role="status" aria-label="กำลังโหลด" className="grid min-h-screen animate-pulse place-items-center">
+    <Logo size={44} />
   </div>
 );
 
