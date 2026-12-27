@@ -9,7 +9,7 @@ import { formatCurrency } from '../../lib/formatters';
 import { axis, niceMax } from '../charts/axis';
 import { Legend, MonthTip, Panel } from './parts';
 
-const BRAND = 'rgb(var(--c-brand))';
+const BRAND = 'rgb(var(--c-chart))';
 const SOFT = 'rgb(var(--c-chart-soft))';
 const MID = 'rgb(var(--c-chart-mid))';
 
@@ -79,7 +79,7 @@ function Advisor({ intelligence, target }) {
           ) : (
             <>
               <p className="whitespace-pre-line leading-relaxed">{state.text}</p>
-              <button type="button" onClick={() => navigate(current.link[0])} className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-brand hover:underline">
+              <button type="button" onClick={() => navigate(current.link[0])} className="mt-3 inline-flex items-center gap-1 text-[13px] link">
                 {current.link[1]} <ArrowRight size={14} />
               </button>
             </>
@@ -96,8 +96,8 @@ export default function OverviewTab({ report, intelligence, target }) {
   const actions = intelligence.executiveActions || [];
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 xl:grid-cols-2">
+    <div className="space-y-10">
+      <div className="grid gap-x-14 gap-y-10 xl:grid-cols-2">
         <Panel title="ปิดได้ 12 เดือนล่าสุด" note="นับตามวันที่ปิดจริง" aside={target > 0 && <Legend items={[{ label: `เป้า ${formatCurrency(target)}`, dashed: true }]} />}>
           <div className="h-60">
             <SafeResponsiveContainer width="100%" height="100%">
@@ -146,7 +146,7 @@ export default function OverviewTab({ report, intelligence, target }) {
         </Panel>
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="grid items-start gap-x-14 gap-y-10 xl:grid-cols-2">
         <Panel title="ควรลงมือก่อน">
           {actions.length ? (
             <ul className="-my-1 divide-y divide-line">
@@ -160,12 +160,12 @@ export default function OverviewTab({ report, intelligence, target }) {
                       className="group flex w-full items-center gap-3 py-3 text-left"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-ink group-hover:text-brand">{title}</span>
+                        <span className="block text-sm font-medium text-ink group-hover:underline">{title}</span>
                         <span className="block text-[13px] text-ink-3">
                           {action.id !== 'coverage-gap' && `${action.count} ดีล · `}{unit} {formatCurrency(action.impactValue)}
                         </span>
                       </span>
-                      <ArrowRight size={16} className="text-ink-3" />
+                      <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
                     </button>
                   </li>
                 );

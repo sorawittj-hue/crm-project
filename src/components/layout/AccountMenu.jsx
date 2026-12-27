@@ -9,7 +9,7 @@ export default function AccountMenu({ user, displayName, planLabel, onSignOut })
   const navigate = useNavigate();
   return (
     <Menu.Root>
-      <Menu.Trigger aria-label={`บัญชีของ ${displayName}`} className="ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel text-[13px] font-semibold text-white dark:ring-1 dark:ring-line-strong">
+      <Menu.Trigger aria-label={`บัญชีของ ${displayName}`} className="ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[13px] font-medium text-brand-ink">
         {companyInitials(displayName)}
       </Menu.Trigger>
       <Menu.Portal>

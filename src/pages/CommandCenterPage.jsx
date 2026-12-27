@@ -137,11 +137,11 @@ export default function CommandCenterPage() {
       .reduce((s, d) => s + ((Number(d.value) || 0) * (Number(d.probability) || 0)) / 100, 0);
 
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
+    <div className="space-y-10">
+      <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="mr-auto">
-          <h1 className="text-2xl font-semibold leading-tight text-ink">{greeting(now)}{firstName && ` ${firstName}`}</h1>
-          <p className="mt-0.5 text-[13px] text-ink-3">{now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.01em] text-ink">{greeting(now)}{firstName && ` ${firstName}`}</h1>
+          <p className="mt-1 text-sm text-ink-3">{now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="seg" role="group" aria-label="ขอบเขตข้อมูล">
@@ -160,15 +160,15 @@ export default function CommandCenterPage() {
         </div>
       </header>
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-x-14 gap-y-10 xl:grid-cols-[minmax(0,1fr)_340px]">
         <WorkQueue items={queue} doneToday={countDoneToday(visibleActivities, now)} />
-        <div className="space-y-4 max-xl:grid max-xl:items-start max-xl:gap-4 max-xl:space-y-0 md:max-xl:grid-cols-2">
+        <div className="space-y-8 max-xl:grid max-xl:items-start max-xl:gap-8 max-xl:space-y-0 md:max-xl:grid-cols-2">
           <TargetPanel mine={scope === 'mine'} target={target} won={won} expected={expected} now={now} fromFile={Boolean(actual)} />
           <AgendaPanel groups={agenda} now={now} onAddTask={() => guard(() => setDialog('task'))} />
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
         <PipelinePanel deals={visibleDeals} />
         <RevenuePanel months={revenue} target={target} />
         {scope === 'team' && members.length > 1 && <TeamPanel members={members} onSelect={setMemberId} />}

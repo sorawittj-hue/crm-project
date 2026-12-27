@@ -25,8 +25,8 @@ export default function ResetPasswordPage() {
   if (!user) {
     return (
       <AuthShell title="ลิงก์นี้ใช้ไม่ได้แล้ว" subtitle={emailLinkFailed ? 'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่ได้ทันที' : 'เปิดหน้านี้จากลิงก์ในอีเมล หรือขอลิงก์ใหม่'}>
-        <Link to="/login?mode=forgot" className="mt-7 flex h-11 items-center justify-center rounded-lg bg-action font-medium text-white hover:bg-action-hover">ขอลิงก์ใหม่</Link>
-        <Link to="/login" className="mt-4 block text-center text-sm font-medium text-brand hover:underline">กลับไปเข้าสู่ระบบ</Link>
+        <Link to="/login?mode=forgot" className="mt-7 flex h-11 items-center justify-center rounded-lg bg-brand font-medium text-on-brand hover:bg-brand-hover">ขอลิงก์ใหม่</Link>
+        <Link to="/login" className="mt-4 block text-center text-sm link">กลับไปเข้าสู่ระบบ</Link>
       </AuthShell>
     );
   }
@@ -56,7 +56,7 @@ export default function ResetPasswordPage() {
         <PasswordField label="พิมพ์อีกครั้ง" autoComplete="new-password" value={repeated} onChange={(e) => setRepeated(e.target.value)} disabled={busy} />
         <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? <Loader2 className="animate-spin" size={18} /> : 'บันทึกรหัสผ่าน'}</Button>
       </form>
-      <button type="button" onClick={signOut} className="mt-5 block w-full text-center text-sm font-medium text-brand hover:underline">ออกจากระบบ</button>
+      <button type="button" onClick={signOut} className="mt-5 block w-full text-center text-sm link">ออกจากระบบ</button>
     </AuthShell>
   );
 }

@@ -35,7 +35,7 @@ function CloseForm({ isWon, onClose, onConfirm }) {
               type="button"
               aria-pressed={picked === o.value}
               onClick={() => { setPicked(o.value); setMissing(false); }}
-              className={cn('h-9 rounded-lg border px-3 text-[13px] transition-colors', picked === o.value ? 'border-brand bg-brand-soft font-medium text-brand' : 'border-line-strong text-ink hover:bg-sunken')}
+              className={cn('h-9 rounded-lg border px-3 text-[13px] transition-colors', picked === o.value ? 'border-brand-ink bg-brand-soft font-medium text-ink' : 'border-line-strong text-ink hover:bg-sunken')}
             >
               {o.label}
             </button>

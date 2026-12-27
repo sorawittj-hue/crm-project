@@ -8,7 +8,7 @@ import NextStep from '../deal/NextStep';
 
 const DISC = {
   overdue: 'bg-bad-fill text-white',
-  today: 'bg-good-fill text-white',
+  today: 'bg-brand text-on-brand',
   planned: 'bg-line text-ink-2',
 };
 

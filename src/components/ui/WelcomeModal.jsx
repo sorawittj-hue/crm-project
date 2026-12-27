@@ -63,10 +63,10 @@ export default function WelcomeModal() {
             <li key={title}>
               <button type="button" onClick={() => go(target)} className="group flex w-full items-center gap-3 py-3 text-left">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-ink group-hover:text-brand">{title}</span>
+                  <span className="block text-sm font-medium text-ink group-hover:underline">{title}</span>
                   <span className="block text-[13px] text-ink-3">{detail}</span>
                 </span>
-                <ArrowRight size={16} className="shrink-0 text-ink-3 group-hover:text-brand" />
+                <ArrowRight size={16} className="shrink-0 text-ink-3 group-hover:text-ink" />
               </button>
             </li>
           ))}

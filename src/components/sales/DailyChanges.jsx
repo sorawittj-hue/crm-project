@@ -11,7 +11,7 @@ const monthName = (month) => new Date(2024, month - 1, 1).toLocaleDateString('th
 export default function DailyChanges({ rows, who }) {
   const days = useMemo(() => dailyChanges(rows, who).slice(0, SHOWN), [rows, who]);
   return (
-    <section className="card p-5">
+    <section className="section">
       <h2 className="text-[15px] font-semibold text-ink">ยอดที่เปลี่ยนแต่ละวัน</h2>
       <p className="text-[13px] text-ink-3">นับตามวันที่แอพอ่านไฟล์</p>
       {days.length === 0 ? (

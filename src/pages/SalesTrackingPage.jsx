@@ -8,7 +8,7 @@ import DailyChanges from '../components/sales/DailyChanges';
 import SheetBar from '../components/sales/SheetBar';
 import SheetLinkDialog from '../components/sales/SheetLinkDialog';
 import { Button } from '../components/ui/Button';
-import ProgressRing from '../components/ui/ProgressRing';
+import PaceLine from '../components/ui/PaceLine';
 import { useAuth } from '../hooks/useAuth';
 import { useDeals } from '../hooks/useDeals';
 import { useMonthlySales, useUpsertMonthlySale } from '../hooks/useSales';
@@ -26,14 +26,6 @@ const EMPTY = [];
 const SOURCES = { sheet: 'จากไฟล์', manual: 'กรอกเอง', deals: 'จากดีลที่ปิดได้' };
 const sum = (list, key) => list.reduce((total, m) => total + m[key], 0);
 const percent = (value, target) => (target > 0 ? Math.round((value / target) * 100) : 0);
-
-function Meter({ value, className, onDark }) {
-  return (
-    <div className={cn('h-1.5 overflow-hidden rounded-full', onDark ? 'bg-white/15' : 'bg-sunken', className)}>
-      <div className={cn('h-full rounded-full', onDark ? 'bg-[#4ADE94]' : value >= 100 ? 'bg-good-fill' : 'bg-brand')} style={{ width: `${Math.min(100, value)}%` }} />
-    </div>
-  );
-}
 
 function ChartTip({ active, payload, cumulative }) {
   if (!active || !payload?.length) return null;
@@ -116,7 +108,7 @@ export default function SalesTrackingPage() {
     });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-10">
       <PageHeader
         title="ยอดขาย"
         className="mb-0"
@@ -151,44 +143,43 @@ export default function SalesTrackingPage() {
       {sheet && <SheetBar fileName={fileName} readAt={readAt} year={year} person={sheet.people[sheet.me]?.name} onPick={() => guard(() => setPicking(true))} />}
       <SheetLinkDialog open={picking} onOpenChange={setPicking} onLinked={setYear} />
 
-      <section className="hero grid gap-x-10 gap-y-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div className="flex items-center gap-5">
-          {annualTarget > 0 && <ProgressRing percent={percent(total, annualTarget)} size={96} stroke={9} />}
-          <div className="min-w-0">
-          <p className="text-[13px] text-white/70">ยอดสะสมปี {year + 543}</p>
-          <p className="number-display mt-0.5 text-4xl">{formatCurrency(total)}</p>
+      <section className="grid items-end gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="hero p-6">
+          <p className="text-[13px] text-ink-2">ยอดสะสมปี {year + 543}</p>
+          <p className="number-display mt-1 text-[52px] text-ink">{formatCurrency(total)}</p>
           {annualTarget > 0 ? (
             <>
-              <p className="mt-1.5 text-[13px] text-white/75">
-                เป้าทั้งปี {formatCurrency(annualTarget)}
-                {' · '}
-                <span className={ahead >= 0 ? 'font-semibold text-[#7BE8AE]' : 'font-semibold text-[#FFB9AE]'}>
-                  {ahead >= 0 ? 'นำเป้า' : 'ตามหลังเป้า'} {formatCurrency(Math.abs(ahead))}
-                </span>{' '}
-                {year === thisYear ? 'ถึงเดือนนี้' : 'ทั้งปี'}
+              <PaceLine percent={percent(total, annualTarget)} pace={year === thisYear ? (sum(months.filter((m) => m.month <= passed), 'target') / annualTarget) * 100 : null} label="เป้าสะสมถึงเดือนนี้" className="mt-5" />
+              <p className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] text-ink-2">
+                <span><span className="font-medium tabular-nums text-brand-ink">{percent(total, annualTarget)}%</span> ของเป้าทั้งปี {formatCurrency(annualTarget)}</span>
+                <span>
+                  <span className={cn('font-medium', ahead >= 0 ? 'text-good' : 'text-bad')}>{ahead >= 0 ? 'นำเป้า' : 'ตามหลังเป้า'} {formatCurrency(Math.abs(ahead))}</span>{' '}
+                  {year === thisYear ? 'ถึงเดือนนี้' : 'ทั้งปี'}
+                </span>
               </p>
             </>
           ) : (
-            <p className="mt-3 text-[13px] text-white/70">ตั้งเป้ารายเดือนในหน้าตั้งค่าเพื่อเทียบกับยอดจริง</p>
+            <p className="mt-3 text-[13px] text-ink-2">ตั้งเป้ารายเดือนในหน้าตั้งค่าเพื่อเทียบกับยอดจริง</p>
           )}
-          {lastYearToDate > 0 && <p className="mt-1 text-[13px] text-white/75">ช่วงเดียวกันปีก่อน {formatCurrency(lastYearToDate)} {total >= lastYearToDate ? 'เพิ่มขึ้น' : 'ลดลง'} {Math.abs(percent(total, lastYearToDate) - 100)}%</p>}
-          </div>
+          {lastYearToDate > 0 && <p className="mt-1 text-[13px] text-ink-2">ช่วงเดียวกันปีก่อน {formatCurrency(lastYearToDate)} {total >= lastYearToDate ? 'เพิ่มขึ้น' : 'ลดลง'} {Math.abs(percent(total, lastYearToDate) - 100)}%</p>}
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 self-center">
+        <dl className="grid grid-cols-2 gap-x-10 gap-y-7 self-center">
           {quarters.map((q) => (
             <div key={q.label}>
-              <dt className="flex justify-between text-[13px] text-white/70">
+              <dt className="flex justify-between text-[13px] text-ink-3">
                 {q.label}
                 {q.target > 0 && <span className="tabular-nums">{percent(q.amount, q.target)}%</span>}
               </dt>
-              <dd className="mt-0.5 text-[15px] font-semibold tabular-nums">{formatCurrency(q.amount)}</dd>
-              <Meter onDark value={percent(q.amount, q.target)} className="mt-1.5" />
+              <dd className="mt-1">
+                <span className="number-display text-2xl text-ink">{formatCurrency(q.amount)}</span>
+                <PaceLine percent={percent(q.amount, q.target)} className="mt-3 h-1" />
+              </dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="card p-5">
+      <section className="section">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-[15px] font-semibold text-ink">{view === 'month' ? 'ยอดรายเดือน' : 'ยอดสะสม'}</h2>
@@ -212,7 +203,7 @@ export default function SalesTrackingPage() {
                 <Tooltip cursor={<MonthCursor />} content={<ChartTip />} />
                 <Bar dataKey="amount" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
                   {shown.map((m) => (
-                    <Cell key={m.month} fill={m.isCurrent ? 'rgb(var(--c-brand))' : 'rgb(var(--c-chart-mid))'} />
+                    <Cell key={m.month} fill={m.isCurrent ? 'rgb(var(--c-chart))' : 'rgb(var(--c-chart-mid))'} />
                   ))}
                 </Bar>
                 {hasTarget && (evenTarget
@@ -225,7 +216,7 @@ export default function SalesTrackingPage() {
                 <XAxis dataKey="short" axisLine={false} tickLine={false} tick={axis} />
                 <YAxis width={56} axisLine={false} tickLine={false} tick={axis} tickCount={5} tickFormatter={formatCurrency} domain={[0, niceMax]} />
                 <Tooltip content={<ChartTip cumulative />} />
-                <Area dataKey="cumulative" type="linear" stroke="rgb(var(--c-brand))" strokeWidth={2} fill="rgb(var(--c-brand))" fillOpacity={0.12} isAnimationActive={false} />
+                <Area dataKey="cumulative" type="linear" stroke="rgb(var(--c-chart))" strokeWidth={2} fill="rgb(var(--c-chart))" fillOpacity={0.12} isAnimationActive={false} />
                 {hasTarget && <Area dataKey="goal" type="linear" stroke="rgb(var(--c-ink))" strokeWidth={1} strokeDasharray="4 4" fill="none" activeDot={false} isAnimationActive={false} />}
               </AreaChart>
             )}
@@ -233,8 +224,8 @@ export default function SalesTrackingPage() {
         </div>
       </section>
 
-      <section className="card overflow-hidden">
-        <div className="px-5 pb-3 pt-4">
+      <section className="section">
+        <div className="pb-3">
           <h2 className="text-[15px] font-semibold text-ink">ตัวเลขรายเดือน</h2>
           <p className="text-[13px] text-ink-3">
             {!sheet ? 'คิดจากดีลที่ปิดได้ให้อัตโนมัติ แก้เองได้ถ้ามียอดที่ไม่ได้ลงเป็นดีล'
@@ -242,16 +233,16 @@ export default function SalesTrackingPage() {
                 : 'ใช้ยอดจากไฟล์ Excel'}
           </p>
         </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-[560px] text-sm">
+        <div className="table-open">
+          <table className="text-sm sm:min-w-[560px]">
             <thead>
-              <tr className="border-y border-line">
-                <th className="px-5 py-2.5">เดือน</th>
-                <th className="px-3 py-2.5 !text-right">ยอด</th>
+              <tr className="border-b border-line">
+                <th className="px-3 py-3">เดือน</th>
+                <th className="px-3 py-3 !text-right">ยอด</th>
                 <th className="w-1/4 px-3 py-2.5">เทียบเป้า</th>
-                {compareYears && <th className="px-3 py-2.5 !text-right">ปีก่อน</th>}
-                <th className="px-3 py-2.5">ที่มา</th>
-                <th className="px-5 py-2.5" aria-label="แก้ไข" />
+                {compareYears && <th className="px-3 py-3 !text-right max-sm:hidden">ปีก่อน</th>}
+                <th className="px-3 py-3 max-sm:hidden">ที่มา</th>
+                <th className="px-3 py-3" aria-label="แก้ไข" />
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -259,11 +250,11 @@ export default function SalesTrackingPage() {
                 const future = m.month > passed;
                 const differs = m.source !== 'deals' && m.fromDeals > 0 && Math.round(m.fromDeals) !== Math.round(m.amount);
                 return (
-                  <tr key={m.month} className={cn(future && 'text-ink-3', m.isCurrent && 'bg-brand-soft/50')}>
-                    <td className="px-5 py-2.5">
+                  <tr key={m.month} className={cn(future && 'text-ink-3', m.isCurrent && 'bg-tint')}>
+                    <td className="px-3 py-3">
                       <span className={cn(!future && 'text-ink', m.isCurrent && 'font-semibold')}>{m.full}</span>
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                    <td className="px-3 py-3 text-right">
                       {editing === m.month ? (
                         <form
                           className="flex items-center justify-end gap-1.5"
@@ -292,25 +283,25 @@ export default function SalesTrackingPage() {
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-3">
                       {!future && m.target > 0 && (
                         <span className="flex items-center gap-2">
-                          <Meter value={percent(m.amount, m.target)} className="max-w-32 flex-1" />
+                          <PaceLine percent={percent(m.amount, m.target)} className="h-1 max-w-32 flex-1" />
                           <span className="w-10 text-right text-[13px] tabular-nums text-ink-2">{percent(m.amount, m.target)}%</span>
                         </span>
                       )}
                     </td>
-                    {compareYears && <td className="px-3 py-2.5 text-right tabular-nums text-ink-3">{m.lastYear > 0 ? formatCurrency(m.lastYear) : '–'}</td>}
-                    <td className="px-3 py-2.5 text-[13px] text-ink-3">
+                    {compareYears && <td className="px-3 py-3 text-right tabular-nums text-ink-3 max-sm:hidden">{m.lastYear > 0 ? formatCurrency(m.lastYear) : '–'}</td>}
+                    <td className="px-3 py-3 text-[13px] text-ink-3 max-sm:hidden">
                       {SOURCES[m.source]}
                       {differs && m.source === 'sheet' && ` · ลงเป็นดีลแล้ว ${formatCurrency(m.fromDeals)}`}
                       {differs && m.source === 'manual' && (
-                        <button type="button" onClick={() => save(m.month, m.fromDeals)} className="ml-2 text-brand hover:underline">
+                        <button type="button" onClick={() => save(m.month, m.fromDeals)} className="ml-2 link">
                           ใช้ยอดจากดีล {formatCurrency(m.fromDeals)}
                         </button>
                       )}
                     </td>
-                    <td className="px-5 py-1.5 text-right">
+                    <td className="px-3 py-1.5 text-right">
                       {mine && m.source !== 'sheet' && !m.isCurrent && !future && editing !== m.month && (
                         <button
                           type="button"

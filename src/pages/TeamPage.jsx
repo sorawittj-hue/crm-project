@@ -4,7 +4,7 @@ import { Download, Loader2, Settings } from 'lucide-react';
 import PageHeader from '../components/layout/PageHeader';
 import MemberPanel from '../components/team/MemberPanel';
 import { Button } from '../components/ui/Button';
-import ProgressRing from '../components/ui/ProgressRing';
+import PaceLine from '../components/ui/PaceLine';
 import Tag from '../components/ui/Tag';
 import { useAuth } from '../hooks/useAuth';
 import { useMyProfile, useTeamOverview } from '../hooks/useUserProfiles';
@@ -22,12 +22,14 @@ const SORTS = {
 };
 const seenText = (days) => (days === null ? 'ยังไม่เคยเข้าใช้' : days <= 0 ? 'เข้าใช้วันนี้' : days === 1 ? 'เข้าใช้เมื่อวาน' : `เข้าใช้ ${days} วันก่อน`);
 
+const monthPassed = (now = new Date()) => (now.getDate() / new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()) * 100;
+
 function MemberRow({ member, max, onOpen }) {
   return (
     <li>
-      <button type="button" onClick={onOpen} className="grid w-full gap-x-6 gap-y-3 px-5 py-4 text-left transition-colors hover:bg-sunken/60 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,0.9fr)] md:items-center">
+      <button type="button" onClick={onOpen} className="grid w-full gap-x-6 gap-y-3 py-5 text-left transition-colors hover:bg-sunken/50 md:px-2 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,0.9fr)] md:items-center">
         <span className="flex min-w-0 items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand">{companyInitials(member.name)}</span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-medium text-brand-ink">{companyInitials(member.name)}</span>
           <span className="min-w-0">
             <span className="block truncate text-[15px] font-medium text-ink">{member.name}</span>
             <span className="block truncate text-[13px] text-ink-3">{seenText(member.seenDays)} · กิจกรรม 7 วัน {member.weekActivities}</span>
@@ -38,9 +40,7 @@ function MemberRow({ member, max, onOpen }) {
             <span><span className="text-[15px] font-semibold tabular-nums text-ink">{formatCurrency(member.won)}</span> <span className="text-ink-3">ปิดได้ {member.wonCount} ดีล</span></span>
             <span className={cn('tabular-nums', member.percent >= 100 ? 'font-medium text-good' : 'text-ink-3')}>{member.percent === null ? 'ไม่ได้ตั้งเป้า' : `${member.percent}% ของ ${formatCurrency(member.target)}`}</span>
           </span>
-          <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-sunken">
-            <span className={cn('block h-full rounded-full', member.percent >= 100 ? 'bg-good-fill' : 'bg-brand')} style={{ width: `${member.percent === null ? (member.won / max) * 100 : Math.min(100, member.percent)}%` }} />
-          </span>
+          <PaceLine percent={member.percent === null ? (member.won / max) * 100 : member.percent} className="mt-2.5 h-1" />
         </span>
         <span className="flex items-baseline justify-between gap-3 text-[13px] md:block md:text-right">
           <span className="block text-[15px] font-medium tabular-nums text-ink">{formatCurrency(member.openValue)}</span>
@@ -62,7 +62,7 @@ export default function TeamPage() {
       <div className="card mx-auto mt-10 max-w-md p-8 text-center">
         <h1 className="text-lg font-semibold text-ink">หน้านี้สำหรับผู้ดูแล</h1>
         <p className="mt-2 text-sm text-ink-2">ดูผลงานของคุณเองได้ที่หน้ารายงาน</p>
-        <Link to="/analytics" className="mt-4 inline-block text-sm font-medium text-brand hover:underline">ไปหน้ารายงาน</Link>
+        <Link to="/analytics" className="mt-4 inline-block text-sm link">ไปหน้ารายงาน</Link>
       </div>
     );
   }
@@ -85,7 +85,7 @@ function Overview() {
   })), `nova-crm-team-${toISODate(new Date())}`);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <PageHeader
         title="ทีมขาย"
         className="mb-0"
@@ -110,39 +110,38 @@ function Overview() {
 
       {!isLoading && !isError && (
         <>
-          <section className="hero flex flex-wrap items-center gap-x-10 gap-y-5 p-5">
-            <div className="flex items-center gap-5">
-              {team.percent !== null && <ProgressRing percent={team.percent} size={88} stroke={9} />}
-              <div>
-                <p className="text-[13px] text-white/70">ทั้งทีมปิดได้เดือนนี้</p>
-                <p className="number-display mt-0.5 text-4xl">{formatCurrency(team.won)}</p>
-                <p className="mt-1 text-[13px] text-white/75">
-                  {team.wonCount} ดีล{team.wonLastMonth > 0 && <> · {change >= 0 ? 'มากกว่า' : 'น้อยกว่า'}เดือนก่อนทั้งเดือน {formatCurrency(Math.abs(change))}</>}
-                </p>
-              </div>
+          <section className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div className="hero p-6">
+              <p className="text-[13px] text-ink-2">ทั้งทีมปิดได้เดือนนี้</p>
+              <p className="number-display mt-1 text-[48px] text-ink">{formatCurrency(team.won)}</p>
+              {team.percent !== null && <PaceLine percent={team.percent} pace={monthPassed()} className="mt-5" />}
+              <p className="mt-3 text-[13px] text-ink-2">
+                {team.percent !== null && <><span className="font-medium tabular-nums text-brand-ink">{team.percent}%</span> ของเป้ารวม · </>}
+                {team.wonCount} ดีล{team.wonLastMonth > 0 && <> · {change >= 0 ? 'มากกว่า' : 'น้อยกว่า'}เดือนก่อนทั้งเดือน {formatCurrency(Math.abs(change))}</>}
+              </p>
             </div>
-            <dl className="flex flex-wrap gap-x-10 gap-y-4">
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3">
               {[
-                ['เป้ารวม', team.target > 0 ? formatCurrency(team.target) : 'ยังไม่มีใครตั้ง', team.target > 0 && team.withoutTarget > 0 ? `อีก ${team.withoutTarget} คนยังไม่ตั้ง` : ''],
+                ['เป้ารวม', team.target > 0 ? formatCurrency(team.target) : '–', team.target > 0 ? (team.withoutTarget > 0 ? `อีก ${team.withoutTarget} คนยังไม่ตั้ง` : '') : 'ยังไม่มีใครตั้ง'],
                 ['ดีลที่เปิดอยู่', formatCurrency(team.openValue), `${team.openCount} ดีล`],
                 ['เลยวันปิด', `${team.overdue} ดีล`, team.overdue ? 'ควรเลื่อนวันหรือปิด' : 'ไม่มีดีลค้าง'],
               ].map(([label, value, note]) => (
                 <div key={label}>
-                  <dt className="text-[13px] text-white/70">{label}</dt>
-                  <dd className="mt-0.5 text-xl font-semibold tabular-nums">{value}</dd>
-                  {note && <p className="text-xs text-white/65">{note}</p>}
+                  <dt className="text-[13px] text-ink-3">{label}</dt>
+                  <dd className="number-display mt-1.5 text-[28px] text-ink">{value}</dd>
+                  {note && <p className="mt-1 text-xs text-ink-3">{note}</p>}
                 </div>
               ))}
             </dl>
           </section>
 
-          <section className="card overflow-hidden">
-            <ul className="divide-y divide-line">
+          <section>
+            <ul className="divide-y divide-line border-y border-line">
               {shown.map((m) => <MemberRow key={m.id} member={m} max={max} onOpen={() => setOpen(m)} />)}
             </ul>
             {members.length < 2 && (
-              <p className="border-t border-line px-5 py-6 text-center text-sm text-ink-3">
-                ยังมีแค่คุณคนเดียว <Link to="/settings?section=users" className="font-medium text-brand hover:underline">เพิ่มผู้ใช้</Link> แล้วผลงานแต่ละคนจะขึ้นที่นี่
+              <p className="py-6 text-center text-sm text-ink-3">
+                ยังมีแค่คุณคนเดียว <Link to="/settings?section=users" className="link">เพิ่มผู้ใช้</Link> แล้วผลงานแต่ละคนจะขึ้นที่นี่
               </p>
             )}
           </section>

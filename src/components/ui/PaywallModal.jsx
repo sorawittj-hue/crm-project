@@ -75,7 +75,7 @@ function SignUpForm({ onClose }) {
         {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
         <Button type="submit" className="w-full" disabled={busy}>{busy && <Loader2 size={16} className="animate-spin" />} สมัครสมาชิก</Button>
         <p className="text-center text-[13px] text-ink-3">
-          มีบัญชีแล้ว? <button type="button" className="font-medium text-brand hover:underline" onClick={() => { onClose(); navigate('/login'); }}>เข้าสู่ระบบ</button>
+          มีบัญชีแล้ว? <button type="button" className="link" onClick={() => { onClose(); navigate('/login'); }}>เข้าสู่ระบบ</button>
         </p>
       </form>
     </>

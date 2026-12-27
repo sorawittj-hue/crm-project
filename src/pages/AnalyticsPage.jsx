@@ -32,9 +32,9 @@ const TABS = [
 function Figure({ label, value, note, tone }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[13px] text-white/70">{label}</dt>
-      <dd className="number-display mt-0.5 text-2xl">{value}</dd>
-      {note && <dd className={cn('mt-0.5 text-xs', tone || 'text-white/70')}>{note}</dd>}
+      <dt className="text-[13px] text-ink-3">{label}</dt>
+      <dd className="number-display mt-1.5 text-[32px] text-ink">{value}</dd>
+      {note && <dd className={cn('mt-1.5 text-xs', tone || 'text-ink-3')}>{note}</dd>}
     </div>
   );
 }
@@ -85,7 +85,7 @@ export default function AnalyticsPage() {
     );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <PageHeader
         title="รายงาน"
         className="mb-0"
@@ -97,12 +97,12 @@ export default function AnalyticsPage() {
         }
       />
 
-      <dl className="hero grid grid-cols-2 gap-x-6 gap-y-5 p-5 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-7 lg:grid-cols-5">
         <Figure
           label="ปิดได้"
           value={formatCurrency(report.wonValue)}
           note={change === null ? `${report.won.length} ดีล` : `${change > 0 ? '+' : ''}${change}% จากช่วงก่อนหน้า`}
-          tone={change === null ? null : change >= 0 ? 'text-[#7BE8AE]' : 'text-[#FFB9AE]'}
+          tone={change === null ? null : change >= 0 ? 'text-good' : 'text-bad'}
         />
         <Figure label="อัตราปิดได้" value={report.winRate === null ? '–' : `${report.winRate}%`} note={closedCount ? `${report.won.length} จาก ${closedCount} ดีลที่จบแล้ว` : 'ยังไม่มีดีลที่จบ'} />
         <Figure label="มูลค่าเฉลี่ยต่อดีล" value={report.averageDeal === null ? '–' : formatCurrency(report.averageDeal)} note="เฉพาะที่ปิดได้" />
@@ -110,7 +110,7 @@ export default function AnalyticsPage() {
         <Figure label="ยังเปิดอยู่ตอนนี้" value={formatCurrency(report.openValue)} note={`${report.open.length} ดีล ตามโอกาสปิด ${formatCurrency(report.weightedOpen)}`} />
       </dl>
 
-      <div className="flex gap-1 overflow-x-auto border-b border-line no-scrollbar" role="tablist" aria-label="หัวข้อรายงาน">
+      <div className="flex gap-6 overflow-x-auto border-b border-line no-scrollbar" role="tablist" aria-label="หัวข้อรายงาน">
         {TABS.map(([id, label]) => (
           <button
             key={id}
@@ -118,17 +118,19 @@ export default function AnalyticsPage() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={cn('-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors', tab === id ? 'border-brand font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink')}
+            className={cn('-mb-px whitespace-nowrap border-b-2 py-2.5 text-sm transition-colors', tab === id ? 'border-brand font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink')}
           >
             {label}
           </button>
         ))}
       </div>
 
+      <div className="[&>div>div:first-child>.section]:border-t-0 [&>div>div:first-child>.section]:pt-0 [&>div>.section:first-child]:border-t-0 [&>div>.section:first-child]:pt-0">
       {tab === 'overview' && <OverviewTab report={report} intelligence={intelligence} target={target} />}
       {tab === 'funnel' && <FunnelTab report={report} />}
       {tab === 'team' && <TeamTab report={report} />}
       {tab === 'segments' && <SegmentsTab key={preset} report={report} target={target} />}
+      </div>
     </div>
   );
 }

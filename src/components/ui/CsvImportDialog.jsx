@@ -57,10 +57,10 @@ function ImportForm({ title, note, unit, template, templateName, columnsError, p
       <DialogTitle>{title}</DialogTitle>
       <DialogDescription className="mt-1">
         {note}{' '}
-        <button type="button" className="font-medium text-brand hover:underline" onClick={() => downloadCsv(template, templateName)}>ดาวน์โหลดไฟล์ตัวอย่าง</button>
+        <button type="button" className="link" onClick={() => downloadCsv(template, templateName)}>ดาวน์โหลดไฟล์ตัวอย่าง</button>
       </DialogDescription>
 
-      <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-5 hover:bg-sunken focus-within:outline focus-within:outline-2 focus-within:outline-brand">
+      <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-5 hover:bg-sunken focus-within:outline focus-within:outline-2 focus-within:outline-brand-ink">
         <Upload size={20} className="shrink-0 text-ink-3" />
         <span className="min-w-0 truncate text-sm text-ink">{file ? file.name : 'เลือกไฟล์ CSV'}</span>
         <input type="file" accept=".csv,text/csv" className="sr-only" onChange={choose} disabled={busy} />

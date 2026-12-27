@@ -583,14 +583,14 @@ export default function PipelineBoard({
               aria-pressed={isFocused}
               onClick={() => setFocusedStage(isFocused ? null : stageId)}
               className={cn(
-                "flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-[13px] ring-1 ring-inset transition-colors",
+                "flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors",
                 isFocused
-                  ? "bg-brand-soft font-medium text-brand ring-brand"
-                  : "bg-surface text-ink-2 ring-line hover:text-ink hover:ring-line-strong",
+                  ? "bg-ink font-medium text-canvas [&_.tabular-nums]:text-canvas/70"
+                  : "bg-sunken text-ink-2 hover:text-ink",
               )}
             >
               <span
-                className="h-2.5 w-2.5 rounded-sm"
+                className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: STAGE_CONFIG[stageId].dotColor }}
               />
               {STAGE_CONFIG[stageId].label}
@@ -636,10 +636,10 @@ export default function PipelineBoard({
                 aria-pressed={isActive}
                 aria-label={`${filter.label} ${count} ดีล`}
                 className={cn(
-                  "flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] transition-colors",
+                  "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] transition-colors",
                   isActive
-                    ? "bg-brand-soft font-medium text-brand"
-                    : "text-ink-2 hover:bg-sunken hover:text-ink",
+                    ? "bg-sunken font-medium text-ink"
+                    : "text-ink-3 hover:text-ink",
                 )}
               >
                 {filter.label}
@@ -693,14 +693,14 @@ export default function PipelineBoard({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             style={{ x: "-50%" }}
-            className="fixed bottom-20 left-1/2 z-40 flex w-max max-w-[calc(100vw-2rem)] flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-panel px-4 py-3 text-[13px] text-white shadow-pop lg:bottom-6"
+            className="fixed bottom-20 left-1/2 z-40 flex w-max max-w-[calc(100vw-2rem)] flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface px-4 py-3 text-[13px] text-ink shadow-pop lg:bottom-6"
           >
             <span className="font-semibold">
               เลือก {selectedDealIds.length} ดีล
             </span>
 
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[13px] text-white/60">ย้ายไป:</span>
+              <span className="text-[13px] text-ink-3">ย้ายไป:</span>
               {/* Losing a deal needs a reason, so it has its own button */}
               {STAGES.filter((sId) => sId !== "lost").map((sId) => (
                 <button
@@ -716,7 +716,7 @@ export default function PipelineBoard({
                       );
                     setSelectedDealIds([]);
                   }}
-                  className="rounded-md bg-white/10 px-2.5 py-1 text-[13px] transition-colors hover:bg-white/25"
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line"
                 >
                   {STAGE_CONFIG[sId].label}
                 </button>
@@ -725,25 +725,25 @@ export default function PipelineBoard({
 
             {onBulkDealAction && (
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[13px] text-white/60">จัดการ:</span>
+                <span className="text-[13px] text-ink-3">จัดการ:</span>
                 <button
                   type="button"
                   onClick={() => setBulkAction("next_step")}
-                  className="rounded-md bg-white/10 px-2.5 py-1 text-[13px] transition-colors hover:bg-white/25"
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line"
                 >
                   ตั้งขั้นตอนถัดไป
                 </button>
                 <button
                   type="button"
                   onClick={() => setBulkAction("reschedule")}
-                  className="rounded-md bg-white/10 px-2.5 py-1 text-[13px] transition-colors hover:bg-white/25"
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line"
                 >
                   เลื่อนวันปิด
                 </button>
                 <button
                   type="button"
                   onClick={() => setBulkAction("lost")}
-                  className="rounded-md bg-white/10 px-2.5 py-1 text-[13px] transition-colors hover:bg-bad-fill"
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-bad-soft hover:text-bad"
                 >
                   ปิดไม่ได้
                 </button>
@@ -755,7 +755,7 @@ export default function PipelineBoard({
                 type="button"
                 aria-label="ลบดีลที่เลือก"
                 onClick={() => setConfirmBulkDelete(true)}
-                className="rounded-md bg-bad-fill px-2.5 py-1 text-[13px] font-medium transition-[filter] hover:brightness-110"
+                className="rounded-md bg-bad-fill px-2.5 py-1 text-[13px] font-medium text-white transition-[filter] hover:brightness-110"
               >
                 ลบที่เลือก
               </button>
@@ -764,7 +764,7 @@ export default function PipelineBoard({
             <button
               type="button"
               onClick={() => setSelectedDealIds([])}
-              className="px-1 py-1 text-[13px] text-white/70 hover:text-white"
+              className="px-1 py-1 text-[13px] text-ink-3 hover:text-ink"
             >
               ยกเลิก
             </button>
@@ -844,10 +844,10 @@ export default function PipelineBoard({
           >
             <div
               ref={scrollRef}
-              className="relative overflow-x-auto overflow-y-hidden rounded-2xl bg-sunken/70"
+              className="relative -mx-1 overflow-x-auto overflow-y-hidden px-1"
             >
-              <div className="flex min-h-[max(420px,calc(100dvh-19rem))] min-w-full">
-                {visibleKanbanStages.map((stageId, stageIndex) => {
+              <div className="flex min-h-[max(420px,calc(100dvh-21rem))] min-w-full gap-2">
+                {visibleKanbanStages.map((stageId) => {
                   const stage = STAGE_CONFIG[stageId];
                   const stageDeals = dealsByStage[stageId] || [];
                   const { totalValue, avgInactive, isCritical, isWarning } =
@@ -869,7 +869,7 @@ export default function PipelineBoard({
                               {...provided.droppableProps}
                               ref={provided.innerRef}
                               className={cn(
-                                "w-14 shrink-0 border-l border-line",
+                                "w-12 shrink-0 overflow-hidden rounded-2xl bg-lane",
                                 snapshot.isDraggingOver && "bg-bad-soft",
                               )}
                             >
@@ -877,7 +877,7 @@ export default function PipelineBoard({
                                 type="button"
                                 onClick={() => setShowLost(true)}
                                 aria-label={`กางขั้น ${stage.label} ${stageDeals.length} ดีล`}
-                                className="flex h-full w-full flex-col items-center gap-2 pt-4 text-[13px] text-ink-2 transition-colors hover:bg-line/60 hover:text-ink"
+                                className="flex h-full w-full flex-col items-center gap-2 pt-4 text-[13px] text-ink-2 transition-colors hover:bg-sunken hover:text-ink"
                               >
                                 <span className="tabular-nums text-ink-3">{stageDeals.length}</span>
                                 <span className="[writing-mode:vertical-rl]">{stage.label}</span>
@@ -892,26 +892,19 @@ export default function PipelineBoard({
                             {...provided.droppableProps}
                             ref={provided.innerRef}
                             className={cn(
-                              "flex min-w-[218px] flex-1 flex-col transition-colors",
-                              stageIndex > 0 && "border-l border-line/70",
+                              "flex min-w-[208px] flex-1 flex-col rounded-2xl bg-lane transition-colors",
                               focusedStage && "max-w-[520px]",
-                              snapshot.isDraggingOver && "bg-brand-soft",
+                              snapshot.isDraggingOver && "!bg-brand-soft",
                             )}
                           >
-                            <div
-                              className={cn(
-                                "chevron relative mb-2 py-2.5 pr-4",
-                                stageIndex === 0 ? "chevron-first pl-3" : "-ml-1 pl-5",
-                              )}
-                              style={{ backgroundColor: `color-mix(in srgb, ${stage.dotColor} 17%, rgb(var(--c-surface)))` }}
-                            >
+                            <div className="px-3.5 pb-2.5 pt-3.5">
                               <div className="flex items-baseline justify-between gap-2">
-                                <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
+                                <h3 className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
                                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stage.dotColor }} />
                                   <span className="truncate">{stage.label}</span>
                                 </h3>
                                 {stageId === "lost" && !focusedStage && (
-                                  <button type="button" onClick={() => setShowLost(false)} className="shrink-0 text-xs font-medium text-brand hover:underline">
+                                  <button type="button" onClick={() => setShowLost(false)} className="shrink-0 text-xs link">
                                     ย่อ
                                   </button>
                                 )}
@@ -924,8 +917,8 @@ export default function PipelineBoard({
                                   </span>
                                 )}
                               </div>
-                              <p className="truncate pl-4 text-xs tabular-nums text-ink-2">
-                                <span className="font-semibold text-ink">{formatCurrency(totalValue)}</span> · {stageDeals.length} ดีล
+                              <p className="mt-0.5 truncate pl-4 text-xs tabular-nums text-ink-3">
+                                <span className="text-ink-2">{formatCurrency(totalValue)}</span> · {stageDeals.length} ดีล
                               </p>
                             </div>
 
@@ -972,7 +965,7 @@ export default function PipelineBoard({
                                     <button
                                       type="button"
                                       onClick={() => onAddDeal?.()}
-                                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium text-brand hover:bg-brand-soft"
+                                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium text-brand-ink hover:bg-brand-soft"
                                     >
                                       <Plus size={13} /> เพิ่มดีล
                                     </button>
@@ -1006,7 +999,7 @@ export default function PipelineBoard({
             >
               <div className="flex items-center justify-between border-b border-line px-4 py-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: stage.dotColor }} />
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stage.dotColor }} />
                   <h3 className="text-sm font-semibold text-ink">
                     {stage.label}
                   </h3>
@@ -1071,7 +1064,7 @@ export default function PipelineBoard({
                         [stageId]: getStageLimit(stageId) + KANBAN_PAGE_SIZE,
                       }))
                     }
-                    className="w-full py-3 text-[13px] font-medium text-brand"
+                    className="w-full py-3 text-[13px] font-medium text-brand-ink"
                   >
                     แสดงเพิ่ม (อีก {stageDeals.length - getStageLimit(stageId)} ดีล)
                   </button>

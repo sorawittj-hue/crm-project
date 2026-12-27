@@ -63,7 +63,7 @@ function PickStep({ onPicked, onClose }) {
             {busy ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />} เลือกไฟล์
           </Button>
         ) : (
-          <label className={cn('inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-action px-4 text-sm font-medium text-white hover:bg-action-hover focus-within:outline focus-within:outline-2 focus-within:outline-brand', busy && 'pointer-events-none opacity-50')}>
+          <label className={cn('inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-on-brand hover:bg-brand-hover focus-within:outline focus-within:outline-2 focus-within:outline-brand-ink', busy && 'pointer-events-none opacity-50')}>
             {busy ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />} เลือกไฟล์
             <input
               type="file" accept=".xlsx" className="sr-only" disabled={busy}

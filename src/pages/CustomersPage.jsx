@@ -31,7 +31,7 @@ const GRADES = {
 
 function HealthBar({ customer, className }) {
   return (
-    <div className={cn('h-1.5 overflow-hidden rounded-full bg-sunken', className)}>
+    <div className={cn('h-1 overflow-hidden rounded-full bg-ink/[0.08]', className)}>
       <div className={cn('h-full rounded-full', healthOf(customer).bar)} style={{ width: `${Math.max(0, Math.min(100, customer.health?.score || 0))}%` }} />
     </div>
   );
@@ -41,13 +41,13 @@ function CustomerCard({ customer, onOpen }) {
   const health = healthOf(customer);
   const upgrade = suggestTierUpgrade(customer.dealStats?.wonValue || 0, customer.tier);
   return (
-    <button type="button" onClick={() => onOpen(customer)} className="card block w-full min-w-0 p-4 text-left transition-shadow hover:shadow-lift">
+    <button type="button" onClick={() => onOpen(customer)} className="card block w-full min-w-0 p-4 text-left max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:px-0 transition-shadow hover:shadow-lift">
       <span className="flex items-start gap-3">
         <CompanyTile name={customer.company || customer.name} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-3">
             <span className="truncate text-[15px] font-medium text-ink">{customer.company || customer.name}</span>
-            <span className="shrink-0 text-[15px] font-semibold tabular-nums text-ink">{formatCurrency(lifetimeValue(customer))}</span>
+            <span className="shrink-0 text-[15px] font-medium tabular-nums text-ink">{formatCurrency(lifetimeValue(customer))}</span>
           </span>
           <span className="mt-0.5 flex items-baseline justify-between gap-3 text-[13px] text-ink-3">
             <span className="truncate">{customer.company && customer.name !== customer.company ? customer.name : customer.industry || customer.tier}</span>
@@ -67,8 +67,8 @@ function CustomerCard({ customer, onOpen }) {
 function CustomerRow({ customer, onOpen, onSelect, isSelected }) {
   const health = healthOf(customer);
   return (
-    <tr className={cn('cursor-pointer transition-colors', isSelected ? 'bg-brand-soft' : 'hover:bg-sunken/60')} onClick={() => onOpen(customer)}>
-      <td className="w-10 py-3 pl-5" onClick={(e) => e.stopPropagation()}>
+    <tr className={cn('cursor-pointer transition-colors', isSelected ? 'bg-tint' : 'hover:bg-sunken/70')} onClick={() => onOpen(customer)}>
+      <td className="w-10 py-3" onClick={(e) => e.stopPropagation()}>
         <input type="checkbox" aria-label={`เลือก ${customer.name}`} checked={isSelected} onChange={() => onSelect(customer.id)} className="block h-4 w-4" />
       </td>
       <td className="max-w-[320px] px-3 py-2.5">
@@ -94,7 +94,7 @@ function CustomerRow({ customer, onOpen, onSelect, isSelected }) {
         {customer.dealStats.total}
         {customer.dealStats.won > 0 && <span className="text-ink-3"> (ปิดได้ {customer.dealStats.won})</span>}
       </td>
-      <td className="py-2 pl-3 pr-4 text-right" onClick={(e) => e.stopPropagation()}>
+      <td className="py-2 pl-3 text-right" onClick={(e) => e.stopPropagation()}>
         <span className="inline-flex">
           {customer.phone && <a href={`tel:${customer.phone}`} aria-label={`โทรหา ${customer.name}`} title={customer.phone} className="icon-btn"><Phone size={16} /></a>}
           {customer.email && <a href={`mailto:${customer.email}`} aria-label={`ส่งอีเมลถึง ${customer.name}`} title={customer.email} className="icon-btn"><Mail size={16} /></a>}
@@ -212,7 +212,7 @@ export default function CustomersPage() {
 
   return (
     <>
-      <div className="space-y-4">
+      <div className="space-y-5">
         <PageHeader
           title="ลูกค้า"
           className="mb-0"
@@ -290,15 +290,15 @@ export default function CustomersPage() {
 
         {filteredCustomers.length > 0 && (
           <>
-            <div className={cn('grid gap-2 md:grid-cols-2 md:gap-3 xl:grid-cols-3', viewMode === 'list' && 'md:hidden')}>
+            <div className={cn('grid md:grid-cols-2 md:gap-3 xl:grid-cols-3', viewMode === 'list' && 'md:hidden')}>
               {filteredCustomers.map((customer) => <CustomerCard key={customer.id} customer={customer} onOpen={openCustomer} />)}
             </div>
             {viewMode === 'list' && (
-              <div className="card hidden overflow-x-auto md:block">
+              <div className="table-open hidden md:block">
                 <table className="text-sm">
                   <thead>
                     <tr className="border-b border-line">
-                      <th className="w-10 py-3 pl-5">
+                      <th className="w-10 py-3">
                         <input
                           type="checkbox"
                           aria-label="เลือกลูกค้าทั้งหมด"
@@ -312,7 +312,7 @@ export default function CustomersPage() {
                       <th className="px-3 py-3">ความสัมพันธ์</th>
                       <th className="px-3 py-3 !text-right">มูลค่ารวม</th>
                       <th className="px-3 py-3 !text-right">ดีล</th>
-                      <th className="py-3 pl-3 pr-4" aria-label="ติดต่อ" />
+                      <th className="py-3 pl-3" aria-label="ติดต่อ" />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">

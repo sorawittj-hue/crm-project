@@ -35,7 +35,7 @@ const CLOSE_DATES = [
   { days: 30, label: '30 วัน' },
 ];
 
-const toneText = { bad: 'text-bad', warn: 'text-warn', brand: 'text-brand' };
+const toneText = { bad: 'text-bad', warn: 'text-warn', brand: 'text-brand-ink' };
 
 const Choice = ({ active, ...props }) => (
   <button
@@ -76,7 +76,7 @@ function FollowUpForm({ item, busy, onSave, onCancel }) {
   const [date, setDate] = useState(() => toISODate(addDays(new Date(), 3)));
   return (
     <form
-      className="space-y-3 border-t border-line bg-canvas px-4 py-4"
+      className="mb-4 space-y-3 rounded-2xl bg-sunken p-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSave(item, { channel, note: note.trim(), date });
@@ -108,7 +108,7 @@ function RescheduleForm({ item, busy, onSave, onCancel }) {
   const [date, setDate] = useState(() => toISODate(addDays(new Date(), 14)));
   return (
     <form
-      className="space-y-3 border-t border-line bg-canvas px-4 py-4"
+      className="mb-4 space-y-3 rounded-2xl bg-sunken p-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSave(item, date);
@@ -134,23 +134,23 @@ function QueueRow({ item, first, mode, busy, onMode, onOpen, onFollowUp, onResch
 
   return (
     <li>
-      <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4', first ? 'py-4' : 'py-3')}>
+      <div className={'flex flex-wrap items-center gap-x-4 gap-y-2.5 py-4'}>
         <button type="button" onClick={() => (deal ? onOpen(deal) : onTaskDone(item))} disabled={!deal} className="group flex min-w-0 flex-1 basis-60 items-start gap-3 text-left">
           <CompanyTile name={title} className="mt-0.5" />
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline gap-2">
-              <span className={cn('truncate font-medium text-ink group-enabled:group-hover:text-brand', first ? 'text-base' : 'text-sm')}>{title}</span>
+              <span className="truncate text-[15px] font-medium text-ink group-enabled:group-hover:underline">{title}</span>
               {deal && <span className="shrink-0 text-sm tabular-nums text-ink-2">{formatCurrency(deal.value)}</span>}
             </span>
             <span className="block truncate text-[13px] text-ink-3">{detail}</span>
-            <span className={cn('block truncate text-[13px] font-medium', toneText[reason.tone])}>
+            <span className={cn('mt-0.5 block truncate text-[13px]', toneText[reason.tone])}>
               {reason.text}
               {task && deal && <span className="font-normal text-ink-2"> · {task.title}</span>}
             </span>
           </span>
         </button>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5 [&_.icon-btn:not(:hover)]:text-ink-3">
           {deal ? (
             <>
               {phone && (
@@ -276,8 +276,8 @@ export default function WorkQueue({ items, doneToday }) {
   const total = items.length + doneToday;
 
   return (
-    <section className="card overflow-hidden" aria-labelledby="queue-title">
-      <header className="px-4 pb-3 pt-4">
+    <section aria-labelledby="queue-title">
+      <header className="pb-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 id="queue-title" className="text-lg font-semibold text-ink">
             {items.length ? `ต้องตาม ${items.length.toLocaleString('th-TH')} รายการ` : 'คิววันนี้ว่างแล้ว'}
@@ -285,9 +285,9 @@ export default function WorkQueue({ items, doneToday }) {
           <p className="text-[13px] text-ink-3">ทำไปแล้ววันนี้ <span className="font-medium tabular-nums text-ink">{doneToday}</span></p>
         </div>
         {items.length > 0 && <p className="text-[13px] text-ink-3">นัดหมายมาก่อน ที่เหลือเรียงตามมูลค่า × โอกาสปิด</p>}
-        {total > 0 && (
-          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-sunken">
-            <div className="h-full rounded-full bg-good-fill transition-[width] duration-500" style={{ width: `${(doneToday / total) * 100}%` }} />
+        {doneToday > 0 && (
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-sunken">
+            <div className="h-full rounded-full bg-chart transition-[width] duration-500" style={{ width: `${(doneToday / total) * 100}%` }} />
           </div>
         )}
       </header>
@@ -319,7 +319,7 @@ export default function WorkQueue({ items, doneToday }) {
               />
             ))}
           </ul>
-          {(items.length > limit || overdueCount > 5) && <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2.5">
+          {(items.length > limit || overdueCount > 5) && <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line py-2.5">
             {items.length > limit && (
               <Button variant="ghost" size="sm" className="-ml-3" onClick={() => setLimit((v) => v + PAGE * 2)}>
                 แสดงเพิ่ม (เหลืออีก {items.length - limit})

@@ -65,7 +65,7 @@ function DialogContent({ className = '', children, showCloseButton = true, ...pr
         <motion.div
           {...overlayMotion}
           aria-hidden="true"
-          className="fixed inset-0 z-[100] bg-black/45"
+          className="fixed inset-0 z-[100] bg-black/20"
         />
       </DialogPrimitive.Overlay>
 

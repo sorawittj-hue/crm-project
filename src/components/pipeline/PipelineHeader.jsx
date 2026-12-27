@@ -1,18 +1,19 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatCurrency } from '../../lib/formatters';
-import ProgressRing from '../ui/ProgressRing';
+import PaceLine from '../ui/PaceLine';
 
-const Stat = ({ label, value, note }) => (
+const Stat = ({ label, value, note, children }) => (
   <div className="min-w-0">
-    <dt className="truncate text-xs text-white/70">{label}</dt>
-    <dd className="truncate text-lg font-semibold leading-snug tabular-nums">
-      {value}
-      {note && <span className="ml-1.5 text-xs font-normal text-white/70">{note}</span>}
+    <dt className="truncate text-xs text-ink-3">{label}</dt>
+    <dd className="mt-0.5 text-ink">
+      <span className="block truncate">
+        <span className="number-display text-[22px]">{value}</span>
+        {note && <span className="ml-2 text-xs tabular-nums text-ink-3">{note}</span>}
+      </span>
+      {children}
     </dd>
   </div>
 );
-
-const NAV = 'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-white';
 
 /** One line of context above the board: which month, how it is going, what is open. */
 export default function PipelineHeader({
@@ -36,30 +37,27 @@ export default function PipelineHeader({
   const step = (months) => goTo(new Date(selectedYear, selectedMonth + months, 1));
 
   return (
-    <section className="hero flex flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 md:px-5" aria-label="สรุปประจำเดือน">
-      <div className="flex items-center gap-0.5 max-md:w-full">
-        <button type="button" onClick={() => step(-1)} aria-label="เดือนก่อน" className={`${NAV} -ml-2`}><ChevronLeft size={18} /></button>
-        <span className="min-w-[118px] text-center text-[15px] font-semibold max-md:flex-1">
+    <section className="flex flex-wrap items-start gap-x-12 gap-y-4 pb-1" aria-label="สรุปประจำเดือน">
+      <div className="flex items-center gap-0.5 self-center max-lg:w-full">
+        <button type="button" onClick={() => step(-1)} aria-label="เดือนก่อน" className="icon-btn -ml-2"><ChevronLeft size={18} /></button>
+        <span className="min-w-[118px] text-center text-[15px] font-medium text-ink max-md:flex-1">
           {new Date(selectedYear, selectedMonth, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}
         </span>
-        <button type="button" onClick={() => step(1)} aria-label="เดือนถัดไป" className={NAV}><ChevronRight size={18} /></button>
+        <button type="button" onClick={() => step(1)} aria-label="เดือนถัดไป" className="icon-btn"><ChevronRight size={18} /></button>
         {!isCurrent && (
-          <button type="button" onClick={() => goTo(today)} className="rounded-md bg-white/15 px-2.5 py-1 text-[13px] font-medium transition-colors hover:bg-white/25 focus-visible:outline-white">เดือนนี้</button>
+          <button type="button" onClick={() => goTo(today)} className="rounded-md bg-brand-soft px-2.5 py-1 text-[13px] font-medium text-brand-ink hover:bg-brand">เดือนนี้</button>
         )}
       </div>
 
-      <dl className="grid flex-1 grid-cols-2 items-center gap-x-6 gap-y-3 max-md:w-full max-md:flex-none sm:grid-cols-4">
-        <Stat label={`ปิดได้ ${monthlyCount} ดีล`} value={formatCurrency(monthlyTotal)} note={change === null ? null : `${change > 0 ? '+' : ''}${change}% จากเดือนก่อน`} />
-        <div className="flex min-w-0 items-center gap-3">
-          <ProgressRing percent={progress} size={48} stroke={5} />
-          <div className="min-w-0">
-            <dt className="truncate text-xs text-white/70">{fileMonth ? 'ยอดจากไฟล์' : 'เทียบเป้า'}</dt>
-            <dd className="truncate text-lg font-semibold leading-snug tabular-nums">
-              {formatCurrency(fileMonth?.amount ?? target)}
-              {fileMonth && <span className="ml-1.5 text-xs font-normal text-white/70 max-sm:hidden">เป้า {formatCurrency(target)}</span>}
-            </dd>
-          </div>
-        </div>
+      <dl className="grid flex-1 grid-cols-2 gap-x-8 gap-y-4 max-lg:w-full max-lg:flex-none sm:grid-cols-4">
+        <Stat label={`ปิดได้ ${monthlyCount} ดีล`} value={formatCurrency(monthlyTotal)} note={change === null ? null : <span title="เทียบเดือนก่อน">{change > 0 && '+'}{change}%<span className="max-xl:hidden"> จากเดือนก่อน</span></span>} />
+        <Stat
+          label={fileMonth ? `ยอดจากไฟล์ เป้า ${formatCurrency(target)}` : `เทียบเป้า ${target > 0 ? formatCurrency(target) : ''}`}
+          value={fileMonth ? formatCurrency(fileMonth.amount) : target > 0 ? `${progress}%` : 'ยังไม่ตั้ง'}
+          note={fileMonth && target > 0 ? `${progress}%` : null}
+        >
+          {target > 0 && <PaceLine percent={progress} pace={isCurrent ? (today.getDate() / new Date(selectedYear, selectedMonth + 1, 0).getDate()) * 100 : null} className="mt-2 h-1 max-w-44" />}
+        </Stat>
         <Stat label="ยังเปิดอยู่ทั้งหมด" value={formatCurrency(openValue)} note={`${open.length} ดีล`} />
         <Stat label="คิดตามโอกาสปิด" value={formatCurrency(weightedPipelineValue)} />
       </dl>

@@ -12,7 +12,7 @@ const icons = {
   info:    Info,
 };
 
-const tones = { success: 'text-good', error: 'text-bad', warning: 'text-warn', info: 'text-brand' };
+const tones = { success: 'text-good', error: 'text-bad', warning: 'text-warn', info: 'text-brand-ink' };
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
@@ -65,7 +65,7 @@ export function ToastProvider({ children }) {
                 <Icon size={18} className={cn('mt-px shrink-0', tones[toast.type] || tones.info)} />
                 <p className="min-w-0 flex-1 break-words text-sm leading-relaxed text-ink">{toast.message}</p>
                 {toast.action && (
-                  <button type="button" onClick={() => { removeToast(toast.id); toast.action.onClick(); }} className="-my-0.5 shrink-0 rounded-md px-2 py-0.5 text-sm font-semibold text-brand hover:bg-brand-soft">
+                  <button type="button" onClick={() => { removeToast(toast.id); toast.action.onClick(); }} className="-my-0.5 shrink-0 rounded-md px-2 py-0.5 text-sm font-semibold text-brand-ink hover:bg-brand-soft">
                     {toast.action.label}
                   </button>
                 )}
