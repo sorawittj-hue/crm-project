@@ -22,7 +22,7 @@ const CHANNELS = [
     steps: ['ใน Telegram คุยกับ @BotFather แล้วพิมพ์ /newbot เพื่อรับ Bot Token', 'เปิดบอทที่สร้างแล้วกด Start', 'คุยกับ @userinfobot เพื่อดู Chat ID ของคุณ'],
   },
   {
-    id: 'webhook', name: 'Webhook (Zapier, Make)', icon: Webhook, color: 'rgb(var(--c-brand))', required: 'webhook_url',
+    id: 'webhook', name: 'Webhook (Zapier, Make)', icon: Webhook, color: 'rgb(var(--c-action))', required: 'webhook_url',
     fields: [['webhook_url', 'Webhook URL', 'url'], ['secret_key', 'Secret Key (ไม่บังคับ)', 'password']],
     steps: ['สร้าง Webhook trigger ใน Zapier หรือ Make แล้ววาง URL ที่ได้', 'ถ้าใส่ Secret Key ระบบจะแนบไปใน header ชื่อ X-Nova-Signature'],
   },

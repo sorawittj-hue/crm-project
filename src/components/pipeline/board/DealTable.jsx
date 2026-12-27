@@ -28,14 +28,14 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
 
   const sortBy = (column) => setSort((s) => ({ key: column.key, dir: s.key === column.key ? (s.dir === 'asc' ? 'desc' : 'asc') : column.first }));
 
-  if (!rows.length) return <p className="card px-6 py-14 text-center text-sm text-ink-3">ไม่มีดีลที่ตรงกับตัวกรอง</p>;
+  if (!rows.length) return <p className="px-6 py-14 text-center text-sm text-ink-3">ไม่มีดีลที่ตรงกับตัวกรอง</p>;
 
   return (
-    <div className="card overflow-x-auto">
+    <div className="table-open">
       <table className="text-sm">
         <thead>
           <tr className="border-b border-line">
-            <th className="w-10 py-2 pl-5">
+            <th className="w-10 py-2">
               <input type="checkbox" aria-label="เลือกดีลทั้งหมด" className="block h-4 w-4" checked={rows.every((d) => selectedIds.includes(d.id))} onChange={(e) => onSelect(e.target.checked ? rows.map((d) => d.id) : [])} />
             </th>
             {COLUMNS.map((column) => {
@@ -49,7 +49,7 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
                 </th>
               );
             })}
-            <th className="w-12 pr-4" aria-label="ร่างข้อความ" />
+            <th className="w-12" aria-label="ร่างข้อความ" />
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
@@ -58,11 +58,11 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
             const overdue = !closed && (deal.urgency === 'overdue' || deal.carriedOver);
             const checked = selectedIds.includes(deal.id);
             return (
-              <tr key={deal.id} onClick={() => onOpen(deal)} className={cn('cursor-pointer transition-colors', checked ? 'bg-brand-soft' : 'hover:bg-sunken/60')}>
-                <td className="py-1.5 pl-5" onClick={(e) => e.stopPropagation()}>
+              <tr key={deal.id} onClick={() => onOpen(deal)} className={cn('cursor-pointer transition-colors', checked ? 'bg-mint' : 'hover:bg-sunken/70')}>
+                <td className="py-1.5" onClick={(e) => e.stopPropagation()}>
                   <input type="checkbox" aria-label={`เลือก ${deal.title}`} className="block h-4 w-4" checked={checked} onChange={() => onSelect(checked ? selectedIds.filter((id) => id !== deal.id) : [...selectedIds, deal.id])} />
                 </td>
-                <td className="max-w-[320px] px-3 py-2">
+                <td className="max-w-[320px] px-3 py-3">
                   <div className="flex items-center gap-3">
                     <CompanyTile name={deal.company || deal.title} />
                     <div className="min-w-0">
@@ -83,7 +83,7 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
                 <td className="px-3 py-1.5 text-right text-ink-2">{deal.probability ?? 0}%</td>
                 <td className={cn('whitespace-nowrap px-3 py-1.5', overdue ? 'text-bad' : 'text-ink-2')}>{closeDate(deal) ? formatThaiDate(closeDate(deal)) : 'ยังไม่ตั้ง'}</td>
                 <td className={cn('whitespace-nowrap px-3 py-1.5 text-right', !closed && deal.agingDays > 7 ? 'text-warn' : 'text-ink-3')}>{closed ? '' : deal.agingDays ? `${deal.agingDays} วัน` : 'วันนี้'}</td>
-                <td className="pr-4 text-right" onClick={(e) => e.stopPropagation()}>
+                <td className="text-right" onClick={(e) => e.stopPropagation()}>
                   {!closed && <button type="button" className="icon-btn" aria-label={`ร่างข้อความติดตาม ${deal.title}`} title="ร่างข้อความติดตามด้วย AI" onClick={() => onDraft(deal)}><Sparkles size={15} /></button>}
                 </td>
               </tr>

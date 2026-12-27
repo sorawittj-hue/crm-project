@@ -1,9 +1,9 @@
 import { cn } from '../../lib/utils';
 
-/** One settings card: what it is, an optional action on the right, then the content. */
+/** One settings block: what it is, an optional action on the right, then the content. */
 export function Section({ title, note, action, children }) {
   return (
-    <section className="card p-5 md:p-6">
+    <section className="border-t border-line pt-8 first:border-t-0 first:pt-0 [&:not(:first-child)]:!mt-10">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[17px] font-semibold text-ink">{title}</h2>
@@ -16,12 +16,12 @@ export function Section({ title, note, action, children }) {
   );
 }
 
-export const Rows = ({ children }) => <ul className="divide-y divide-line border-y border-line">{children}</ul>;
+export const Rows = ({ children }) => <ul className="divide-y divide-line border-t border-line">{children}</ul>;
 
 /** Label on the left, value or control on the right. */
 export function Row({ label, note, children, className }) {
   return (
-    <li className={cn('flex items-center justify-between gap-4 py-3', className)}>
+    <li className={cn('flex items-center justify-between gap-4 py-3.5', className)}>
       <div className="min-w-0">
         <p className="text-sm text-ink">{label}</p>
         {note && <p className="mt-0.5 text-[13px] text-ink-3">{note}</p>}

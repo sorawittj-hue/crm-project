@@ -60,7 +60,7 @@ function WhatIf({ report, target }) {
 export default function SegmentsTab({ report, target }) {
   const byGrade = report.byGrade.map((g) => ({ ...g, name: `เกรด ${g.name}` }));
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
+    <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
       <Segment title="ตามอุตสาหกรรม" groups={report.byIndustry} />
       <WhatIf report={report} target={target} />
       <Segment title="ตามเกรดลูกค้า" groups={byGrade} />

@@ -5,14 +5,14 @@ import { formatCurrency, formatFullCurrency } from '../../lib/formatters';
 import { cn } from '../../lib/utils';
 import { calendarDaysBetween, workingDaysLeft } from '../../utils/workQueue';
 import { Button } from '../ui/Button';
-import ProgressRing from '../ui/ProgressRing';
+import PaceLine from '../ui/PaceLine';
 
 const OPEN_STAGES = ['lead', 'contact', 'proposal', 'negotiation'];
 const stageColor = (stage) => `rgb(var(--c-stage-${stage}))`;
 
 const Panel = ({ title, aside, children, className }) => (
-  <section className={cn('card p-4', className)}>
-    <header className="mb-3 flex items-baseline justify-between gap-3">
+  <section className={cn('section', className)}>
+    <header className="mb-4 flex items-baseline justify-between gap-3">
       <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
       {aside && <span className="text-[13px] tabular-nums text-ink-3">{aside}</span>}
     </header>
@@ -38,33 +38,31 @@ export function TargetPanel({ target, won, expected, now, mine, fromFile }) {
   const daysLeft = workingDaysLeft(now);
 
   return (
-    <section className="hero p-5">
-      <header className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">{now.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}</h2>
-        <span className="text-[13px] tabular-nums text-white/70">เป้า {formatCurrency(target)}</span>
+    <section className="hero p-6">
+      <header className="flex items-baseline justify-between gap-3 text-[13px] text-ink-2">
+        <h2>{remaining ? 'ขาดอีก' : fromFile ? 'ถึงเป้าแล้ว ขายได้' : 'ถึงเป้าแล้ว ปิดได้'}</h2>
+        <span>{now.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}</span>
       </header>
-      <div className="mt-4 flex items-center gap-4">
-        <ProgressRing percent={percent} size={84} stroke={8} />
-        <div className="min-w-0">
-          <p className="text-[13px] text-white/70">{remaining ? 'ขาดอีก' : fromFile ? 'ถึงเป้าแล้ว ขายได้' : 'ถึงเป้าแล้ว ปิดได้'}</p>
-          <p className="number-display text-[34px]">{formatCurrency(remaining || won)}</p>
-        </div>
-      </div>
-      <p className="mt-3 text-[13px] text-white/70">เดือนนี้ผ่านไปแล้ว {Math.round(timePercent)}% เหลือ {daysLeft} วันทำการ</p>
-      <dl className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-[13px]">
+      <p className="number-display mt-1 text-[44px] text-ink">{formatCurrency(remaining || won)}</p>
+      <PaceLine percent={percent} pace={timePercent} className="mt-5" />
+      <p className="mt-3 flex justify-between gap-3 text-[13px] text-ink-2">
+        <span><span className="font-medium tabular-nums text-brand">{percent}%</span> ของเป้า {formatCurrency(target)}</span>
+        <span>เหลือ {daysLeft} วันทำการ</span>
+      </p>
+      <dl className="mt-5 space-y-2 border-t border-ink/[0.08] pt-4 text-[13px]">
         <div className="flex justify-between gap-3">
-          <dt className="text-white/75">{fromFile ? 'ยอดจริงจากไฟล์' : 'ปิดได้แล้ว'}</dt>
-          <dd className="font-semibold tabular-nums">{formatFullCurrency(won)}</dd>
+          <dt className="text-ink-2">{fromFile ? 'ยอดจริงจากไฟล์' : 'ปิดได้แล้ว'}</dt>
+          <dd className="font-medium tabular-nums text-ink">{formatFullCurrency(won)}</dd>
         </div>
         {remaining > 0 && (
           <div className="flex justify-between gap-3">
-            <dt className="text-white/75">ต้องปิดต่อวันทำการ</dt>
-            <dd className="font-semibold tabular-nums">{daysLeft ? formatCurrency(remaining / daysLeft) : '—'}</dd>
+            <dt className="text-ink-2">ต้องปิดต่อวันทำการ</dt>
+            <dd className="font-medium tabular-nums text-ink">{daysLeft ? formatCurrency(remaining / daysLeft) : '—'}</dd>
           </div>
         )}
         <div className="flex justify-between gap-3">
-          <dt className="text-white/75" title="ยอดตอนนี้ รวมกับดีลที่มีกำหนดปิดเดือนนี้คูณโอกาสปิด">คาดว่าจบเดือนที่</dt>
-          <dd className="font-semibold tabular-nums">{formatCurrency(expected)}</dd>
+          <dt className="text-ink-2" title="ยอดตอนนี้ รวมกับดีลที่มีกำหนดปิดเดือนนี้คูณโอกาสปิด">คาดว่าจบเดือนที่</dt>
+          <dd className="font-medium tabular-nums text-ink">{formatCurrency(expected)}</dd>
         </div>
       </dl>
     </section>
@@ -84,12 +82,12 @@ export function AgendaPanel({ groups, now, onAddTask }) {
     setPendingOpenDeal(deal);
     navigate('/pipeline');
   };
-  const rowClass = 'flex w-full items-baseline gap-3 rounded-md py-1 text-left text-[13px] enabled:hover:text-brand';
+  const rowClass = 'flex w-full items-baseline gap-3 rounded-md py-1.5 text-left text-[13px] enabled:hover:text-brand';
 
   return (
     <Panel title="7 วันข้างหน้า" aside={<button type="button" onClick={onAddTask} className="font-medium text-brand hover:underline">เพิ่มนัด</button>}>
       {groups.length === 0 && <p className="text-sm text-ink-3">ยังไม่มีนัดหรือดีลที่ครบกำหนดในสัปดาห์นี้</p>}
-      <div className="max-h-80 space-y-3 overflow-y-auto">
+      <div className="max-h-80 space-y-4 overflow-y-auto">
         {groups.map((g) => (
           <div key={g.date.toISOString()}>
             <h3 className="text-xs text-ink-3">{dayLabel(g.date, now)}</h3>
@@ -126,23 +124,23 @@ export function PipelinePanel({ deals }) {
 
   return (
     <Panel title="มูลค่าที่ยังเปิดอยู่" aside={formatCurrency(total)}>
-      <div className="flex h-7 gap-0.5" aria-hidden="true">
-        {total === 0 && <div className="flex-1 rounded bg-sunken" />}
+      <div className="flex h-2 gap-0.5" aria-hidden="true">
+        {total === 0 && <div className="flex-1 rounded-full bg-sunken" />}
         {rows.filter((r) => r.value > 0).map((r) => (
-          <div key={r.stage} title={`${STAGE_LABELS[r.stage]} ${formatFullCurrency(r.value)}`} className="min-w-1 rounded" style={{ flexGrow: r.value / total, flexBasis: 0, background: stageColor(r.stage) }} />
+          <div key={r.stage} title={`${STAGE_LABELS[r.stage]} ${formatFullCurrency(r.value)}`} className="min-w-1 rounded-full" style={{ flexGrow: r.value / total, flexBasis: 0, background: stageColor(r.stage) }} />
         ))}
       </div>
-      <table className="mt-3 text-[13px]">
+      <table className="mt-4 text-sm">
         <thead className="sr-only"><tr><th>ขั้นตอน</th><th>จำนวนดีล</th><th>มูลค่า</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.stage} className="cursor-pointer hover:bg-sunken" onClick={() => navigate('/pipeline')}>
-              <td className="rounded-l-md py-1.5 pl-1 text-ink">
-                <span className="mr-2.5 inline-block h-2.5 w-2.5 rounded-sm" style={{ background: stageColor(r.stage) }} />
+              <td className="rounded-l-lg py-2.5 pl-1 text-ink">
+                <span className="mr-3 inline-block h-2 w-2 rounded-full" style={{ background: stageColor(r.stage) }} />
                 {STAGE_LABELS[r.stage]}
               </td>
-              <td className="py-1.5 text-right text-ink-3">{r.count} ดีล</td>
-              <td className="rounded-r-md py-1.5 pr-1 text-right font-medium text-ink">{formatCurrency(r.value)}</td>
+              <td className="py-2.5 text-right text-[13px] text-ink-3">{r.count} ดีล</td>
+              <td className="rounded-r-lg py-2.5 pr-1 text-right font-medium text-ink">{formatCurrency(r.value)}</td>
             </tr>
           ))}
         </tbody>
@@ -156,12 +154,12 @@ export function RevenuePanel({ months, target }) {
   const max = Math.max(target || 0, ...months.map((m) => m.actual), 1) * 1.12;
   return (
     <Panel title="ยอดขาย 6 เดือน" aside={target > 0 ? `เส้นประคือเป้า ${formatCurrency(target)}` : null}>
-      <div className="relative h-40 border-b border-line-strong">
-        {target > 0 && <div className="absolute inset-x-0 border-t-[1.5px] border-dashed border-ink-3" style={{ bottom: `${(target / max) * 100}%` }} />}
+      <div className="relative h-44 border-b border-line">
+        {target > 0 && <div className="absolute inset-x-0 border-t border-dashed border-ink-3" style={{ bottom: `${(target / max) * 100}%` }} />}
         <div className="flex h-full items-end">
           {months.map((m, i) => (
             <div key={`${m.year}-${m.month}`} className="group flex h-full flex-1 flex-col items-center justify-end" title={`${m.name} ${m.year + 543}: ${formatFullCurrency(m.actual)}`}>
-              <span className="relative bg-surface px-1 text-xs tabular-nums text-ink-2">{m.actual > 0 ? formatCurrency(m.actual) : '0'}</span>
+              <span className="relative bg-canvas px-1 text-xs tabular-nums text-ink-2">{m.actual > 0 ? formatCurrency(m.actual) : '0'}</span>
               <span
                 className={cn('relative mt-1 w-6 rounded-t group-hover:opacity-80', i === months.length - 1 ? 'bg-brand' : 'bg-chart-mid')}
                 style={{ height: `${(m.actual / max) * 100}%`, minHeight: m.actual > 0 ? 3 : 0 }}

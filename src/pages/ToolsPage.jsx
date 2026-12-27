@@ -28,26 +28,26 @@ export default function ToolsPage() {
   const open = (key) => setParams({ tool: key }, { replace: true });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader title="เครื่องมือ" className="mb-0" />
       <select aria-label="เลือกเครื่องมือ" value={tool.key} onChange={(e) => open(e.target.value)} className="field h-11 lg:hidden">
         {TOOLS.map((t) => <option key={t.key} value={t.key}>{t.title}</option>)}
       </select>
-      <div className="items-start gap-6 lg:grid lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav aria-label="เครื่องมือ" className="hidden space-y-0.5 lg:block">
+      <div className="items-start gap-14 lg:grid lg:grid-cols-[208px_minmax(0,1fr)]">
+        <nav aria-label="เครื่องมือ" className="hidden space-y-0.5 lg:-ml-3 lg:block">
           {TOOLS.map(({ key, icon: Icon, title }) => (
             <button
               key={key}
               type="button"
               onClick={() => open(key)}
               aria-current={tool.key === key ? 'page' : undefined}
-              className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors', tool.key === key ? 'bg-brand-soft font-medium text-brand' : 'text-ink-2 hover:bg-sunken hover:text-ink')}
+              className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors', tool.key === key ? 'bg-sunken font-medium text-ink [&>svg]:text-brand' : 'text-ink-2 hover:text-ink [&>svg]:text-ink-3')}
             >
               <Icon size={17} className="shrink-0" /> {title}
             </button>
           ))}
         </nav>
-        <section className="card min-w-0 p-5 md:p-6">
+        <section className="min-w-0 lg:pt-1">
           <h2 className="text-[17px] font-semibold text-ink">{tool.title}</h2>
           <p className="mb-6 mt-0.5 text-[13px] text-ink-3">{tool.hint}</p>
           <div key={tool.key}>{tool.render()}</div>

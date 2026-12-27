@@ -159,13 +159,13 @@ export default function PipelinePage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="ดีล"
         className="mb-0"
         rightContent={
-          <div className="flex flex-wrap items-center gap-2 max-md:w-full">
-            <div className="relative min-w-0 flex-1 basis-40 md:w-60">
+          <div className="flex flex-wrap items-center gap-2 max-md:w-full md:flex-nowrap">
+            <div className="relative min-w-0 flex-1 basis-40 md:w-44 lg:w-60">
               <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" size={15} />
               <input
                 aria-label="กรองดีลในหน้านี้"

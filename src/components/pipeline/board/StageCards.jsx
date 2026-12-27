@@ -2,7 +2,7 @@ import { forwardRef, memo, useMemo } from "react";
 import { Draggable } from "@hello-pangea/dnd";
 import { ArrowRight, Sparkles, Star } from "lucide-react";
 import CompanyTile from "../../ui/CompanyTile";
-import { STAGE_COLORS, STAGE_LABELS } from "../../../lib/constants";
+import { STAGE_LABELS } from "../../../lib/constants";
 import { formatFullCurrency as formatCurrency } from "../../../lib/formatters";
 import { cn } from "../../../lib/utils";
 import ActivityButton from "./ActivityButton";
@@ -137,18 +137,18 @@ const DealCard = memo(
           {...dragHandleProps}
           onClick={openDeal}
           className={cn(
-            "group relative select-none overflow-hidden rounded-xl border bg-surface px-3 pb-2.5 pt-3 transition-shadow cursor-grab active:cursor-grabbing",
+            "group relative select-none rounded-xl border bg-surface px-3 pb-2.5 pt-3 transition-shadow cursor-grab active:cursor-grabbing",
             isDragging
               ? "border-brand shadow-drag"
               : isSelected || isPinned
-                ? "border-brand shadow-card"
-                : "border-line/70 shadow-card hover:shadow-lift",
+                ? "border-brand"
+                : "border-line hover:shadow-lift",
           )}
         >
           <div className="flex items-start gap-2.5">
             <CompanyTile name={name} size="sm" className="mt-0.5" />
             <div className="min-w-0 flex-1">
-              <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-ink">
+              <h4 className="line-clamp-2 text-sm font-medium leading-snug text-ink">
                 {isPinned && <Star size={12} fill="currentColor" className="-mt-0.5 mr-1 inline text-brand" aria-hidden="true" />}
                 {name}
               </h4>
@@ -184,11 +184,11 @@ const DealCard = memo(
 
           <div className="mt-1.5 flex min-h-6 items-center gap-2">
             {owner && (
-              <span title={owner.name} className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-panel text-[10px] font-semibold text-white">
+              <span title={owner.name} className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sunken text-[10px] font-medium text-ink-2">
                 {companyInitials(owner.name)}
               </span>
             )}
-            <strong className="text-sm font-semibold tabular-nums text-ink">
+            <strong className="text-sm font-medium tabular-nums text-ink">
               {formatCurrency(deal.value)}
             </strong>
             {!isClosed && <span className="text-xs tabular-nums text-ink-3 group-hover:invisible" title="โอกาสปิด">{prob}%</span>}
@@ -197,10 +197,6 @@ const DealCard = memo(
               <ActivityButton deal={deal} pending={pending} onUpdate={onUpdateDeal} />
             )}
           </div>
-
-          {!isClosed && (
-            <span aria-hidden="true" className="absolute bottom-0 left-0 h-[3px] rounded-r-full" style={{ width: `${prob}%`, backgroundColor: STAGE_COLORS[deal.stage] }} />
-          )}
 
           {/* Kept off the name, so a click there always opens the deal. Shown on hover or keyboard focus. On touch, a tap opens the deal, which has the same actions. */}
           <div

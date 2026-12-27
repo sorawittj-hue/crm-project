@@ -17,7 +17,7 @@ export default function FunnelTab({ report }) {
   const deals = (n) => `${n} ดีล`;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-10">
       <Panel
         title="ดีลไปถึงขั้นไหน"
         note={
@@ -63,7 +63,7 @@ export default function FunnelTab({ report }) {
         )}
       </Panel>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
         <Panel title="ปิดได้เพราะอะไร" note={deals(report.won.length)}>
           {report.wonReasons.length ? <BarList rows={reasonRows(report.wonReasons, (r) => r || 'ไม่ได้ระบุเหตุผล')} format={deals} /> : <Empty>ยังไม่มีดีลที่ปิดได้ในช่วงนี้</Empty>}
         </Panel>

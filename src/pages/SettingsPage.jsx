@@ -32,7 +32,7 @@ const GROUPS = [
     items: [
       { id: 'targets', label: 'เป้าทีม', icon: Target, render: () => <TargetsSection /> },
       { id: 'team', label: 'ทีมงาน', icon: Users, render: () => <TeamSection /> },
-      { id: 'pipeline', label: 'ขั้นตอนดีล', icon: ListTree, render: () => <div className="space-y-4"><PipelineSection /><CustomFieldsSection /></div> },
+      { id: 'pipeline', label: 'ขั้นตอนดีล', icon: ListTree, render: () => <div className="space-y-6"><PipelineSection /><CustomFieldsSection /></div> },
       { id: 'company', label: 'บริษัท ใบเสนอราคา AI', icon: Building2, render: () => <CompanySection /> },
     ],
   },
@@ -70,9 +70,9 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader title="ตั้งค่า" className="mb-0" />
-      <div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
+      <div className="flex flex-col gap-6 lg:flex-row lg:gap-14">
         <div className="shrink-0 lg:w-52">
           <select aria-label="หัวข้อการตั้งค่า" value={active.id} onChange={(e) => open(e.target.value)} className="field h-11 lg:hidden">
             {groups.map((group) => (
@@ -81,7 +81,7 @@ export default function SettingsPage() {
               </optgroup>
             ))}
           </select>
-          <nav className="sticky top-4 hidden space-y-5 lg:block" aria-label="หัวข้อการตั้งค่า">
+          <nav className="sticky top-4 hidden space-y-5 lg:-ml-3 lg:block" aria-label="หัวข้อการตั้งค่า">
             {groups.map((group) => (
               <div key={group.label}>
                 <p className="mb-1 px-3 text-xs text-ink-3">{group.label}</p>
@@ -91,7 +91,7 @@ export default function SettingsPage() {
                     type="button"
                     aria-current={active.id === id ? 'page' : undefined}
                     onClick={() => open(id)}
-                    className={cn('flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors', active.id === id ? 'bg-brand-soft font-medium text-brand' : 'text-ink-2 hover:bg-sunken hover:text-ink')}
+                    className={cn('flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors', active.id === id ? 'bg-sunken font-medium text-ink [&>svg]:text-brand' : 'text-ink-2 hover:text-ink [&>svg]:text-ink-3')}
                   >
                     <Icon size={16} /> {label}
                   </button>
@@ -100,7 +100,7 @@ export default function SettingsPage() {
             ))}
           </nav>
         </div>
-        <div key={active.id} className="min-w-0 max-w-3xl flex-1">{active.render()}</div>
+        <div key={active.id} className="min-w-0 max-w-3xl flex-1 lg:pt-1">{active.render()}</div>
       </div>
     </div>
   );

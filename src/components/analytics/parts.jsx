@@ -3,8 +3,8 @@ import { formatCurrency } from '../../lib/formatters';
 
 export function Panel({ title, note, aside, className, children }) {
   return (
-    <section className={cn('card p-5', className)}>
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <section className={cn('section', className)}>
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
           {note && <p className="mt-0.5 text-[13px] text-ink-3">{note}</p>}
@@ -26,7 +26,7 @@ export function Legend({ items }) {
       {items.map(({ label, color, dashed }) => (
         <li key={label} className="flex items-center gap-1.5">
           <span
-            className={cn(dashed ? 'w-4 border-t border-dashed border-ink' : 'h-2.5 w-2.5 rounded-sm')}
+            className={cn(dashed ? 'w-4 border-t border-dashed border-ink' : 'h-2 w-2 rounded-full')}
             style={dashed ? undefined : { backgroundColor: color }}
           />
           {label}
@@ -50,8 +50,8 @@ export function BarList({ rows, format = formatCurrency }) {
               <span className="font-medium text-ink">{format(row.value)}</span>
             </span>
           </div>
-          <div className="mt-1 h-2 rounded-r bg-sunken">
-            <div className="h-full rounded-r" style={{ width: `${(row.value / max) * 100}%`, backgroundColor: row.color || 'rgb(var(--c-stage-contact))' }} />
+          <div className="mt-1.5 h-1.5 rounded-full bg-sunken">
+            <div className="h-full rounded-full" style={{ width: `${(row.value / max) * 100}%`, backgroundColor: row.color || 'rgb(var(--c-brand))' }} />
           </div>
         </li>
       ))}

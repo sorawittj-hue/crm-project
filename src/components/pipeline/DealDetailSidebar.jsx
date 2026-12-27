@@ -98,7 +98,7 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
           </div>
         ) : (
           <div className={cn('mt-3', inline ? 'flex items-center gap-4' : 'space-y-3')}>
-            <div className="flex min-w-0 flex-1" role="group" aria-label="ขั้นตอนดีล">
+            <div className="grid min-w-0 flex-1 grid-cols-4 gap-1.5" role="group" aria-label="ขั้นตอนดีล">
               {OPEN_STAGES.map((id, i) => {
                 const current = deal.stage === id;
                 const reached = i <= OPEN_STAGES.indexOf(deal.stage);
@@ -110,10 +110,9 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
                     title={current ? 'ขั้นตอนตอนนี้' : `ย้ายไป ${STAGE_LABELS[id]}`}
                     onClick={() => !current && save({ stage: id })}
                     className={cn(
-                      'chevron h-8 min-w-0 flex-1 truncate px-3 text-xs transition-colors focus-visible:underline',
-                      i > 0 && '-ml-1.5',
-                      reached ? 'bg-good-fill text-white hover:brightness-110' : 'bg-sunken text-ink-2 hover:bg-line hover:text-ink',
-                      current && 'font-semibold',
+                      'truncate border-t-[3px] pt-1.5 text-left text-xs transition-colors',
+                      reached ? 'border-brand text-ink' : 'border-line text-ink-3 hover:border-line-strong hover:text-ink',
+                      current && 'font-medium text-brand',
                     )}
                   >
                     {STAGE_LABELS[id]}
@@ -123,7 +122,7 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
             </div>
             <div className={cn('grid grid-cols-2 gap-2', inline && 'w-52 shrink-0')}>
               <Button variant="emerald" size="sm" onClick={() => guard(() => onRequestCloseStage('won'))}>ปิดได้</Button>
-              <Button variant="destructive" size="sm" onClick={() => guard(() => onRequestCloseStage('lost'))}>ปิดไม่ได้</Button>
+              <Button variant="outline" size="sm" onClick={() => guard(() => onRequestCloseStage('lost'))}>ปิดไม่ได้</Button>
             </div>
           </div>
         )}
