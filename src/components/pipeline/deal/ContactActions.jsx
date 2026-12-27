@@ -21,7 +21,7 @@ export default function ContactActions({ deal, onEdit }) {
   if (!deal.contact_phone && !deal.contact_email) {
     return (
       <p className="text-[13px] text-ink-3">
-        ยังไม่มีเบอร์หรืออีเมลลูกค้า <button type="button" onClick={onEdit} className="font-medium text-brand hover:underline">เพิ่มข้อมูลติดต่อ</button>
+        ยังไม่มีเบอร์หรืออีเมลลูกค้า <button type="button" onClick={onEdit} className="link">เพิ่มข้อมูลติดต่อ</button>
       </p>
     );
   }

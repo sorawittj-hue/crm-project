@@ -51,7 +51,7 @@ export function BarList({ rows, format = formatCurrency }) {
             </span>
           </div>
           <div className="mt-1.5 h-1.5 rounded-full bg-sunken">
-            <div className="h-full rounded-full" style={{ width: `${(row.value / max) * 100}%`, backgroundColor: row.color || 'rgb(var(--c-brand))' }} />
+            <div className="h-full rounded-full" style={{ width: `${(row.value / max) * 100}%`, backgroundColor: row.color || 'rgb(var(--c-chart))' }} />
           </div>
         </li>
       ))}

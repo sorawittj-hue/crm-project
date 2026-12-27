@@ -72,7 +72,7 @@ export default function NextStep({ deal, activities, onUpdate, canUseAi, onSaved
         <div className="relative">
           <input aria-label="สิ่งที่จะทำต่อ" value={text} onChange={(e) => setText(e.target.value)} placeholder="จะทำอะไรต่อ เช่น โทรถามผลอนุมัติ PO" className={cn('field h-10', canUseAi && 'pr-24')} />
           {canUseAi && (
-            <button type="button" onClick={suggest} disabled={Boolean(busy)} className="absolute right-1.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-brand hover:bg-brand-soft">
+            <button type="button" onClick={suggest} disabled={Boolean(busy)} className="absolute right-1.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-brand-ink hover:bg-brand-soft">
               {busy === 'ai' ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />} ให้ AI คิด
             </button>
           )}

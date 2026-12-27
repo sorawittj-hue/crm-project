@@ -14,7 +14,7 @@ const Input = React.forwardRef(({ className, type, label, error, hint, icon: Ico
       )}
       <div className="relative group">
         {Icon && (
-          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3 group-focus-within:text-brand transition-colors duration-200 pointer-events-none">
+          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3 group-focus-within:text-ink transition-colors duration-200 pointer-events-none">
             <Icon size={16} />
           </div>
         )}

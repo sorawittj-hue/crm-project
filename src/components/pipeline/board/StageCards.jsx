@@ -149,7 +149,7 @@ const DealCard = memo(
             <CompanyTile name={name} size="sm" className="mt-0.5" />
             <div className="min-w-0 flex-1">
               <h4 className="line-clamp-2 text-sm font-medium leading-snug text-ink">
-                {isPinned && <Star size={12} fill="currentColor" className="-mt-0.5 mr-1 inline text-brand" aria-hidden="true" />}
+                {isPinned && <Star size={12} fill="currentColor" className="-mt-0.5 mr-1 inline text-chart" aria-hidden="true" />}
                 {name}
               </h4>
               {deal.company && deal.title && deal.title !== deal.company && (
@@ -172,7 +172,7 @@ const DealCard = memo(
                     e.stopPropagation();
                     onSnooze(deal.id, 7);
                   }}
-                  className="truncate font-medium text-brand hover:underline"
+                  className="truncate link"
                 >
                   เลื่อน 7 วัน
                 </button>
@@ -206,7 +206,7 @@ const DealCard = memo(
             )}
             onClick={(e) => e.stopPropagation()}
           >
-            <button type="button" aria-pressed={isPinned} aria-label={(isPinned ? "เลิกปักหมุด " : "ปักหมุด ") + deal.title} title={isPinned ? "เลิกปักหมุด" : "ปักหมุด"} onClick={() => onPin?.(deal.id)} className={cn(tool, isPinned && "text-brand")}>
+            <button type="button" aria-pressed={isPinned} aria-label={(isPinned ? "เลิกปักหมุด " : "ปักหมุด ") + deal.title} title={isPinned ? "เลิกปักหมุด" : "ปักหมุด"} onClick={() => onPin?.(deal.id)} className={cn(tool, isPinned && "text-brand-ink")}>
               <Star size={14} fill={isPinned ? "currentColor" : "none"} />
             </button>
             {onOpenAi && !isClosed && (

@@ -58,7 +58,7 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
             const overdue = !closed && (deal.urgency === 'overdue' || deal.carriedOver);
             const checked = selectedIds.includes(deal.id);
             return (
-              <tr key={deal.id} onClick={() => onOpen(deal)} className={cn('cursor-pointer transition-colors', checked ? 'bg-mint' : 'hover:bg-sunken/70')}>
+              <tr key={deal.id} onClick={() => onOpen(deal)} className={cn('cursor-pointer transition-colors', checked ? 'bg-tint' : 'hover:bg-sunken/70')}>
                 <td className="py-1.5" onClick={(e) => e.stopPropagation()}>
                   <input type="checkbox" aria-label={`เลือก ${deal.title}`} className="block h-4 w-4" checked={checked} onChange={() => onSelect(checked ? selectedIds.filter((id) => id !== deal.id) : [...selectedIds, deal.id])} />
                 </td>
@@ -66,7 +66,7 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
                   <div className="flex items-center gap-3">
                     <CompanyTile name={deal.company || deal.title} />
                     <div className="min-w-0">
-                      <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(deal); }} className="block max-w-full truncate text-left font-medium text-ink hover:text-brand hover:underline">{deal.company || deal.title}</button>
+                      <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(deal); }} className="block max-w-full truncate text-left font-medium text-ink hover:underline">{deal.company || deal.title}</button>
                       {deal.company && <p className="truncate text-[13px] text-ink-3">{deal.title}</p>}
                     </div>
                   </div>

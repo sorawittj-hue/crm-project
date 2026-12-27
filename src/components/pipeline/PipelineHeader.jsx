@@ -45,7 +45,7 @@ export default function PipelineHeader({
         </span>
         <button type="button" onClick={() => step(1)} aria-label="เดือนถัดไป" className="icon-btn"><ChevronRight size={18} /></button>
         {!isCurrent && (
-          <button type="button" onClick={() => goTo(today)} className="rounded-md bg-brand-soft px-2.5 py-1 text-[13px] font-medium text-brand hover:text-brand-hover">เดือนนี้</button>
+          <button type="button" onClick={() => goTo(today)} className="rounded-md bg-brand-soft px-2.5 py-1 text-[13px] font-medium text-brand-ink hover:bg-brand">เดือนนี้</button>
         )}
       </div>
 

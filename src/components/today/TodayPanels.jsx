@@ -46,7 +46,7 @@ export function TargetPanel({ target, won, expected, now, mine, fromFile }) {
       <p className="number-display mt-1 text-[44px] text-ink">{formatCurrency(remaining || won)}</p>
       <PaceLine percent={percent} pace={timePercent} className="mt-5" />
       <p className="mt-3 flex justify-between gap-3 text-[13px] text-ink-2">
-        <span><span className="font-medium tabular-nums text-brand">{percent}%</span> ของเป้า {formatCurrency(target)}</span>
+        <span><span className="font-medium tabular-nums text-brand-ink">{percent}%</span> ของเป้า {formatCurrency(target)}</span>
         <span>เหลือ {daysLeft} วันทำการ</span>
       </p>
       <dl className="mt-5 space-y-2 border-t border-ink/[0.08] pt-4 text-[13px]">
@@ -82,10 +82,10 @@ export function AgendaPanel({ groups, now, onAddTask }) {
     setPendingOpenDeal(deal);
     navigate('/pipeline');
   };
-  const rowClass = 'flex w-full items-baseline gap-3 rounded-md py-1.5 text-left text-[13px] enabled:hover:text-brand';
+  const rowClass = 'flex w-full items-baseline gap-3 rounded-md py-1.5 text-left text-[13px] enabled:hover:underline';
 
   return (
-    <Panel title="7 วันข้างหน้า" aside={<button type="button" onClick={onAddTask} className="font-medium text-brand hover:underline">เพิ่มนัด</button>}>
+    <Panel title="7 วันข้างหน้า" aside={<button type="button" onClick={onAddTask} className="link">เพิ่มนัด</button>}>
       {groups.length === 0 && <p className="text-sm text-ink-3">ยังไม่มีนัดหรือดีลที่ครบกำหนดในสัปดาห์นี้</p>}
       <div className="max-h-80 space-y-4 overflow-y-auto">
         {groups.map((g) => (
@@ -161,7 +161,7 @@ export function RevenuePanel({ months, target }) {
             <div key={`${m.year}-${m.month}`} className="group flex h-full flex-1 flex-col items-center justify-end" title={`${m.name} ${m.year + 543}: ${formatFullCurrency(m.actual)}`}>
               <span className="relative bg-canvas px-1 text-xs tabular-nums text-ink-2">{m.actual > 0 ? formatCurrency(m.actual) : '0'}</span>
               <span
-                className={cn('relative mt-1 w-6 rounded-t group-hover:opacity-80', i === months.length - 1 ? 'bg-brand' : 'bg-chart-mid')}
+                className={cn('relative mt-1 w-6 rounded-t group-hover:opacity-80', i === months.length - 1 ? 'bg-chart' : 'bg-chart-mid')}
                 style={{ height: `${(m.actual / max) * 100}%`, minHeight: m.actual > 0 ? 3 : 0 }}
               />
             </div>
@@ -193,13 +193,13 @@ export function TeamPanel({ members, onSelect }) {
         <tbody className="divide-y divide-line border-t border-line">
           {members.map((m) => (
             <tr key={m.id}>
-              <td className="py-2"><button type="button" onClick={() => onSelect(m.id)} className="font-medium text-ink hover:text-brand">{m.name}</button></td>
+              <td className="py-2"><button type="button" onClick={() => onSelect(m.id)} className="font-medium text-ink hover:underline">{m.name}</button></td>
               <td className="py-2 text-right text-ink">{formatCurrency(m.won)}</td>
               <td className="py-2 pl-6">
                 {m.goal > 0 ? (
                   <span className="flex items-center gap-2">
                     <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken">
-                      <span className={cn('block h-full rounded-full', m.won >= m.goal ? 'bg-good-fill' : 'bg-brand')} style={{ width: `${Math.min(100, (m.won / m.goal) * 100)}%` }} />
+                      <span className="block h-full rounded-full bg-chart" style={{ width: `${Math.min(100, (m.won / m.goal) * 100)}%` }} />
                     </span>
                     <span className="w-9 text-right text-ink-2">{Math.round((m.won / m.goal) * 100)}%</span>
                   </span>
@@ -230,7 +230,7 @@ export function RenewalsPanel({ deals }) {
                 setPendingOpenDeal(d);
                 navigate('/pipeline');
               }}
-              className="flex w-full items-baseline gap-3 py-2 text-left text-[13px] hover:text-brand"
+              className="flex w-full items-baseline gap-3 py-2 text-left text-[13px] hover:underline"
             >
               <span className="min-w-0 flex-1 truncate text-ink">{d.company || d.title}</span>
               <span className="tabular-nums text-ink-3">{formatCurrency(d.value)}</span>

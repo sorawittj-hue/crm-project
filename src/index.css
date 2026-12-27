@@ -16,9 +16,10 @@
  *
  * White page, one accent, and colour only where it says something.
  *   - Structure comes from space and hairlines, not from boxes or shadows.
- *   - `brand` (green) is the one accent: act, link, progress, won.
- *   - `stage-*` warms up from cyan to amber as a deal nears closing, then turns green.
- *   - `warn` / `bad` mean someone has to do something. Never decoration.
+ *   - `brand` (yellow, with ink on top) is the one accent: act, link, progress, won.
+ *   - `stage-*` warms up from cyan to orange as a deal nears closing, then turns gold.
+ *   - `warn` (orange) and `bad` (red) mean someone has to do something. Never decoration.
+ *   - Good news stays in ink: only problems need a colour.
  *
  * Values are RGB channels so Tailwind can apply opacity.
  */
@@ -27,102 +28,102 @@
     color-scheme: light;
     --c-canvas: 255 255 255;
     --c-surface: 255 255 255;
-    --c-side: 250 251 250;
-    --c-lane: 247 248 247;
-    --c-sunken: 245 246 245;
-    --c-line: 234 236 235;
-    --c-line-strong: 208 213 211;
-    --c-ink: 24 28 26;
-    --c-ink-2: 71 78 75;
-    --c-ink-3: 98 105 103;
+    --c-side: 252 251 249;
+    --c-lane: 249 248 245;
+    --c-sunken: 246 245 242;
+    --c-line: 237 235 231;
+    --c-line-strong: 213 210 204;
+    --c-ink: 28 26 22;
+    --c-ink-2: 78 74 68;
+    --c-ink-3: 106 101 93;
 
-    --c-brand: 0 122 77;
-    --c-brand-hover: 0 98 62;
-    --c-brand-soft: 232 246 239;
-    --c-on-brand: 255 255 255;
+    /* `brand` is a fill and always carries `on-brand`; as text or an outline it is `brand-ink` */
+    --c-brand: 255 204 0;
+    --c-brand-hover: 247 190 0;
+    --c-brand-soft: 255 243 199;
+    --c-brand-ink: 28 26 22;
+    --c-on-brand: 28 26 22;
     /* A tint for the one block on a page that holds the main number */
-    --c-mint: 243 250 246;
+    --c-tint: 255 249 226;
 
-    /* Solid buttons with white text */
-    --c-action: 0 122 77;
-    --c-action-hover: 0 98 62;
-    --c-alert: 196 116 0;
+    --c-alert: 218 98 20;
 
-    --c-good: 0 110 69;
-    --c-good-soft: 226 245 235;
-    --c-good-fill: 0 122 77;
-    --c-warn: 138 82 0;
-    --c-warn-soft: 253 243 224;
-    --c-warn-fill: 156 94 6;
+    --c-good: 28 26 22;
+    --c-good-soft: 246 245 242;
+    --c-good-fill: 78 74 68;
+    --c-warn: 160 66 0;
+    --c-warn-soft: 255 239 228;
+    --c-warn-fill: 186 78 8;
     --c-bad: 180 44 38;
     --c-bad-soft: 253 236 234;
     --c-bad-fill: 190 48 42;
 
     /* Always dark: the rack drawing */
-    --c-panel: 33 37 36;
+    --c-panel: 38 36 32;
 
     --c-stage-lead: 26 159 192;
     --c-stage-contact: 98 87 224;
     --c-stage-proposal: 198 83 176;
-    --c-stage-negotiation: 212 123 15;
-    --c-stage-won: 0 133 84;
-    --c-stage-lost: 157 164 161;
+    --c-stage-negotiation: 232 98 44;
+    --c-stage-won: 250 184 0;
+    --c-stage-lost: 164 160 152;
 
-    /* Quieter steps of `brand`, for past or secondary bars in a chart */
-    --c-chart-mid: 126 194 163;
-    --c-chart-soft: 191 226 209;
+    /* Progress lines and the bar that matters; every other bar stays grey */
+    --c-chart: 250 184 0;
+    --c-chart-mid: 206 203 196;
+    --c-chart-soft: 228 225 218;
 
-    --chart-grid: #eceeed;
-    --chart-axis: #626967;
+    --chart-grid: #efede9;
+    --chart-axis: #6a655d;
   }
 
   .dark {
     color-scheme: dark;
-    --c-canvas: 22 24 23;
-    --c-surface: 28 30 29;
-    --c-side: 18 20 19;
-    --c-lane: 17 19 18;
-    --c-sunken: 38 41 40;
-    --c-line: 46 50 48;
-    --c-line-strong: 78 84 81;
-    --c-ink: 236 239 237;
-    --c-ink-2: 183 189 186;
-    --c-ink-3: 150 157 154;
+    --c-canvas: 24 23 21;
+    --c-surface: 31 30 27;
+    --c-side: 20 19 17;
+    --c-lane: 19 18 16;
+    --c-sunken: 42 40 37;
+    --c-line: 51 49 45;
+    --c-line-strong: 86 82 75;
+    --c-ink: 240 238 233;
+    --c-ink-2: 191 187 179;
+    --c-ink-3: 158 153 144;
 
-    --c-brand: 98 205 155;
-    --c-brand-hover: 136 220 180;
-    --c-brand-soft: 24 56 43;
-    --c-on-brand: 6 38 25;
-    --c-mint: 26 38 33;
+    --c-brand: 255 208 32;
+    --c-brand-hover: 255 220 92;
+    --c-brand-soft: 58 49 20;
+    --c-brand-ink: 255 214 64;
+    --c-on-brand: 28 26 22;
+    --c-tint: 42 38 26;
 
-    --c-action: 20 122 82;
-    --c-action-hover: 16 102 68;
-    --c-alert: 240 178 70;
+    --c-alert: 245 146 72;
 
-    --c-good: 111 208 160;
-    --c-good-soft: 24 56 43;
-    --c-good-fill: 28 130 88;
-    --c-warn: 235 180 95;
-    --c-warn-soft: 56 45 22;
-    --c-warn-fill: 156 94 6;
+    --c-good: 240 238 233;
+    --c-good-soft: 51 49 45;
+    --c-good-fill: 86 82 75;
+    --c-warn: 250 164 104;
+    --c-warn-soft: 66 40 22;
+    --c-warn-fill: 186 78 8;
     --c-bad: 242 150 140;
     --c-bad-soft: 66 34 31;
     --c-bad-fill: 188 56 48;
 
-    --c-panel: 44 48 46;
+    --c-panel: 50 48 44;
 
     --c-stage-lead: 42 156 192;
     --c-stage-contact: 130 121 240;
     --c-stage-proposal: 205 98 176;
-    --c-stage-negotiation: 205 132 36;
-    --c-stage-won: 52 168 116;
-    --c-stage-lost: 114 121 118;
+    --c-stage-negotiation: 232 112 62;
+    --c-stage-won: 250 190 30;
+    --c-stage-lost: 122 118 110;
 
-    --c-chart-mid: 52 116 88;
-    --c-chart-soft: 42 78 62;
+    --c-chart: 255 200 40;
+    --c-chart-mid: 112 108 99;
+    --c-chart-soft: 78 75 68;
 
-    --chart-grid: #2f3331;
-    --chart-axis: #969d9a;
+    --chart-grid: #34322e;
+    --chart-axis: #9e9990;
   }
 
   html {
@@ -141,10 +142,10 @@
 
   h1, h2, h3, h4 { text-wrap: balance; }
 
-  ::selection { background: rgb(var(--c-brand) / 0.2); }
+  ::selection { background: rgb(var(--c-brand) / 0.45); }
 
   :focus-visible {
-    outline: 2px solid rgb(var(--c-brand));
+    outline: 2px solid rgb(var(--c-brand-ink));
     outline-offset: 2px;
   }
 
@@ -167,7 +168,7 @@
   .section { @apply border-t border-line pt-5; }
 
   /* The one tinted block on a page: the number that matters most */
-  .hero { @apply rounded-2xl bg-mint; }
+  .hero { @apply rounded-2xl bg-tint; }
 
   .company-tile {
     @apply inline-flex shrink-0 select-none items-center justify-center font-semibold;
@@ -177,7 +178,7 @@
   .dark .company-tile { background: hsl(var(--hue) 26% 23%); color: hsl(var(--hue) 78% 82%); }
 
   .field {
-    @apply h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 hover:border-ink-3 focus:border-brand;
+    @apply h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 hover:border-ink-3 focus:border-brand-ink focus:ring-[3px] focus:ring-brand/40;
   }
 
   /* Row of mutually exclusive choices: the chosen one is lifted out of a soft track */
@@ -192,6 +193,9 @@
   .table-open { @apply overflow-x-auto; }
   .table-open :is(td, th):first-child { @apply pl-2; }
   .table-open :is(td, th):last-child { @apply pr-2; }
+
+  /* A text link: ink with a yellow line under it, since yellow words are hard to read on white */
+  .link { @apply font-medium text-ink underline decoration-chart decoration-2 underline-offset-4 transition-colors hover:decoration-ink; }
 
   .icon-btn {
     @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-sunken hover:text-ink;

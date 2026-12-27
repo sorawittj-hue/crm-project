@@ -35,7 +35,7 @@ const CLOSE_DATES = [
   { days: 30, label: '30 วัน' },
 ];
 
-const toneText = { bad: 'text-bad', warn: 'text-warn', brand: 'text-brand' };
+const toneText = { bad: 'text-bad', warn: 'text-warn', brand: 'text-brand-ink' };
 
 const Choice = ({ active, ...props }) => (
   <button
@@ -139,7 +139,7 @@ function QueueRow({ item, first, mode, busy, onMode, onOpen, onFollowUp, onResch
           <CompanyTile name={title} className="mt-0.5" />
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline gap-2">
-              <span className="truncate text-[15px] font-medium text-ink group-enabled:group-hover:text-brand">{title}</span>
+              <span className="truncate text-[15px] font-medium text-ink group-enabled:group-hover:underline">{title}</span>
               {deal && <span className="shrink-0 text-sm tabular-nums text-ink-2">{formatCurrency(deal.value)}</span>}
             </span>
             <span className="block truncate text-[13px] text-ink-3">{detail}</span>
@@ -287,7 +287,7 @@ export default function WorkQueue({ items, doneToday }) {
         {items.length > 0 && <p className="text-[13px] text-ink-3">นัดหมายมาก่อน ที่เหลือเรียงตามมูลค่า × โอกาสปิด</p>}
         {doneToday > 0 && (
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-sunken">
-            <div className="h-full rounded-full bg-good-fill transition-[width] duration-500" style={{ width: `${(doneToday / total) * 100}%` }} />
+            <div className="h-full rounded-full bg-chart transition-[width] duration-500" style={{ width: `${(doneToday / total) * 100}%` }} />
           </div>
         )}
       </header>

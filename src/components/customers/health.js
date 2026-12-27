@@ -1,7 +1,7 @@
 // Only accounts that need attention get a colour
 const HEALTH = {
-  healthy: { label: 'ดี', text: 'text-ink-2', bar: 'bg-brand' },
-  growth: { label: 'กำลังโต', text: 'text-ink-2', bar: 'bg-brand' },
+  healthy: { label: 'ดี', text: 'text-ink-2', bar: 'bg-ink-3' },
+  growth: { label: 'กำลังโต', text: 'text-ink-2', bar: 'bg-ink-3' },
   watch: { label: 'ควรติดตาม', text: 'text-warn', bar: 'bg-warn-fill' },
   at_risk: { label: 'เสี่ยงหลุด', text: 'text-bad', bar: 'bg-bad-fill' },
 };

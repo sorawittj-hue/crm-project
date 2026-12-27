@@ -52,7 +52,7 @@ export default function DealFocus({ deals, pinnedIds, activeId, onActivate, onOp
                   type="button"
                   aria-current={current ? 'true' : undefined}
                   onClick={() => { onActivate(deal.id); if (!window.matchMedia('(min-width: 1024px)').matches) onOpen(deal); }}
-                  className={cn('flex w-full items-start gap-3 px-4 py-3 text-left transition-colors', current ? 'lg:bg-mint' : 'hover:bg-sunken/60')}
+                  className={cn('flex w-full items-start gap-3 px-4 py-3 text-left transition-colors', current ? 'lg:bg-tint' : 'hover:bg-sunken/60')}
                 >
                   <CompanyTile name={deal.company || deal.title} className="mt-0.5" />
                   <span className="min-w-0 flex-1">

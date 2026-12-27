@@ -6,7 +6,7 @@ import PaceLine from '../ui/PaceLine';
 
 // A small, made-up example of the first page
 const QUEUE = [
-  ['Siam Foods', '฿1.8M', 'นัดนำเสนอวันนี้ 10:30', 'text-brand'],
+  ['Siam Foods', '฿1.8M', 'นัดนำเสนอวันนี้ 10:30', 'text-brand-ink'],
   ['Northern Logistics', '฿940K', 'ครบกำหนดปิดในอีก 2 วัน', 'text-warn'],
   ['Baan Rai Hotel', '฿620K', 'เงียบไป 9 วัน', 'text-ink-3'],
 ];
@@ -25,7 +25,7 @@ export default function AuthShell({ title, subtitle, children }) {
         <LegalLinks />
       </section>
 
-      <aside className="hidden flex-col items-center justify-center rounded-3xl bg-mint px-10 py-12 lg:flex">
+      <aside className="hidden flex-col items-center justify-center rounded-3xl bg-tint px-10 py-12 lg:flex">
         <div className="w-full max-w-[440px]">
           <p className="text-[34px] font-semibold leading-[1.35] tracking-[-0.01em] text-ink [text-wrap:balance]">เปิดมาแล้วรู้ทันทีว่าวันนี้ต้องตามใคร</p>
           <p className="mt-3 text-[15px] text-ink-2">ดีล ลูกค้า นัดหมาย และยอดขายของคุณ เรียงตามสิ่งที่ควรทำก่อน</p>

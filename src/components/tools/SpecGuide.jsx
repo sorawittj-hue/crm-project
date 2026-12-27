@@ -52,7 +52,7 @@ export default function SpecGuide({ data, groups }) {
                 onClick={() => setPicked(p.id)}
                 className={cn('w-full rounded-lg px-3 py-2.5 text-left transition-colors', p === profile ? 'bg-brand-soft' : 'hover:bg-sunken')}
               >
-                <span className={cn('block text-sm font-medium', p === profile ? 'text-brand' : 'text-ink')}>{p.label}</span>
+                <span className={cn('block text-sm font-medium', p === profile ? 'text-brand-ink' : 'text-ink')}>{p.label}</span>
                 <span className="mt-0.5 block text-[13px] text-ink-3">{p.desc}</span>
               </button>
             </li>

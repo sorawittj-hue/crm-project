@@ -68,7 +68,11 @@ function PageLoading() {
 }
 
 const tabClass = ({ isActive }) =>
-  cn('flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11px]', isActive ? 'font-medium text-brand' : 'text-ink-3');
+  cn('flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11px]', isActive ? 'font-medium text-ink' : 'text-ink-3');
+
+const TabIcon = ({ icon: Icon, active }) => (
+  <span className={cn('grid h-7 w-12 place-items-center rounded-full transition-colors', active && 'bg-brand-soft')}><Icon size={20} strokeWidth={1.8} /></span>
+);
 
 export default function AppLayout() {
   const location = useLocation();
@@ -197,7 +201,7 @@ export default function AppLayout() {
                 onClick={openQuickAdd}
                 aria-label="สร้างดีล"
                 title="สร้างดีลใหม่ (กด C)"
-                className="icon-btn mr-1 hidden bg-brand-soft text-brand hover:bg-brand-soft hover:text-brand-hover lg:inline-flex"
+                className="icon-btn mr-1 hidden bg-brand-soft text-brand-ink hover:bg-brand hover:text-on-brand lg:inline-flex"
               >
                 <Plus size={18} />
               </button>
@@ -232,21 +236,21 @@ export default function AppLayout() {
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
           {navItems.slice(0, 2).map(({ to, icon: Icon, label }) => (
-            <NavLink key={to} to={to} className={tabClass}><Icon size={20} strokeWidth={1.8} />{label}</NavLink>
+            <NavLink key={to} to={to} className={tabClass}>{({ isActive }) => <><TabIcon icon={Icon} active={isActive} />{label}</>}</NavLink>
           ))}
           <button
             type="button"
             onClick={openQuickAdd}
             aria-label="สร้างดีลใหม่"
-            className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-action text-white"
+            className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-brand text-on-brand"
           >
             <Plus size={22} />
           </button>
           {navItems.slice(2, 3).map(({ to, icon: Icon, label }) => (
-            <NavLink key={to} to={to} className={tabClass}><Icon size={20} strokeWidth={1.8} />{label}</NavLink>
+            <NavLink key={to} to={to} className={tabClass}>{({ isActive }) => <><TabIcon icon={Icon} active={isActive} />{label}</>}</NavLink>
           ))}
           <button type="button" onClick={toggleSidebar} aria-expanded={isSidebarOpen} className={tabClass({ isActive: false })}>
-            <Menu size={20} strokeWidth={1.8} />เมนู
+            <TabIcon icon={Menu} />เมนู
           </button>
         </nav>
       </div>

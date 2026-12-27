@@ -29,7 +29,7 @@ function MemberRow({ member, max, onOpen }) {
     <li>
       <button type="button" onClick={onOpen} className="grid w-full gap-x-6 gap-y-3 py-5 text-left transition-colors hover:bg-sunken/50 md:px-2 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,0.9fr)] md:items-center">
         <span className="flex min-w-0 items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-medium text-brand">{companyInitials(member.name)}</span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-medium text-brand-ink">{companyInitials(member.name)}</span>
           <span className="min-w-0">
             <span className="block truncate text-[15px] font-medium text-ink">{member.name}</span>
             <span className="block truncate text-[13px] text-ink-3">{seenText(member.seenDays)} · กิจกรรม 7 วัน {member.weekActivities}</span>
@@ -62,7 +62,7 @@ export default function TeamPage() {
       <div className="card mx-auto mt-10 max-w-md p-8 text-center">
         <h1 className="text-lg font-semibold text-ink">หน้านี้สำหรับผู้ดูแล</h1>
         <p className="mt-2 text-sm text-ink-2">ดูผลงานของคุณเองได้ที่หน้ารายงาน</p>
-        <Link to="/analytics" className="mt-4 inline-block text-sm font-medium text-brand hover:underline">ไปหน้ารายงาน</Link>
+        <Link to="/analytics" className="mt-4 inline-block text-sm link">ไปหน้ารายงาน</Link>
       </div>
     );
   }
@@ -116,7 +116,7 @@ function Overview() {
               <p className="number-display mt-1 text-[48px] text-ink">{formatCurrency(team.won)}</p>
               {team.percent !== null && <PaceLine percent={team.percent} pace={monthPassed()} className="mt-5" />}
               <p className="mt-3 text-[13px] text-ink-2">
-                {team.percent !== null && <><span className="font-medium tabular-nums text-brand">{team.percent}%</span> ของเป้ารวม · </>}
+                {team.percent !== null && <><span className="font-medium tabular-nums text-brand-ink">{team.percent}%</span> ของเป้ารวม · </>}
                 {team.wonCount} ดีล{team.wonLastMonth > 0 && <> · {change >= 0 ? 'มากกว่า' : 'น้อยกว่า'}เดือนก่อนทั้งเดือน {formatCurrency(Math.abs(change))}</>}
               </p>
             </div>
@@ -141,7 +141,7 @@ function Overview() {
             </ul>
             {members.length < 2 && (
               <p className="py-6 text-center text-sm text-ink-3">
-                ยังมีแค่คุณคนเดียว <Link to="/settings?section=users" className="font-medium text-brand hover:underline">เพิ่มผู้ใช้</Link> แล้วผลงานแต่ละคนจะขึ้นที่นี่
+                ยังมีแค่คุณคนเดียว <Link to="/settings?section=users" className="link">เพิ่มผู้ใช้</Link> แล้วผลงานแต่ละคนจะขึ้นที่นี่
               </p>
             )}
           </section>

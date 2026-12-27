@@ -112,7 +112,7 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
                     className={cn(
                       'truncate border-t-[3px] pt-1.5 text-left text-xs transition-colors',
                       reached ? 'border-brand text-ink' : 'border-line text-ink-3 hover:border-line-strong hover:text-ink',
-                      current && 'font-medium text-brand',
+                      current && 'font-medium text-brand-ink',
                     )}
                   >
                     {STAGE_LABELS[id]}

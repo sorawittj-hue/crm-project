@@ -28,7 +28,7 @@ export default function TeamTab({ report }) {
                 {members.map((m) => (
                   <tr key={m.id}>
                     <td className="py-3">
-                      <button type="button" onClick={() => setMemberId(m.id)} className="text-left font-medium text-ink hover:text-brand">{m.name}</button>
+                      <button type="button" onClick={() => setMemberId(m.id)} className="text-left font-medium text-ink hover:underline">{m.name}</button>
                       {m.role && <p className="text-xs text-ink-3">{m.role}</p>}
                     </td>
                     <td className="px-4 py-3">

@@ -99,7 +99,7 @@ export default function EmailTemplates() {
                 <details className="group">
                   <summary className="flex cursor-pointer list-none items-center gap-3">
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-ink group-hover:text-brand">{t.name}</span>
+                      <span className="block truncate text-sm font-medium text-ink group-hover:underline">{t.name}</span>
                       <span className="block truncate text-[13px] text-ink-3">{categoryLabel(t.category)}{t.subject && ` · ${t.subject}`}</span>
                     </span>
                     <Button variant="outline" size="sm" onClick={(e) => { e.preventDefault(); copy(t); }}>{copiedId === t.id ? <Check size={14} /> : <Copy size={14} />} {copiedId === t.id ? 'คัดลอกแล้ว' : 'คัดลอก'}</Button>

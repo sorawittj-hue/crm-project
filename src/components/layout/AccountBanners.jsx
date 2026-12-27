@@ -87,7 +87,7 @@ export function SetupBanner({ target, customers, deals, activities }) {
       <ul className="flex flex-1 flex-wrap gap-x-4 gap-y-1 max-sm:order-last max-sm:basis-full">
         {steps.map((s) => (
           <li key={s.label} className={cn('inline-flex items-center gap-1.5', s.done ? 'text-ink-3' : 'text-ink')}>
-            <span className={cn('flex h-4 w-4 items-center justify-center rounded-full', s.done ? 'bg-good-fill text-white' : 'ring-1 ring-inset ring-line-strong')}>
+            <span className={cn('flex h-4 w-4 items-center justify-center rounded-full', s.done ? 'bg-brand text-on-brand' : 'ring-1 ring-inset ring-line-strong')}>
               {s.done && <Check size={11} strokeWidth={3} />}
             </span>
             {s.label}

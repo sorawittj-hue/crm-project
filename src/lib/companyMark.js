@@ -1,4 +1,4 @@
-const HUES = [212, 252, 318, 24, 158, 190, 284, 44];
+const HUES = [212, 252, 318, 24, 340, 190, 284, 44];
 const LEGAL = /^(บริษัท|บจก\.?|บมจ\.?|หจก\.?|ห้างหุ้นส่วนจำกัด|ร้าน|โรงพยาบาล|โรงเรียน|the)\s*/i;
 
 /** Up to two letters. Thai names use their first consonant, since a leading vowel alone reads as nothing. */

@@ -151,7 +151,7 @@ export default function SalesTrackingPage() {
             <>
               <PaceLine percent={percent(total, annualTarget)} pace={year === thisYear ? (sum(months.filter((m) => m.month <= passed), 'target') / annualTarget) * 100 : null} label="เป้าสะสมถึงเดือนนี้" className="mt-5" />
               <p className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] text-ink-2">
-                <span><span className="font-medium tabular-nums text-brand">{percent(total, annualTarget)}%</span> ของเป้าทั้งปี {formatCurrency(annualTarget)}</span>
+                <span><span className="font-medium tabular-nums text-brand-ink">{percent(total, annualTarget)}%</span> ของเป้าทั้งปี {formatCurrency(annualTarget)}</span>
                 <span>
                   <span className={cn('font-medium', ahead >= 0 ? 'text-good' : 'text-bad')}>{ahead >= 0 ? 'นำเป้า' : 'ตามหลังเป้า'} {formatCurrency(Math.abs(ahead))}</span>{' '}
                   {year === thisYear ? 'ถึงเดือนนี้' : 'ทั้งปี'}
@@ -203,7 +203,7 @@ export default function SalesTrackingPage() {
                 <Tooltip cursor={<MonthCursor />} content={<ChartTip />} />
                 <Bar dataKey="amount" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
                   {shown.map((m) => (
-                    <Cell key={m.month} fill={m.isCurrent ? 'rgb(var(--c-brand))' : 'rgb(var(--c-chart-mid))'} />
+                    <Cell key={m.month} fill={m.isCurrent ? 'rgb(var(--c-chart))' : 'rgb(var(--c-chart-mid))'} />
                   ))}
                 </Bar>
                 {hasTarget && (evenTarget
@@ -216,7 +216,7 @@ export default function SalesTrackingPage() {
                 <XAxis dataKey="short" axisLine={false} tickLine={false} tick={axis} />
                 <YAxis width={56} axisLine={false} tickLine={false} tick={axis} tickCount={5} tickFormatter={formatCurrency} domain={[0, niceMax]} />
                 <Tooltip content={<ChartTip cumulative />} />
-                <Area dataKey="cumulative" type="linear" stroke="rgb(var(--c-brand))" strokeWidth={2} fill="rgb(var(--c-brand))" fillOpacity={0.12} isAnimationActive={false} />
+                <Area dataKey="cumulative" type="linear" stroke="rgb(var(--c-chart))" strokeWidth={2} fill="rgb(var(--c-chart))" fillOpacity={0.12} isAnimationActive={false} />
                 {hasTarget && <Area dataKey="goal" type="linear" stroke="rgb(var(--c-ink))" strokeWidth={1} strokeDasharray="4 4" fill="none" activeDot={false} isAnimationActive={false} />}
               </AreaChart>
             )}
@@ -250,7 +250,7 @@ export default function SalesTrackingPage() {
                 const future = m.month > passed;
                 const differs = m.source !== 'deals' && m.fromDeals > 0 && Math.round(m.fromDeals) !== Math.round(m.amount);
                 return (
-                  <tr key={m.month} className={cn(future && 'text-ink-3', m.isCurrent && 'bg-mint')}>
+                  <tr key={m.month} className={cn(future && 'text-ink-3', m.isCurrent && 'bg-tint')}>
                     <td className="px-3 py-3">
                       <span className={cn(!future && 'text-ink', m.isCurrent && 'font-semibold')}>{m.full}</span>
                     </td>
@@ -296,7 +296,7 @@ export default function SalesTrackingPage() {
                       {SOURCES[m.source]}
                       {differs && m.source === 'sheet' && ` · ลงเป็นดีลแล้ว ${formatCurrency(m.fromDeals)}`}
                       {differs && m.source === 'manual' && (
-                        <button type="button" onClick={() => save(m.month, m.fromDeals)} className="ml-2 text-brand hover:underline">
+                        <button type="button" onClick={() => save(m.month, m.fromDeals)} className="ml-2 link">
                           ใช้ยอดจากดีล {formatCurrency(m.fromDeals)}
                         </button>
                       )}

@@ -43,7 +43,7 @@ export default function PipelineCopyDialog({ open, onOpenChange, person }) {
             <ol className="mt-5 divide-y divide-line border-y border-line">
               {steps.map(([key, title, where], i) => (
                 <li key={key} className="flex items-center gap-3 py-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand">{i + 1}</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand-ink">{i + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm text-ink">{title}</span>
                     <span className="block text-[13px] text-ink-3">{where}</span>

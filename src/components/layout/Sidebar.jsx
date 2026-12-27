@@ -58,7 +58,7 @@ export default function Sidebar({ user, displayName, planLabel, target, won, bad
                 className={({ isActive }) =>
                   cn(
                     'flex h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors lg:h-9',
-                    isActive ? 'bg-ink/[0.06] font-medium text-ink [&>svg]:text-brand' : 'text-ink-2 hover:bg-ink/[0.04] hover:text-ink [&>svg]:text-ink-3',
+                    isActive ? 'bg-brand-soft font-medium text-ink' : 'text-ink-2 hover:bg-ink/[0.04] hover:text-ink [&>svg]:text-ink-3',
                   )
                 }
               >
@@ -82,7 +82,7 @@ export default function Sidebar({ user, displayName, planLabel, target, won, bad
               onClick={() => go('/settings')}
               className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-colors hover:bg-ink/[0.04]"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[13px] font-medium text-brand">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[13px] font-medium text-brand-ink">
                 {companyInitials(displayName)}
               </span>
               <span className="min-w-0 leading-tight">

@@ -41,7 +41,7 @@ export default function ToolsPage() {
               type="button"
               onClick={() => open(key)}
               aria-current={tool.key === key ? 'page' : undefined}
-              className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors', tool.key === key ? 'bg-sunken font-medium text-ink [&>svg]:text-brand' : 'text-ink-2 hover:text-ink [&>svg]:text-ink-3')}
+              className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors', tool.key === key ? 'bg-sunken font-medium text-ink [&>svg]:text-brand-ink' : 'text-ink-2 hover:text-ink [&>svg]:text-ink-3')}
             >
               <Icon size={17} className="shrink-0" /> {title}
             </button>

@@ -67,7 +67,7 @@ function CustomerCard({ customer, onOpen }) {
 function CustomerRow({ customer, onOpen, onSelect, isSelected }) {
   const health = healthOf(customer);
   return (
-    <tr className={cn('cursor-pointer transition-colors', isSelected ? 'bg-mint' : 'hover:bg-sunken/70')} onClick={() => onOpen(customer)}>
+    <tr className={cn('cursor-pointer transition-colors', isSelected ? 'bg-tint' : 'hover:bg-sunken/70')} onClick={() => onOpen(customer)}>
       <td className="w-10 py-3" onClick={(e) => e.stopPropagation()}>
         <input type="checkbox" aria-label={`เลือก ${customer.name}`} checked={isSelected} onChange={() => onSelect(customer.id)} className="block h-4 w-4" />
       </td>

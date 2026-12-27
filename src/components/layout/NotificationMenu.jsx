@@ -138,7 +138,7 @@ export default function NotificationMenu({ notifications, deals, userId }) {
                   onClick={() => setFilterId(f.id)}
                   className={cn(
                     'shrink-0 rounded-md px-2 py-1 text-[13px] transition-colors',
-                    filterId === f.id ? 'bg-brand-soft font-medium text-brand' : 'text-ink-2 hover:bg-sunken',
+                    filterId === f.id ? 'bg-brand-soft font-medium text-brand-ink' : 'text-ink-2 hover:bg-sunken',
                   )}
                 >
                   {f.label} {count > 0 && <span className="tabular-nums">{count}</span>}
@@ -161,7 +161,7 @@ export default function NotificationMenu({ notifications, deals, userId }) {
                     <button type="button" onClick={() => openNotification(n)} className="min-w-0 flex-1 py-2.5 text-left">
                       <span className="flex items-center gap-2">
                         {!n.is_read && (
-                          <span className={cn('h-2 w-2 shrink-0 rounded-full', isUrgent(n) ? 'bg-bad-fill' : 'bg-brand')} aria-label="ยังไม่อ่าน" />
+                          <span className={cn('h-2 w-2 shrink-0 rounded-full', isUrgent(n) ? 'bg-bad-fill' : 'bg-chart')} aria-label="ยังไม่อ่าน" />
                         )}
                         <span className={cn('truncate text-[13px]', n.is_read ? 'text-ink-2' : 'font-medium text-ink')}>{n.title}</span>
                       </span>

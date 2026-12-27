@@ -91,7 +91,7 @@ export default function SettingsPage() {
                     type="button"
                     aria-current={active.id === id ? 'page' : undefined}
                     onClick={() => open(id)}
-                    className={cn('flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors', active.id === id ? 'bg-sunken font-medium text-ink [&>svg]:text-brand' : 'text-ink-2 hover:text-ink [&>svg]:text-ink-3')}
+                    className={cn('flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors', active.id === id ? 'bg-sunken font-medium text-ink [&>svg]:text-brand-ink' : 'text-ink-2 hover:text-ink [&>svg]:text-ink-3')}
                   >
                     <Icon size={16} /> {label}
                   </button>

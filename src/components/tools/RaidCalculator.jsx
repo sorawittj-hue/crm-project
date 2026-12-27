@@ -49,7 +49,7 @@ export default function RaidCalculator() {
                       <td className="px-4 py-3">
                         <span className="font-semibold text-ink">{size(result.usable)}</span>
                         <span className="ml-2 text-[13px] text-ink-3">{result.efficiency}%</span>
-                        <span className="mt-1.5 block h-1.5 rounded-full bg-sunken"><span className="block h-full rounded-full bg-brand" style={{ width: `${result.efficiency}%` }} /></span>
+                        <span className="mt-1.5 block h-1.5 rounded-full bg-sunken"><span className="block h-full rounded-full bg-chart" style={{ width: `${result.efficiency}%` }} /></span>
                       </td>
                       <td className={cn('py-3 pr-4', result.survives === 0 ? 'font-medium text-bad' : 'text-ink-2')}>{survivesText(result)}</td>
                       <td className="py-3 pr-4 text-ink-2">{level.read}</td>

@@ -93,7 +93,7 @@ export default function GlobalAddDealModal() {
             <Input label="คาดว่าจะปิด" type="date" value={form.expected_close_date} onChange={set('expected_close_date')} />
           </div>
 
-          <button type="button" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} className="inline-flex items-center gap-1 text-[13px] font-medium text-brand">
+          <button type="button" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-ink">
             <ChevronDown size={15} className={showMore ? 'rotate-180' : ''} /> ขั้นตอนและหมายเหตุ
           </button>
           {showMore && (

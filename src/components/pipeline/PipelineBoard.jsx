@@ -904,7 +904,7 @@ export default function PipelineBoard({
                                   <span className="truncate">{stage.label}</span>
                                 </h3>
                                 {stageId === "lost" && !focusedStage && (
-                                  <button type="button" onClick={() => setShowLost(false)} className="shrink-0 text-xs font-medium text-brand hover:underline">
+                                  <button type="button" onClick={() => setShowLost(false)} className="shrink-0 text-xs link">
                                     ย่อ
                                   </button>
                                 )}
@@ -965,7 +965,7 @@ export default function PipelineBoard({
                                     <button
                                       type="button"
                                       onClick={() => onAddDeal?.()}
-                                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium text-brand hover:bg-brand-soft"
+                                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium text-brand-ink hover:bg-brand-soft"
                                     >
                                       <Plus size={13} /> เพิ่มดีล
                                     </button>
@@ -1064,7 +1064,7 @@ export default function PipelineBoard({
                         [stageId]: getStageLimit(stageId) + KANBAN_PAGE_SIZE,
                       }))
                     }
-                    className="w-full py-3 text-[13px] font-medium text-brand"
+                    className="w-full py-3 text-[13px] font-medium text-brand-ink"
                   >
                     แสดงเพิ่ม (อีก {stageDeals.length - getStageLimit(stageId)} ดีล)
                   </button>

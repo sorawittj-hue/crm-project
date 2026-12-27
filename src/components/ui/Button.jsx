@@ -5,7 +5,7 @@ const base =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium select-none transition-colors disabled:pointer-events-none disabled:opacity-50';
 
 const quiet = 'text-ink-2 hover:bg-sunken hover:text-ink';
-const solid = 'bg-action text-white hover:bg-action-hover';
+const solid = 'bg-brand text-on-brand hover:bg-brand-hover';
 
 const variants = {
   default: solid,
@@ -13,14 +13,14 @@ const variants = {
   dark: solid,
   amber: solid,
   destructive: 'bg-bad-fill text-white hover:brightness-110',
-  emerald: 'bg-good-fill text-white hover:brightness-110',
-  mint: 'bg-good-fill text-white hover:brightness-110',
+  emerald: solid,
+  mint: solid,
   outline: 'border border-line-strong bg-surface text-ink hover:bg-sunken',
   glass: 'border border-line-strong bg-surface text-ink hover:bg-sunken',
   secondary: 'bg-sunken text-ink hover:bg-line',
   ghost: quiet,
   minimal: quiet,
-  link: 'h-auto p-0 text-brand underline-offset-4 hover:underline',
+  link: 'link h-auto p-0',
 };
 
 const sizes = {

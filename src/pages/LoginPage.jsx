@@ -85,7 +85,6 @@ export default function LoginPage() {
     }
   };
 
-  const link = 'font-medium text-brand hover:underline';
   const isLogin = mode === 'login';
 
   return (
@@ -93,7 +92,7 @@ export default function LoginPage() {
       title={MODES[mode].title}
       subtitle={mode === 'forgot'
         ? 'ใส่อีเมลที่ใช้สมัคร ระบบจะส่งลิงก์สำหรับตั้งรหัสใหม่ให้'
-        : <>{isLogin ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?'} <button type="button" disabled={busy} onClick={() => switchMode(isLogin ? 'register' : 'login')} className={link}>{isLogin ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</button></>}
+        : <>{isLogin ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?'} <button type="button" disabled={busy} onClick={() => switchMode(isLogin ? 'register' : 'login')} className="link">{isLogin ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</button></>}
     >
       <form onSubmit={submit} className="mt-7 space-y-4">
         {problem && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2.5 text-[13px] text-bad">{problem}</p>}
@@ -110,14 +109,14 @@ export default function LoginPage() {
           />
         )}
         {mode === 'register' && <PasswordField label="พิมพ์รหัสผ่านอีกครั้ง" autoComplete="new-password" value={form.repeated} onChange={set('repeated')} disabled={busy} />}
-        {isLogin && <p className="!mt-2 text-right text-[13px]"><button type="button" onClick={() => switchMode('forgot')} className={link}>ลืมรหัสผ่าน?</button></p>}
+        {isLogin && <p className="!mt-2 text-right text-[13px]"><button type="button" onClick={() => switchMode('forgot')} className="link">ลืมรหัสผ่าน?</button></p>}
         <Button type="submit" size="lg" className="w-full" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" size={18} /> : MODES[mode].action}
         </Button>
       </form>
 
       {mode === 'forgot' ? (
-        <p className="mt-6 text-center text-sm"><button type="button" onClick={() => switchMode('login')} className={link}>กลับไปเข้าสู่ระบบ</button></p>
+        <p className="mt-6 text-center text-sm"><button type="button" onClick={() => switchMode('login')} className="link">กลับไปเข้าสู่ระบบ</button></p>
       ) : (
         <div className="mt-6 border-t border-line pt-6">
           <Button variant="outline" size="lg" className="w-full" onClick={tryIt} disabled={busy}>ลองใช้ก่อนโดยไม่ต้องสมัคร</Button>

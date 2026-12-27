@@ -19,7 +19,7 @@ export default function Rail() {
             className={({ isActive }) =>
               cn(
                 'flex flex-col items-center gap-0.5 rounded-lg py-1.5 text-[11px] leading-snug transition-colors',
-                isActive ? 'bg-ink/[0.06] font-medium text-ink [&>svg]:text-brand' : 'text-ink-3 hover:bg-ink/[0.04] hover:text-ink',
+                isActive ? 'bg-brand-soft font-medium text-ink' : 'text-ink-3 hover:bg-ink/[0.04] hover:text-ink',
               )
             }
           >
