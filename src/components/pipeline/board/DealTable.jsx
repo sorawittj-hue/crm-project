@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Sparkles } from 'lucide-react';
 import CompanyTile from '../../ui/CompanyTile';
+import RowCheck from '../../ui/RowCheck';
+import { useGrowingList } from '../../../hooks/useGrowingList';
 import { STAGE_COLORS, STAGE_IDS, STAGE_LABELS } from '../../../lib/constants';
 import { formatFullCurrency, formatThaiDate } from '../../../lib/formatters';
 import { cn } from '../../../lib/utils';
@@ -26,6 +28,8 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
     return [...deals].sort((a, b) => compare(a, b) * (sort.dir === 'asc' ? 1 : -1));
   }, [deals, sort]);
 
+  const { shown, end } = useGrowingList(rows);
+
   const sortBy = (column) => setSort((s) => ({ key: column.key, dir: s.key === column.key ? (s.dir === 'asc' ? 'desc' : 'asc') : column.first }));
 
   if (!rows.length) return <p className="px-6 py-14 text-center text-sm text-ink-3">ไม่มีดีลที่ตรงกับตัวกรอง</p>;
@@ -36,7 +40,7 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
         <thead>
           <tr className="border-b border-line">
             <th className="w-10 py-2">
-              <input type="checkbox" aria-label="เลือกดีลทั้งหมด" className="block h-4 w-4" checked={rows.every((d) => selectedIds.includes(d.id))} onChange={(e) => onSelect(e.target.checked ? rows.map((d) => d.id) : [])} />
+              <RowCheck label="เลือกดีลทั้งหมด" checked={rows.every((d) => selectedIds.includes(d.id))} onChange={(e) => onSelect(e.target.checked ? rows.map((d) => d.id) : [])} />
             </th>
             {COLUMNS.map((column) => {
               const active = sort.key === column.key;
@@ -53,20 +57,20 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
-          {rows.map((deal) => {
+          {shown.map((deal) => {
             const closed = isClosed(deal);
             const overdue = !closed && (deal.urgency === 'overdue' || deal.carriedOver);
             const checked = selectedIds.includes(deal.id);
             return (
               <tr key={deal.id} onClick={() => onOpen(deal)} className={cn('cursor-pointer transition-colors', checked ? 'bg-tint' : 'hover:bg-sunken/70')}>
                 <td className="py-1.5" onClick={(e) => e.stopPropagation()}>
-                  <input type="checkbox" aria-label={`เลือก ${deal.title}`} className="block h-4 w-4" checked={checked} onChange={() => onSelect(checked ? selectedIds.filter((id) => id !== deal.id) : [...selectedIds, deal.id])} />
+                  <RowCheck label={`เลือก ${deal.title}`} checked={checked} onChange={() => onSelect(checked ? selectedIds.filter((id) => id !== deal.id) : [...selectedIds, deal.id])} />
                 </td>
                 <td className="max-w-[320px] px-3 py-3">
                   <div className="flex items-center gap-3">
                     <CompanyTile name={deal.company || deal.title} />
                     <div className="min-w-0">
-                      <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(deal); }} className="block max-w-full truncate text-left font-medium text-ink hover:underline">{deal.company || deal.title}</button>
+                      <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(deal); }} className="-my-0.5 block max-w-full truncate py-0.5 text-left font-medium text-ink hover:underline">{deal.company || deal.title}</button>
                       {deal.company && <p className="truncate text-[13px] text-ink-3">{deal.title}</p>}
                     </div>
                   </div>
@@ -91,6 +95,7 @@ export default function DealTable({ deals, selectedIds, onSelect, onOpen, onMove
           })}
         </tbody>
       </table>
+      {end && <div ref={end} className="h-px" />}
     </div>
   );
 }

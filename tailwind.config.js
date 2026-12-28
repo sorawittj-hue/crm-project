@@ -1,3 +1,5 @@
+import plugin from 'tailwindcss/plugin';
+
 /** @type {import('tailwindcss').Config} */
 const token = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
 
@@ -13,6 +15,8 @@ const status = (name) => ({
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
+  // On a phone a hover style sticks after the tap, so hover is for a mouse only
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       fontFamily: {
@@ -74,9 +78,17 @@ export default {
           '0%': { backgroundPosition: '200% 0' },
           '100%': { backgroundPosition: '-200% 0' },
         },
+        // Waits a moment, so a page that is ready at once never flashes its placeholder
+        appear: { from: { opacity: 0 }, to: { opacity: 1 } },
+        grow: { from: { transform: 'scaleX(0)' }, to: { transform: 'scaleX(1)' } },
       },
-      animation: { shimmer: 'shimmer 1.8s linear infinite' },
+      animation: {
+        shimmer: 'shimmer 1.8s linear infinite',
+        appear: 'appear 0.2s ease-out 0.15s both',
+        grow: 'grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) both',
+      },
     },
   },
-  plugins: [],
+  // `touch:` is for fingers, whatever the screen size
+  plugins: [plugin(({ addVariant }) => addVariant('touch', '@media (pointer: coarse)'))],
 };

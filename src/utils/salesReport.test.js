@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSalesReport, resolveRange, weightedValue } from './salesReport';
+import { addFileSales, buildSalesReport, resolveRange, weightedValue } from './salesReport';
 
 const now = new Date(2026, 5, 15, 12);
 const at = (y, m, d) => new Date(y, m - 1, d, 12).toISOString();
@@ -59,5 +59,23 @@ describe('buildSalesReport', () => {
 
   it('returns no rate instead of zero when nothing closed', () => {
     expect(buildSalesReport({ deals: [], now }).winRate).toBeNull();
+  });
+});
+
+describe('addFileSales', () => {
+  const now = new Date(2026, 11, 28);
+  const { history } = buildSalesReport({ deals: [{ stage: 'won', value: 40, actual_close_date: '2026-10-05' }], now });
+  const fileMonths = [{ year: 2026, month: 11, hasFile: true, file: 100, dealTotal: 30 }, { year: 2026, month: 12, hasFile: true, file: 50, dealTotal: 80 }, { year: 2026, month: 10, hasFile: false, file: 0, dealTotal: 40 }];
+  const run = (preset) => addFileSales({ history, preset, range: resolveRange(preset, now), fileMonths });
+
+  it('uses the file where it has a month and won deals elsewhere', () => {
+    expect(run('3months').total).toBe(190);
+    expect(run('lastMonth').total).toBe(100);
+    expect(run('3months').history.slice(-3).map((m) => [m.sales, m.fromDeals, m.other])).toEqual([[40, 40, 0], [100, 30, 70], [50, 50, 0]]);
+  });
+
+  it('gives no total for a range that cuts through a month', () => {
+    expect(run('30days').total).toBeNull();
+    expect(run('all').total).toBeNull();
   });
 });

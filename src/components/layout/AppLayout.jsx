@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Loader2, Lock, Menu, Moon, Plus, Search, Sun } from 'lucide-react';
+import { Lock, Menu, Moon, Plus, Search, Sun } from 'lucide-react';
 import ErrorBoundary from './ErrorBoundary';
 import { DEMO_MONTHLY_TARGET } from '../../lib/localDb';
 import { useAppStore } from '../../store/useAppStore';
@@ -15,8 +15,10 @@ import { useSubscription } from '../../hooks/useSubscription';
 import { useNotifications, useProactiveEngine } from '../../hooks/useNotifications';
 import { useAutoBackup } from '../../hooks/useAutoBackup';
 import { useLiveSync } from '../../hooks/useLiveSync';
+import { usePageChange } from '../../hooks/usePageChange';
 import { usePreferencesSync } from '../../hooks/usePreferences';
 import { useSalesSheetSync, useSheetMonth } from '../../hooks/useSalesSheet';
+import { useSheetMatching } from '../../hooks/useSheetCheck';
 import { cn, parseYearMonth } from '../../lib/utils';
 import { matchShortcut } from '../../lib/shortcuts';
 import PageTransition from '../ui/PageTransition';
@@ -24,6 +26,7 @@ import CommandPalette from '../ui/CommandPalette';
 import PaywallModal from '../ui/PaywallModal';
 import WelcomeModal from '../ui/WelcomeModal';
 import { Button } from '../ui/Button';
+import { PageSkeleton } from '../ui/Skeleton';
 import GlobalAddDealModal from '../pipeline/GlobalAddDealModal';
 import AccountMenu from './AccountMenu';
 import Rail from './Rail';
@@ -59,16 +62,10 @@ function SuspendedScreen({ onSignOut }) {
   );
 }
 
-function PageLoading() {
-  return (
-    <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-ink-3">
-      <Loader2 className="animate-spin" size={18} /> กำลังโหลด
-    </div>
-  );
-}
+const SHAPES = { '/command': 'today', '/pipeline': 'board', '/sales': 'sales', '/analytics': 'report', '/settings': 'settings', '/tools': 'settings' };
 
 const tabClass = ({ isActive }) =>
-  cn('flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11px]', isActive ? 'font-medium text-ink' : 'text-ink-3');
+  cn('flex min-h-12 flex-col items-center justify-center gap-0.5 text-xs', isActive ? 'font-medium text-ink' : 'text-ink-3');
 
 const TabIcon = ({ icon: Icon, active }) => (
   <span className={cn('grid h-7 w-12 place-items-center rounded-full transition-colors', active && 'bg-brand-soft')}><Icon size={20} strokeWidth={1.8} /></span>
@@ -79,6 +76,7 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const navItems = useNavItems();
   const reduceMotion = useReducedMotion();
+  const main = usePageChange(navItems.find((item) => item.to === location.pathname)?.label);
   const {
     isSidebarOpen, toggleSidebar, closeSidebar,
     monthlyTarget, setMonthlyTarget,
@@ -105,6 +103,7 @@ export default function AppLayout() {
     ready: dealsLoaded && activitiesLoaded && (isGuestAccount || sheetLoaded),
   });
   useSalesSheetSync();
+  useSheetMatching();
   useAutoBackup();
   useLiveSync();
   usePreferencesSync();
@@ -141,6 +140,7 @@ export default function AppLayout() {
     profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'ผู้ใช้ทดลอง';
   const sidebar = {
     user, displayName, target, won, badges, onSignOut: signOut,
+    loading: !dealsLoaded || !(isGuestAccount || sheetLoaded),
     planLabel: isGuestAccount ? 'ทดลอง' : isPro ? 'Pro' : null,
   };
   const dataLoaded = dealsLoaded && customersLoaded && activitiesLoaded;
@@ -183,13 +183,14 @@ export default function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print z-30 shrink-0 bg-canvas">
           <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-1 px-4 md:px-8 lg:h-16">
-            <button type="button" onClick={() => navigate('/command')} aria-label="ไปหน้าวันนี้" className="mr-2 lg:hidden">
+            <button type="button" onClick={() => navigate('/command')} aria-label="ไปหน้าวันนี้" className="-ml-2 mr-0.5 grid h-11 w-11 shrink-0 place-items-center lg:hidden">
               <Logo />
             </button>
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-sunken px-3.5 text-left text-[13px] text-ink-3 transition-colors hover:text-ink lg:h-9 lg:max-w-[340px]"
+              aria-haspopup="dialog"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-sunken px-3.5 text-left text-[13px] text-ink-3 transition-colors hover:text-ink lg:h-9 lg:max-w-[340px]"
             >
               <Search size={16} className="shrink-0" />
               <span className="flex-1 truncate">ค้นหาดีล ลูกค้า</span>
@@ -214,14 +215,14 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main id="main" className="flex-1 overflow-y-auto bg-canvas">
+        <main id="main" ref={main} tabIndex={-1} className="flex-1 overflow-y-auto bg-canvas outline-none">
           <div className="mx-auto min-h-full max-w-[1560px] px-4 pb-12 pt-2 md:px-8 md:pt-3">
             <TrialBanner />
             {location.pathname !== '/sales' && <SheetPermissionBanner />}
             {!isGuestAccount && dataLoaded && (
               <SetupBanner target={target} customers={customers} deals={deals} activities={activities} />
             )}
-            <Suspense fallback={<PageLoading />}>
+            <Suspense fallback={<PageSkeleton shape={SHAPES[location.pathname]} />}>
               <PageTransition key={location.pathname}>
                 {/* One broken page must not take the menu down with it */}
                 <ErrorBoundary inline><Outlet /></ErrorBoundary>

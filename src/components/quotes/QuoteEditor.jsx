@@ -5,6 +5,7 @@ import { emptyItem, formatAmount, lineTotal, quoteProblem, quoteTotals, VAT_MODE
 import { Button } from '../ui/Button';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
 import Field from '../ui/Field';
+import MoneyInput from '../ui/MoneyInput';
 
 const EARLY = ['lead', 'contact'];
 
@@ -40,7 +41,7 @@ export default function QuoteEditor({ quote, deal, others, onSave, onClose }) {
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} className="max-w-3xl">
+    <Dialog open onOpenChange={(open) => !open && onClose()} className="max-w-3xl" confirmClose>
       <DialogContent className="p-5 md:p-6">
         <DialogTitle>{quote.id ? `แก้ไข ${quote.number}` : 'ใบเสนอราคาใหม่'}</DialogTitle>
         <form onSubmit={submit} className="mt-5 space-y-6">
@@ -74,7 +75,7 @@ export default function QuoteEditor({ quote, deal, others, onSave, onClose }) {
                   <div className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-[90px_110px_1fr_1fr]">
                     <Field label="จำนวน" type="number" min="0" step="any" value={item.qty} onChange={setItem(i, 'qty')} />
                     <Field label="หน่วย" placeholder="เครื่อง" value={item.unit} onChange={setItem(i, 'unit')} />
-                    <Field label="ราคาต่อหน่วย" type="number" min="0" step="any" value={item.price} onChange={setItem(i, 'price')} />
+                    <Field label="ราคาต่อหน่วย" as={MoneyInput} value={item.price} onChange={setItem(i, 'price')} />
                     <p className="pb-2 text-right text-sm font-medium tabular-nums text-ink">{formatAmount(lineTotal(item))}</p>
                   </div>
                 </li>
@@ -85,7 +86,7 @@ export default function QuoteEditor({ quote, deal, others, onSave, onClose }) {
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="space-y-4">
-              <Field label="ส่วนลด (บาท)" type="number" min="0" step="any" value={form.discount} onChange={set('discount')} />
+              <Field label="ส่วนลด (บาท)" as={MoneyInput} value={form.discount} onChange={set('discount')} />
               <Field as="select" label="ภาษีมูลค่าเพิ่ม" value={form.vat} onChange={set('vat')}>
                 {Object.entries(VAT_MODES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </Field>
@@ -108,7 +109,7 @@ export default function QuoteEditor({ quote, deal, others, onSave, onClose }) {
           )}
 
           {problem && <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 text-[13px] text-bad">{problem}</p>}
-          <div className="flex justify-end gap-2">
+          <div className="form-actions">
             <Button variant="outline" onClick={onClose}>ยกเลิก</Button>
             <Button type="submit" disabled={saving}>{saving && <Loader2 size={15} className="animate-spin" />} บันทึก</Button>
           </div>

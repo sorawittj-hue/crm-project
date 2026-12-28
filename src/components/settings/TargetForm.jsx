@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '../ui/Button';
+import MoneyInput from '../ui/MoneyInput';
 import { formatFullCurrency } from '../../lib/formatters';
 
 /** Shows a monthly target and lets it be edited in place. `onSave` resolves when stored. */
@@ -38,7 +39,7 @@ export default function TargetForm({ value, label, onSave }) {
     <form onSubmit={save} className="flex flex-wrap items-end gap-2">
       <label className="min-w-[200px] flex-1 text-[13px] font-medium text-ink-2">
         {label} (บาท)
-        <input autoFocus type="number" min="0" inputMode="numeric" value={draft} onChange={(e) => setDraft(e.target.value)} className="field mt-1.5 h-10 tabular-nums" />
+        <MoneyInput autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} className="field mt-1.5 h-10 tabular-nums" />
       </label>
       <Button variant="ghost" onClick={() => setDraft(null)} disabled={saving}>ยกเลิก</Button>
       <Button type="submit" disabled={saving}>{saving && <Loader2 size={15} className="animate-spin" />} บันทึก</Button>

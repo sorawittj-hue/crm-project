@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildAgenda, buildWorkQueue, calendarDaysBetween, countDoneToday, toISODate, workingDaysLeft } from './workQueue';
+import { buildAgenda, buildWorkQueue, calendarDaysBetween, countDoneToday, isPastMonth, overdueByMonth, toISODate, workingDaysLeft } from './workQueue';
 
 const now = new Date(2026, 11, 23, 10, 0);
 const at = (days, hour = 9) => new Date(2026, 11, 23 + days, hour).toISOString();
@@ -61,7 +61,22 @@ describe('buildWorkQueue', () => {
   });
 });
 
+describe('overdueByMonth', () => {
+  it('groups late open deals by their planned month, newest month and biggest deal first', () => {
+    const now = new Date(2026, 11, 28);
+    const deal = (id, day, value = 1, stage = 'proposal') => ({ id, expected_close_date: day, value, stage });
+    const groups = overdueByMonth([deal('a', '2026-08-02'), deal('b', '2026-12-01', 5), deal('c', '2026-12-27', 9), deal('today', '2026-12-28'), deal('won', '2026-08-01', 1, 'won'), deal('none', null)], now);
+    expect(groups.map((g) => [g.key, g.month, g.deals.map((d) => d.id)])).toEqual([['2026-12', 12, ['c', 'b']], ['2026-08', 8, ['a']]]);
+    expect(groups[0].deals[0].daysLate).toBe(1);
+  });
+});
+
 describe('calendar helpers', () => {
+  it('knows an earlier month from this one', () => {
+    const now = new Date(2027, 0, 2);
+    expect(['2026-12-31', '2027-01-01', '2027-02-01', null].map((day) => isPastMonth(day, now))).toEqual([true, false, false, false]);
+  });
+
   it('counts calendar days, not 24-hour blocks', () => {
     expect(calendarDaysBetween(new Date(2026, 11, 23, 23, 59), new Date(2026, 11, 24, 0, 1))).toBe(1);
     expect(calendarDaysBetween(now, '2026-12-23')).toBe(0);

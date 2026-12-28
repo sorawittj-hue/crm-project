@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cn } from '../../lib/utils';
 
 const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium select-none transition-colors disabled:pointer-events-none disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium select-none transition-[color,background-color,border-color,transform,filter] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
 
 const quiet = 'text-ink-2 hover:bg-sunken hover:text-ink';
 const solid = 'bg-brand text-on-brand hover:bg-brand-hover';
@@ -20,15 +20,15 @@ const variants = {
   secondary: 'bg-sunken text-ink hover:bg-line',
   ghost: quiet,
   minimal: quiet,
-  link: 'link h-auto p-0',
+  link: 'link h-auto touch:min-h-0 p-0',
 };
 
 const sizes = {
-  default: 'h-10 px-4 text-sm',
-  sm: 'h-9 px-3 text-[13px]',
+  default: 'h-10 touch:min-h-11 px-4 text-sm',
+  sm: 'h-9 touch:min-h-11 px-3 text-[13px]',
   lg: 'h-11 px-5 text-[15px]',
-  icon: 'h-10 w-10 p-0',
-  xs: 'h-7 px-2.5 text-xs',
+  icon: 'h-10 w-10 touch:min-h-11 touch:min-w-11 p-0',
+  xs: 'h-7 touch:min-h-9 px-2.5 text-xs',
 };
 
 const Button = React.forwardRef(

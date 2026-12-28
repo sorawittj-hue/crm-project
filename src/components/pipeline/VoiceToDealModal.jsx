@@ -78,7 +78,7 @@ function VoiceForm({ onSave }) {
 
 export default function VoiceToDealModal({ open, onOpenChange, onSaveDeal }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} confirmClose>
       <DialogContent className="p-5 md:p-6">
         <DialogTitle>พูดเพื่อสร้างดีล</DialogTitle>
         <DialogDescription className="mt-1">บอกชื่อบริษัท งาน ราคา และวันที่ แล้วตรวจก่อนบันทึก</DialogDescription>

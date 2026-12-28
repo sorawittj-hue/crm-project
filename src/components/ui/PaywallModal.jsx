@@ -29,7 +29,7 @@ function SignUpForm({ onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(null); // 'ready' | 'confirm'
-  const [own] = useState(() => { const d = ownTrialData(); return d.customers.length + d.deals.length + d.activities.length; });
+  const [own] = useState(() => { const d = ownTrialData(); return d.customers.length + d.deals.length + d.activities.length + d.templates.length; });
   const bind = (key) => ({ value: form[key], onChange: (e) => setForm((f) => ({ ...f, [key]: e.target.value })) });
 
   const submit = async (e) => {

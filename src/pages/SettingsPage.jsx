@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Building2, Database, History, ListTree, Loader2, Plug, ShieldCheck, Target, Trash2, User, Users } from 'lucide-react';
+import { Bell, Building2, Database, History, ListTree, Plug, ShieldCheck, Target, Trash2, User, Users } from 'lucide-react';
 import PageHeader from '../components/layout/PageHeader';
 import { AccountSection } from '../components/settings/AccountSection';
 import { AuditLogSection } from '../components/settings/AuditLogSection';
@@ -18,6 +18,7 @@ import { useSettings } from '../hooks/useSettings';
 import { useTeam } from '../hooks/useTeam';
 import { useMyProfile } from '../hooks/useUserProfiles';
 import { cn } from '../lib/utils';
+import { PageSkeleton } from '../components/ui/Skeleton';
 
 const GROUPS = [
   {
@@ -66,7 +67,7 @@ export default function SettingsPage() {
   const open = (id) => setParams({ section: id }, { replace: true });
 
   if (settingsLoading || teamLoading) {
-    return <p className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-ink-3"><Loader2 className="animate-spin" size={18} /> กำลังโหลดการตั้งค่า</p>;
+    return <PageSkeleton shape="settings" />;
   }
 
   return (

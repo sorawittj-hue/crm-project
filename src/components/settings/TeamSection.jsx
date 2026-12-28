@@ -7,6 +7,7 @@ import { formatFullCurrency } from '../../lib/formatters';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { Button } from '../ui/Button';
 import Field from '../ui/Field';
+import MoneyInput from '../ui/MoneyInput';
 import { Section } from './parts';
 
 function MemberForm({ member, saving, onSave, onCancel }) {
@@ -17,7 +18,7 @@ function MemberForm({ member, saving, onSave, onCancel }) {
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label="ชื่อ" required autoFocus value={form.name} onChange={set('name')} />
         <Field label="ตำแหน่ง" value={form.role} onChange={set('role')} />
-        <Field label="เป้าต่อเดือน (บาท)" type="number" min="0" value={form.goal} onChange={set('goal')} />
+        <Field label="เป้าต่อเดือน (บาท)" as={MoneyInput} value={form.goal} onChange={set('goal')} />
       </div>
       <div className="flex justify-end gap-2">
         <Button variant="ghost" size="sm" onClick={onCancel}>ยกเลิก</Button>

@@ -5,6 +5,12 @@ export function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
+/** For a dialog that starts with a field already filled in: keeps the phone keyboard closed until it is wanted. */
+export const focusDialogItself = (event) => {
+  event.preventDefault();
+  event.currentTarget.focus();
+};
+
 export function parseYearMonth(dateVal) {
   if (!dateVal) return null;
   if (dateVal instanceof Date) {

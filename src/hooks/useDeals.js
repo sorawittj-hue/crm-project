@@ -3,9 +3,10 @@ import { addDeal, addMultipleDeals, deleteDeals, fetchDeals, restoreDeals, updat
 import { useToast } from '../components/ui/Toast';
 import { useAuth } from './useAuth';
 import { dispatchNotification } from '../services/integrationService';
+import { useFollowsSheet } from './useSalesSheet';
 import { useSubscription } from './useSubscription';
 import { localDeals } from '../lib/localDb';
-import { toISODate } from '../utils/workQueue';
+import { isPastMonth, toISODate } from '../utils/workQueue';
 import { useAppStore } from '../store/useAppStore';
 
 const DEALS = { queryKey: ['deals'] };
@@ -78,9 +79,10 @@ export function useAddDeal() {
   const toast = useToast();
   const { user } = useAuth();
   const { isGuestAccount } = useSubscription();
+  const followsSheet = useFollowsSheet();
 
   return useMutation({
-    mutationFn: async (deal) => (isGuestAccount ? localDeals.add(deal) : addDeal(deal)),
+    mutationFn: async (deal) => (isGuestAccount ? localDeals.add(deal) : addDeal({ sheet_pending: followsSheet && !isPastMonth(deal.actual_close_date), ...deal })),
     onSuccess: (deal) => {
       prepend(queryClient, [deal]);
       const boardDay = deal.actual_close_date || deal.expected_close_date;

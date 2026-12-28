@@ -28,6 +28,7 @@ const getSessionKeys = () => {
     DEALS: `nova_local_deals_${sid}`,
     CUSTOMERS: `nova_local_customers_${sid}`,
     ACTIVITIES: `nova_local_activities_${sid}`,
+    TEMPLATES: `nova_local_templates_${sid}`,
   };
 };
 
@@ -85,6 +86,7 @@ export const endLocalTrial = () => {
   localStorage.removeItem(keys.DEALS);
   localStorage.removeItem(keys.CUSTOMERS);
   localStorage.removeItem(keys.ACTIVITIES);
+  localStorage.removeItem(keys.TEMPLATES);
   // Also clear legacy keys
   localStorage.removeItem(GLOBAL_KEYS.TRIAL_STATE);
   localStorage.removeItem('nova_local_deals');
@@ -175,3 +177,4 @@ const table = (keyName, prefix) => {
 export const localDeals = table('DEALS', 'deal');
 export const localCustomers = table('CUSTOMERS', 'cust');
 export const localActivities = table('ACTIVITIES', 'act');
+export const localTemplates = table('TEMPLATES', 'tpl');

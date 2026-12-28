@@ -6,6 +6,7 @@ import { formatThaiDateTime } from '../../../lib/formatters';
 import { Button } from '../../ui/Button';
 import ConfirmDialog from '../../ui/ConfirmDialog';
 import { Textarea } from '../../ui/Textarea';
+import { RowsSkeleton } from '../../ui/Skeleton';
 
 const TYPES = [
   { id: 'call', label: 'โทร', icon: Phone },
@@ -44,7 +45,7 @@ export default function HistoryTab({ deal, activities, isLoading }) {
         <div className="flex justify-end"><Button type="submit" size="sm" disabled={addActivity.isPending}>{addActivity.isPending && <Loader2 size={14} className="animate-spin" />} บันทึก</Button></div>
       </form>
 
-      {isLoading && <Loader2 className="mx-auto animate-spin text-ink-3" size={20} />}
+      {isLoading && <RowsSkeleton />}
       {!isLoading && !activities.length && <p className="py-6 text-center text-sm text-ink-3">ยังไม่มีประวัติ บันทึกครั้งแรกได้ด้านบน</p>}
       {activities.length > 0 && (
         <ul className="divide-y divide-line border-t border-line">

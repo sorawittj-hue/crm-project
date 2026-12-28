@@ -44,7 +44,7 @@ export default function CustomerForm({ customer, saveLabel = 'บันทึก
       <Field as="textarea" label="ที่อยู่" rows={2} {...bind('address')} />
       <Field as="textarea" label="บันทึก" rows={3} {...bind('notes')} />
       {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
-      <div className="flex items-center gap-2 pt-1">
+      <div className="form-actions">
         {extra}
         <span className="flex-1" />
         {onCancel && <Button variant="outline" onClick={onCancel} disabled={saving}>ยกเลิก</Button>}

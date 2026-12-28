@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Copy, Loader2, Trash2, X } from 'lucide-react';
 import { useAccessGuard } from '../../hooks/useAccessGuard';
 import { useDealActivities } from '../../hooks/useActivities';
+import { useFollowsSheet } from '../../hooks/useSalesSheet';
 import { useSubscription } from '../../hooks/useSubscription';
 import { formatFullCurrency, formatThaiDate } from '../../lib/formatters';
 import { STAGE_LABELS } from '../../lib/constants';
-import { cn } from '../../lib/utils';
+import { cn, focusDialogItself } from '../../lib/utils';
 import { loadCustomFields } from '../../utils/customFields';
 import { quotesOf } from '../../utils/quote';
+import InFileField from '../sales/InFileField';
 import { Button } from '../ui/Button';
 import CompanyTile from '../ui/CompanyTile';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
@@ -27,7 +29,7 @@ const TABS = [['overview', 'ทำต่อ'], ['history', 'ประวัต�
 const CLONE_OMIT = new Set([
   'id', 'owner_id', 'actual_close_date', 'created_at', 'updated_at', 'last_activity', 'won_reason', 'lost_reason', 'metadata',
   '_agingDays', 'agingDays', 'focusScore', 'weightedValue', 'daysInactive', 'daysUntilClose', 'isActive', 'isAtRisk', 'recommendedAction',
-  'daysOpen', 'healthScore',
+  'daysOpen', 'healthScore', 'sheet_pending',
 ]);
 
 /** The whole deal. `inline` renders it inside a page instead of a dialog. */
@@ -39,6 +41,7 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
   const { canUsePremiumFeatures } = useSubscription();
   const { data: activities = [], isLoading } = useDealActivities(deal.id);
 
+  const followsSheet = useFollowsSheet();
   const isClosed = ['won', 'lost'].includes(deal.stage);
   const owner = teamMembers.find((m) => m.id === deal.assigned_to);
   const custom = loadCustomFields().filter((f) => deal.metadata?.custom_fields?.[f.key]);
@@ -59,21 +62,23 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
   return (
     <div className="flex h-full flex-col">
       <header className="shrink-0 border-b border-line px-5 pt-4 md:px-6">
-        <div className="flex items-start gap-3">
+        <div className={cn('flex items-start gap-3', !inline && 'max-sm:flex-wrap')}>
           <CompanyTile name={deal.company || deal.title} size="lg" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 max-sm:basis-2/3">
             <Title className="text-xl font-semibold leading-snug text-ink">{deal.title || 'ไม่มีชื่อดีล'}</Title>
             <p className="mt-0.5 truncate text-sm text-ink-3">{[deal.company, deal.contact, owner && `ดูแลโดย ${owner.name}`].filter(Boolean).join(' · ') || 'ยังไม่ระบุบริษัท'}</p>
           </div>
+          <div className={cn('flex shrink-0', !inline && '-mr-2 -mt-1 max-sm:order-first max-sm:-mb-2 max-sm:-mt-2 max-sm:basis-full max-sm:justify-end')}>
           <button type="button" className="icon-btn" aria-label="ทำสำเนาดีล" title="ทำสำเนาดีล" onClick={clone} disabled={cloning}>{cloning ? <Loader2 size={16} className="animate-spin" /> : <Copy size={16} />}</button>
           <button type="button" className="icon-btn hover:text-bad" aria-label="ลบดีล" title="ลบดีล" onClick={() => guard(() => onRequestDelete(deal.id))}><Trash2 size={16} /></button>
           {!inline && <button type="button" className="icon-btn" aria-label="ปิดหน้าต่าง" onClick={onClose}><X size={18} /></button>}
+          </div>
         </div>
 
         <dl className="mt-4 grid grid-cols-[1.4fr_1fr_1.2fr] gap-3">
           <div className="min-w-0">
             <dt className="text-xs text-ink-3">มูลค่า</dt>
-            <dd><InlineEdit label="มูลค่า" type="number" min="0" value={deal.value} display={formatFullCurrency(deal.value)} className="number-display text-xl text-ink" onSave={(v) => save({ value: Math.max(0, Number(v) || 0) })} /></dd>
+            <dd><InlineEdit label="มูลค่า" money value={deal.value} display={formatFullCurrency(deal.value)} className="number-display text-xl text-ink" onSave={(v) => save({ value: Math.max(0, Number(v) || 0) })} /></dd>
           </div>
           <div className="min-w-0">
             <dt className="text-xs text-ink-3">โอกาสปิด</dt>
@@ -89,6 +94,9 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
           </div>
         </dl>
 
+        {deal.stage === 'won' && (
+          <div className="mt-3"><InFileField shown={followsSheet} checked={!deal.sheet_pending} onChange={(inFile) => save({ sheet_pending: !inFile })} /></div>
+        )}
         {isClosed ? (
           <div className="mt-3 flex items-center justify-between gap-3">
             <p className={cn('text-sm font-medium', deal.stage === 'won' ? 'text-good' : 'text-bad')}>
@@ -110,7 +118,7 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
                     title={current ? 'ขั้นตอนตอนนี้' : `ย้ายไป ${STAGE_LABELS[id]}`}
                     onClick={() => !current && save({ stage: id })}
                     className={cn(
-                      'truncate border-t-[3px] pt-1.5 text-left text-xs transition-colors',
+                      'truncate border-t-[3px] pt-1.5 text-left text-xs transition-colors touch:min-h-11',
                       reached ? 'border-brand text-ink' : 'border-line text-ink-3 hover:border-line-strong hover:text-ink',
                       current && 'font-medium text-brand-ink',
                     )}
@@ -129,7 +137,7 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
 
         <div role="tablist" className="no-scrollbar -mb-px mt-3 flex gap-4 overflow-x-auto sm:gap-5">
           {TABS.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn('shrink-0 border-b-2 py-2.5 text-sm transition-colors', tab === id ? 'border-brand font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink')}>
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn('min-w-9 shrink-0 border-b-2 py-2.5 text-sm transition-colors touch:min-h-11 touch:min-w-11', tab === id ? 'border-brand font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink')}>
               {label}{counts[id] > 0 && <span className="ml-1 text-xs text-ink-3">{counts[id]}</span>}
             </button>
           ))}
@@ -167,8 +175,8 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
 export default function DealDetailSidebar({ isOpen, deal, onClose, ...rest }) {
   if (!deal) return null;
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()} placement="right">
-      <DialogContent showCloseButton={false}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()} placement="right" confirmClose>
+      <DialogContent showCloseButton={false} onOpenAutoFocus={focusDialogItself}>
         <DealPanel key={deal.id} deal={deal} onClose={onClose} {...rest} />
       </DialogContent>
     </Dialog>

@@ -44,6 +44,26 @@ export function resolveRange(preset, now = new Date(), custom = {}) {
   }
 }
 
+const WHOLE_MONTHS = ['thisMonth', 'lastMonth', '3months', '6months', 'thisYear'];
+
+/**
+ * Puts the linked sales file next to the deals. The file only has monthly totals, so `total` is null for a
+ * range that cuts through a month. Months the file does not have keep their won deals.
+ * `fileMonths` come from sheetCheck.
+ */
+export function addFileSales({ history, preset, range, fileMonths }) {
+  const files = new Map(fileMonths.filter((m) => m.hasFile).map((m) => [m.year * 12 + m.month - 1, m]));
+  const months = history.map((m) => {
+    const file = files.get(m.key);
+    if (!file) return { ...m, sales: m.won, fromDeals: m.won, other: 0 };
+    const fromDeals = Math.min(file.dealTotal, Math.max(0, file.file));
+    return { ...m, sales: file.file, fromDeals, other: Math.max(0, file.file - fromDeals) };
+  });
+  const inRange = months.filter((m) => m.date >= range.from && m.date <= range.to);
+  const total = WHOLE_MONTHS.includes(preset) && inRange.some((m) => files.has(m.key)) ? inRange.reduce((t, m) => t + m.sales, 0) : null;
+  return { history: months, total };
+}
+
 function countReasons(deals, pick) {
   const groups = new Map();
   for (const deal of deals) {

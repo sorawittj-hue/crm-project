@@ -10,7 +10,7 @@ import { useAppStore } from '../store/useAppStore';
 import { useDealWorkflow } from '../hooks/useDealWorkflow';
 import { useBulkDealActions } from '../hooks/useBulkDealActions';
 import MonthlyPipeline from '../components/pipeline/MonthlyPipeline';
-import { ChevronDown, Download, KanbanSquare, List, Loader2, Mic, MoreHorizontal, Plus, RefreshCw, ScanLine, Search, SquareUser, Upload, X } from 'lucide-react';
+import { CalendarX2, ChevronDown, Download, KanbanSquare, List, Loader2, Mic, MoreHorizontal, Plus, RefreshCw, ScanLine, Search, SquareUser, Upload, X } from 'lucide-react';
 
 // Lazy-load PDFImporter to avoid bundling pdfjs-dist (~5MB) in initial load
 const PDFImporter = lazy(() => import('../components/pipeline/PDFImporter'));
@@ -19,8 +19,9 @@ import ImportDealsDialog from '../components/pipeline/ImportDealsDialog';
 import VoiceToDealModal from '../components/pipeline/VoiceToDealModal';
 
 import { Button } from '../components/ui/Button';
+import { PageSkeleton } from '../components/ui/Skeleton';
 import { downloadCsv } from '../utils/exportUtils';
-import { toISODate } from '../utils/workQueue';
+import { overdueByMonth, toISODate } from '../utils/workQueue';
 import { STAGE_LABELS } from '../lib/constants';
 import PageHeader from '../components/layout/PageHeader';
 
@@ -32,6 +33,8 @@ const VIEWS = [
   { id: 'spotlight', label: 'ทีละดีล', icon: SquareUser },
   { id: 'renewals', label: 'ต่ออายุ', icon: RefreshCw },
 ];
+const OVERDUE_VIEW = { id: 'overdue', label: 'เลยวันปิด', icon: CalendarX2 };
+const BOARDS = ['renewals', 'overdue']; // Views that look at every month at once
 
 export default function PipelinePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -64,7 +67,7 @@ export default function PipelinePage() {
   const [pipelineFilter, setPipelineFilter] = useState(() => searchParams.get('filter') || (searchParams.get('owner') === 'me' ? 'my-deals' : 'all'));
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
-  const [boardType, setBoardType] = useState(() => searchParams.get('board') === 'renewals' ? 'renewals' : 'pipeline'); // 'pipeline' | 'renewals'
+  const [boardType, setBoardType] = useState(() => BOARDS.includes(searchParams.get('board')) ? searchParams.get('board') : 'pipeline'); // 'pipeline' | 'renewals' | 'overdue'
   const [viewMode, setViewMode] = useState(() => ['kanban', 'spotlight', 'list'].includes(searchParams.get('view')) ? searchParams.get('view') : 'kanban'); // 'kanban' | 'spotlight' | 'list'
 
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('q') || '');
@@ -117,11 +120,13 @@ export default function PipelinePage() {
     return result;
   }, [deals, debouncedSearchTerm]);
 
-  const activeView = boardType === 'renewals' ? 'renewals' : viewMode;
+  const activeView = boardType === 'pipeline' ? viewMode : boardType;
   const selectView = (id) => {
-    setBoardType(id === 'renewals' ? 'renewals' : 'pipeline');
-    if (id !== 'renewals') setViewMode(id);
+    setBoardType(BOARDS.includes(id) ? id : 'pipeline');
+    if (!BOARDS.includes(id)) setViewMode(id);
   };
+  const hasOverdue = useMemo(() => overdueByMonth(deals || []).length > 0, [deals]);
+  const views = hasOverdue || boardType === 'overdue' ? [...VIEWS, OVERDUE_VIEW] : VIEWS;
 
   const exportCsv = () =>
     downloadCsv(
@@ -146,7 +151,7 @@ export default function PipelinePage() {
   ];
 
   if (isLoading) {
-    return <p className="flex h-[60vh] items-center justify-center gap-2 text-sm text-ink-3"><Loader2 className="animate-spin" size={18} /> กำลังโหลดดีล</p>;
+    return <PageSkeleton shape="board" />;
   }
   if (error) {
     return (
@@ -181,7 +186,7 @@ export default function PipelinePage() {
               )}
             </div>
             <div className="seg max-w-full overflow-x-auto no-scrollbar max-md:order-last max-md:w-full max-md:[&>button]:flex-1" role="group" aria-label="รูปแบบการแสดงผล">
-              {VIEWS.map((view) => (
+              {views.map((view) => (
                 <button key={view.id} type="button" aria-pressed={activeView === view.id} onClick={() => selectView(view.id)}>
                   <view.icon size={15} className="max-md:hidden" /> {view.label}
                 </button>
@@ -189,7 +194,7 @@ export default function PipelinePage() {
             </div>
             <div className="relative flex">
               <Button size="sm" className="rounded-r-none max-md:hidden" onClick={() => openQuickAdd()}><Plus size={16} /> ดีล</Button>
-              <Button size="sm" className="px-2 max-md:border max-md:border-line-strong max-md:bg-surface max-md:text-ink max-md:hover:bg-sunken md:rounded-l-none md:border-l md:border-white/30" aria-label="เพิ่มแบบอื่นและส่งออก" title="เพิ่มแบบอื่นและส่งออก" aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={() => setIsMenuOpen((v) => !v)}>
+              <Button size="sm" className="px-2 touch:min-w-11 max-md:border max-md:border-line-strong max-md:bg-surface max-md:text-ink max-md:hover:bg-sunken md:rounded-l-none md:border-l md:border-white/30" aria-label="เพิ่มแบบอื่นและส่งออก" title="เพิ่มแบบอื่นและส่งออก" aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={() => setIsMenuOpen((v) => !v)}>
                 <ChevronDown size={16} className="max-md:hidden" /><MoreHorizontal size={18} className="md:hidden" />
               </Button>
               {isMenuOpen && (

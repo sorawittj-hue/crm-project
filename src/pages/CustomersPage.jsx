@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Download, Mail, Phone, Plus, Search, Trash2, Upload, X } from 'lucide-react';
+import { Download, Mail, Phone, Plus, Search, SlidersHorizontal, Trash2, Upload, X } from 'lucide-react';
 import CustomerForm from '../components/customers/CustomerForm';
 import CustomerPanel from '../components/customers/CustomerPanel';
 import ImportCustomersDialog from '../components/customers/ImportCustomersDialog';
@@ -11,10 +11,14 @@ import CompanyTile from '../components/ui/CompanyTile';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { Dialog, DialogContent, DialogTitle } from '../components/ui/Dialog';
 import { useToast } from '../components/ui/Toast';
+import { PageSkeleton } from '../components/ui/Skeleton';
+import RowCheck from '../components/ui/RowCheck';
 import { useAccessGuard } from '../hooks/useAccessGuard';
 import { useActivities } from '../hooks/useActivities';
 import { useCreateCustomer, useCustomers, useDeleteCustomer, useUpdateCustomer } from '../hooks/useCustomers';
 import { useDeals } from '../hooks/useDeals';
+import { useGrowingList } from '../hooks/useGrowingList';
+import { useIsDesktop } from '../hooks/useMediaQuery';
 import { formatCurrency } from '../lib/formatters';
 import { cn } from '../lib/utils';
 import { buildCustomerHealth, suggestTierUpgrade } from '../utils/customerIntelligence';
@@ -28,6 +32,16 @@ const GRADES = {
   C: 'ทั่วไป',
   D: 'ต้องฟื้นฟู',
 };
+
+const SORTS = [
+  ['health-asc', 'ต้องดูแลก่อน'],
+  ['clv-desc', 'มูลค่ามากไปน้อย'],
+  ['clv-asc', 'มูลค่าน้อยไปมาก'],
+  ['health-desc', 'ความสัมพันธ์ดีสุด'],
+  ['name-asc', 'ชื่อ ก-ฮ'],
+  ['name-desc', 'ชื่อ ฮ-ก'],
+  ['date-desc', 'อัปเดตล่าสุด'],
+];
 
 function HealthBar({ customer, className }) {
   return (
@@ -69,13 +83,13 @@ function CustomerRow({ customer, onOpen, onSelect, isSelected }) {
   return (
     <tr className={cn('cursor-pointer transition-colors', isSelected ? 'bg-tint' : 'hover:bg-sunken/70')} onClick={() => onOpen(customer)}>
       <td className="w-10 py-3" onClick={(e) => e.stopPropagation()}>
-        <input type="checkbox" aria-label={`เลือก ${customer.name}`} checked={isSelected} onChange={() => onSelect(customer.id)} className="block h-4 w-4" />
+        <RowCheck label={`เลือก ${customer.name}`} checked={isSelected} onChange={() => onSelect(customer.id)} />
       </td>
       <td className="max-w-[320px] px-3 py-2.5">
         <div className="flex items-center gap-3">
           <CompanyTile name={customer.company || customer.name} />
           <div className="min-w-0">
-            <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(customer); }} className="block max-w-full truncate text-left font-medium text-ink">
+            <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(customer); }} className="-my-0.5 block max-w-full truncate py-0.5 text-left font-medium text-ink">
               {customer.company || customer.name}
             </button>
             {customer.company && customer.name !== customer.company && <p className="truncate text-[13px] text-ink-3">{customer.name}</p>}
@@ -115,19 +129,34 @@ export default function CustomersPage() {
   const { guard } = useAccessGuard();
   const toast = useToast();
 
-  const [searchParams] = useSearchParams();
+  // The filters live in the address, so they are still there after a visit to another page
+  const [searchParams, setSearchParams] = useSearchParams();
+  const setFilter = (name, value, none = 'all') => setSearchParams((params) => {
+    if (value === none) params.delete(name);
+    else params.set(name, value);
+    return params;
+  }, { replace: true });
   const queryParam = searchParams.get('q') || '';
   const [searchTerm, setSearchTerm] = useState(queryParam);
   useEffect(() => setSearchTerm(queryParam), [queryParam]);
+  useEffect(() => {
+    if (searchTerm === queryParam) return undefined;
+    const timer = setTimeout(() => setFilter('q', searchTerm, ''), 400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
   const query = useDeferredValue(searchTerm.trim().toLowerCase());
-  const [gradeFilter, setGradeFilter] = useState('all');
-  const [industryFilter, setIndustryFilter] = useState('all');
+  const gradeFilter = searchParams.get('grade') || 'all';
+  const industryFilter = searchParams.get('industry') || 'all';
+  const viewMode = searchParams.get('view') === 'grid' ? 'grid' : 'list';
+  const sort = SORTS.some(([id]) => id === searchParams.get('sort')) ? searchParams.get('sort') : SORTS[0][0];
+  const [sortBy, sortOrder] = sort.split('-');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount = [gradeFilter !== 'all', industryFilter !== 'all', sort !== SORTS[0][0]].filter(Boolean).length;
+  const isDesktop = useIsDesktop();
   const [openId, setOpenId] = useState(null);
   const [dialog, setDialog] = useState(null); // 'add' | 'import' | 'delete' | 'bulk-delete'
   const [selectedIds, setSelectedIds] = useState([]);
-  const [viewMode, setViewMode] = useState('list');
-  const [sortBy, setSortBy] = useState('health');
-  const [sortOrder, setSortOrder] = useState('asc');
 
   const enrichedCustomers = useMemo(() => {
     if (!customers) return [];
@@ -167,6 +196,8 @@ export default function CustomersPage() {
     return result;
   }, [enrichedCustomers, query, gradeFilter, industryFilter, sortBy, sortOrder]);
 
+  const { shown, end } = useGrowingList(filteredCustomers);
+
   const totalStats = useMemo(() => ({
     total: filteredCustomers.length,
     totalWonValue: filteredCustomers.reduce((s, c) => s + c.dealStats.wonValue, 0),
@@ -203,12 +234,7 @@ export default function CustomersPage() {
   // Resolves with nothing when the account may not save; the upgrade dialog opens instead
   const saveNew = (form) => guard(() => createCustomer.mutateAsync(form));
 
-  if (isLoading) return (
-    <div className="space-y-3" role="status" aria-label="กำลังโหลดลูกค้า">
-      <div className="skeleton-shimmer h-9 w-40 rounded-lg" />
-      {Array.from({ length: 7 }).map((_, i) => <div key={i} className="skeleton-shimmer h-14 rounded-xl" />)}
-    </div>
-  );
+  if (isLoading) return <PageSkeleton />;
 
   return (
     <>
@@ -227,7 +253,7 @@ export default function CustomersPage() {
         />
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-0 flex-1 basis-full md:basis-56">
+          <div className="relative min-w-0 flex-1 md:basis-56">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" size={15} />
             <input
               aria-label="ค้นหาลูกค้า"
@@ -237,44 +263,38 @@ export default function CustomersPage() {
               className="field h-9 pl-9 pr-9 text-[13px]"
             />
             {searchTerm && (
-              <button type="button" aria-label="ล้างคำค้นหา" onClick={() => setSearchTerm('')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-3 hover:text-ink">
+              <button type="button" aria-label="ล้างคำค้นหา" onClick={() => setSearchTerm('')} className="icon-btn absolute right-0 top-1/2 -translate-y-1/2">
                 <X size={14} />
               </button>
             )}
           </div>
-          <select aria-label="กรองตามเกรด" value={gradeFilter} onChange={(e) => setGradeFilter(e.target.value)} className="field h-9 w-auto min-w-0 pr-8 text-[13px] max-md:flex-1 max-md:basis-24">
+          {!isDesktop && (
+            <Button variant="outline" aria-expanded={filtersOpen} aria-controls="customer-filters" onClick={() => setFiltersOpen((v) => !v)}>
+              <SlidersHorizontal size={15} /> กรอง{filterCount > 0 && ` (${filterCount})`}
+            </Button>
+          )}
+          <div id="customer-filters" className={cn('flex-wrap items-center gap-2 max-md:basis-full', isDesktop || filtersOpen ? 'flex' : 'hidden')}>
+          <select aria-label="กรองตามเกรด" value={gradeFilter} onChange={(e) => setFilter('grade', e.target.value)} className="field h-9 w-auto min-w-0 pr-8 text-[13px] max-md:flex-1">
             <option value="all">ทุกเกรด ({gradeCounts.all})</option>
             {Object.entries(GRADES).map(([grade, label]) => (
               <option key={grade} value={`grade-${grade}`}>{grade} {label} ({gradeCounts[grade]})</option>
             ))}
           </select>
           {industries.length > 0 && (
-            <select aria-label="กรองตามอุตสาหกรรม" value={industryFilter} onChange={(e) => setIndustryFilter(e.target.value)} className="field h-9 w-auto max-w-[180px] pr-8 text-[13px]">
+            <select aria-label="กรองตามอุตสาหกรรม" value={industryFilter} onChange={(e) => setFilter('industry', e.target.value)} className="field h-9 w-auto min-w-0 pr-8 text-[13px] max-md:flex-1 md:max-w-[180px]">
               <option value="all">ทุกอุตสาหกรรม</option>
               {industries.map((ind) => <option key={ind} value={ind}>{ind}</option>)}
             </select>
           )}
-          <select
-            aria-label="เรียงลำดับ"
-            value={`${sortBy}-${sortOrder}`}
-            onChange={(e) => {
-              const [by, order] = e.target.value.split('-');
-              setSortBy(by);
-              setSortOrder(order);
-            }}
-            className="field h-9 w-auto min-w-0 pr-8 text-[13px] max-md:flex-1 max-md:basis-24"
-          >
-            <option value="health-asc">ต้องดูแลก่อน</option>
-            <option value="clv-desc">มูลค่ามากไปน้อย</option>
-            <option value="clv-asc">มูลค่าน้อยไปมาก</option>
-            <option value="health-desc">ความสัมพันธ์ดีสุด</option>
-            <option value="name-asc">ชื่อ ก-ฮ</option>
-            <option value="name-desc">ชื่อ ฮ-ก</option>
-            <option value="date-desc">อัปเดตล่าสุด</option>
+          <select aria-label="เรียงลำดับ" value={sort} onChange={(e) => setFilter('sort', e.target.value, SORTS[0][0])} className="field h-9 w-auto min-w-0 pr-8 text-[13px] max-md:basis-full">
+            {SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
-          <div className="seg hidden md:inline-flex" role="group" aria-label="รูปแบบการแสดงผล">
-            <button type="button" aria-pressed={viewMode === 'list'} onClick={() => setViewMode('list')}>ตาราง</button>
-            <button type="button" aria-pressed={viewMode === 'grid'} onClick={() => setViewMode('grid')}>การ์ด</button>
+          {isDesktop && (
+            <div className="seg" role="group" aria-label="รูปแบบการแสดงผล">
+              <button type="button" aria-pressed={viewMode === 'list'} onClick={() => setFilter('view', 'list', 'list')}>ตาราง</button>
+              <button type="button" aria-pressed={viewMode === 'grid'} onClick={() => setFilter('view', 'grid')}>การ์ด</button>
+            </div>
+          )}
           </div>
         </div>
 
@@ -290,21 +310,21 @@ export default function CustomersPage() {
 
         {filteredCustomers.length > 0 && (
           <>
-            <div className={cn('grid md:grid-cols-2 md:gap-3 xl:grid-cols-3', viewMode === 'list' && 'md:hidden')}>
-              {filteredCustomers.map((customer) => <CustomerCard key={customer.id} customer={customer} onOpen={openCustomer} />)}
-            </div>
-            {viewMode === 'list' && (
-              <div className="table-open hidden md:block">
+            {(viewMode === 'grid' || !isDesktop) && (
+              <div className="grid md:grid-cols-2 md:gap-3 xl:grid-cols-3">
+                {shown.map((customer) => <CustomerCard key={customer.id} customer={customer} onOpen={openCustomer} />)}
+              </div>
+            )}
+            {viewMode === 'list' && isDesktop && (
+              <div className="table-open">
                 <table className="text-sm">
                   <thead>
                     <tr className="border-b border-line">
                       <th className="w-10 py-3">
-                        <input
-                          type="checkbox"
-                          aria-label="เลือกลูกค้าทั้งหมด"
+                        <RowCheck
+                          label="เลือกลูกค้าทั้งหมด"
                           checked={selectedIds.length === filteredCustomers.length}
                           onChange={(e) => setSelectedIds(e.target.checked ? filteredCustomers.map((c) => c.id) : [])}
-                          className="block h-4 w-4"
                         />
                       </th>
                       <th className="px-3 py-3">ลูกค้า</th>
@@ -316,13 +336,14 @@ export default function CustomersPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {filteredCustomers.map((customer) => (
+                    {shown.map((customer) => (
                       <CustomerRow key={customer.id} customer={customer} onOpen={openCustomer} onSelect={toggleSelection} isSelected={selectedIds.includes(customer.id)} />
                     ))}
                   </tbody>
                 </table>
               </div>
             )}
+            {end && <div ref={end} className="h-px" />}
           </>
         )}
 
@@ -339,8 +360,7 @@ export default function CustomersPage() {
               onClick={() => {
                 if (!enrichedCustomers.length) return openAddCustomer();
                 setSearchTerm('');
-                setGradeFilter('all');
-                setIndustryFilter('all');
+                setSearchParams({}, { replace: true });
               }}
             >
               {enrichedCustomers.length ? 'ล้างตัวกรอง' : 'เพิ่มลูกค้า'}
@@ -363,7 +383,7 @@ export default function CustomersPage() {
 
       <ImportCustomersDialog open={dialog === 'import'} onOpenChange={(open) => !open && setDialog(null)} existing={customers || []} />
 
-      <Dialog open={dialog === 'add'} onOpenChange={(open) => !open && setDialog(null)} className="max-w-lg">
+      <Dialog open={dialog === 'add'} onOpenChange={(open) => !open && setDialog(null)} className="max-w-lg" confirmClose>
         <DialogContent className="p-5 md:p-6">
           <DialogTitle className="mb-5">เพิ่มลูกค้า</DialogTitle>
           {dialog === 'add' && (

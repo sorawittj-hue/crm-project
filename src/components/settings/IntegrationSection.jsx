@@ -9,6 +9,7 @@ import { useToast } from '../ui/Toast';
 import { testChannel } from '../../services/integrationService';
 import { DigestSection } from './DigestSection';
 import { Section, Switch } from './parts';
+import { RowsSkeleton } from '../ui/Skeleton';
 
 const CHANNELS = [
   {
@@ -74,7 +75,7 @@ export function IntegrationSection() {
     <div className="space-y-4">
     <Section title="การเชื่อมต่อ" note="แจ้งเมื่อมีดีลใหม่ ปิดดีลได้ และสรุปทุกเช้า ไปที่ช่องทางเหล่านี้">
       {isLoading ? (
-        <Loader2 className="mx-auto my-6 animate-spin text-ink-3" size={20} />
+        <RowsSkeleton />
       ) : (
         <ul className="divide-y divide-line border-y border-line">
           {CHANNELS.map((channel) => {

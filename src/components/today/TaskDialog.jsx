@@ -30,7 +30,7 @@ function TaskForm({ deals, onDone }) {
   };
 
   return (
-    <form onSubmit={save} className="space-y-4 p-5">
+    <form onSubmit={save} className="space-y-4">
       <DialogTitle>เพิ่มนัด</DialogTitle>
       <Input label="เรื่อง" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="เช่น โทรถามผลใบเสนอราคา" />
       <label className="block text-[13px] font-medium text-ink-2">
@@ -54,8 +54,8 @@ function TaskForm({ deals, onDone }) {
 
 export default function TaskDialog({ open, deals, onClose }) {
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-md">{open && <TaskForm deals={deals} onDone={onClose} />}</DialogContent>
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()} confirmClose>
+      <DialogContent className="max-w-md p-5">{open && <TaskForm deals={deals} onDone={onClose} />}</DialogContent>
     </Dialog>
   );
 }

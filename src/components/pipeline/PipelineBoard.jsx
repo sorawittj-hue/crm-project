@@ -1,4 +1,4 @@
-import { buildCloseUpdates } from "../../hooks/useDealWorkflow";
+import { buildCloseUpdates } from "../../utils/closeDeal";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DragDropContext, Droppable } from "@hello-pangea/dnd";
@@ -18,6 +18,7 @@ import StageCards from "./board/StageCards";
 import WinLossModal from "./WinLossModal";
 import { useActivities } from "../../hooks/useActivities";
 import { useAuth } from "../../hooks/useAuth";
+import { useIsDesktop } from "../../hooks/useMediaQuery";
 import { useSubscription } from "../../hooks/useSubscription";
 import { useAppStore } from "../../store/useAppStore";
 import { Button } from "../ui/Button";
@@ -83,7 +84,7 @@ export default function PipelineBoard({
   const [pinnedDealIds, setPinnedDealIds] = useState([]);
   const [selectedDealIds, setSelectedDealIds] = useState([]);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
-  const [bulkAction, setBulkAction] = useState(null); // 'lost' | 'reschedule' | 'next_step'
+  const [bulkAction, setBulkAction] = useState(null); // 'won' | 'lost' | 'reschedule' | 'next_step'
   const [aiModalDeal, setAiModalDeal] = useState(null);
   const [localDeals, setLocalDeals] = useState(deals);
 
@@ -111,6 +112,7 @@ export default function PipelineBoard({
     );
   }, [deals]);
 
+  const isDesktop = useIsDesktop();
   const scrollRef = useHorizontalScroll();
   const { data: activities } = useActivities();
   const pendingActivities = useMemo(
@@ -372,7 +374,8 @@ export default function PipelineBoard({
     [localDeals, onUpdateDeal],
   );
 
-  const handleDragStart = useCallback(() => {
+  const handleDragStart = useCallback((_, { announce }) => {
+    announce("หยิบการ์ดแล้ว กดลูกศรเพื่อย้าย กดเว้นวรรคเพื่อวาง กด Esc เพื่อยกเลิก");
     isDraggingRef.current = true;
     setIsDraggingAny(true);
     setDragTargetStage(null);
@@ -380,12 +383,15 @@ export default function PipelineBoard({
     document.body.style.userSelect = "none";
   }, []);
 
-  const handleDragUpdate = useCallback((update) => {
-    setDragTargetStage(update.destination?.droppableId || null);
+  const handleDragUpdate = useCallback((update, { announce }) => {
+    const stage = update.destination?.droppableId || null;
+    announce(stage ? `อยู่ที่ขั้น ${STAGE_CONFIG[stage].label} ลำดับ ${update.destination.index + 1}` : "ไม่ได้อยู่บนขั้นใด");
+    setDragTargetStage(stage);
   }, []);
 
   const handleDragEnd = useCallback(
-    (result) => {
+    (result, { announce }) => {
+      announce(result.destination ? `วางที่ขั้น ${STAGE_CONFIG[result.destination.droppableId].label} แล้ว` : "ยกเลิกการย้าย");
       isDraggingRef.current = false;
       setIsDraggingAny(false);
       setDragTargetStage(null);
@@ -493,13 +499,9 @@ export default function PipelineBoard({
     [localDeals, onUpdateDeal],
   );
 
-  const submitReason = (reason, closeDate, lostReason) => {
+  const submitReason = (answer) => {
     const deal = deals.find((d) => d.id === reasonModal.dealId);
-    const updates = buildCloseUpdates(deal || {}, reasonModal.targetStage, {
-      reason,
-      closeDate,
-      lostReason,
-    });
+    const updates = buildCloseUpdates(deal || {}, reasonModal.targetStage, answer);
     Promise.resolve(onUpdateDeal(reasonModal.dealId, updates))
       .then(() => {
         pendingMoveIdsRef.current.delete(reasonModal.dealId);
@@ -583,7 +585,7 @@ export default function PipelineBoard({
               aria-pressed={isFocused}
               onClick={() => setFocusedStage(isFocused ? null : stageId)}
               className={cn(
-                "flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors",
+                "flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors touch:h-11",
                 isFocused
                   ? "bg-ink font-medium text-canvas [&_.tabular-nums]:text-canvas/70"
                   : "bg-sunken text-ink-2 hover:text-ink",
@@ -636,7 +638,7 @@ export default function PipelineBoard({
                 aria-pressed={isActive}
                 aria-label={`${filter.label} ${count} ดีล`}
                 className={cn(
-                  "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] transition-colors",
+                  "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] transition-colors touch:h-11",
                   isActive
                     ? "bg-sunken font-medium text-ink"
                     : "text-ink-3 hover:text-ink",
@@ -666,7 +668,7 @@ export default function PipelineBoard({
                 onClick={() =>
                   setSelectedDealIds(processedDeals.map((d) => d.id))
                 }
-                className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong px-3 text-[13px] text-ink hover:bg-sunken"
+                className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong px-3 text-[13px] text-ink hover:bg-sunken touch:h-11"
               >
                 <CheckSquare size={13} />
                 เลือกทั้ง {processedDeals.length} ดีล
@@ -701,8 +703,8 @@ export default function PipelineBoard({
 
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[13px] text-ink-3">ย้ายไป:</span>
-              {/* Losing a deal needs a reason, so it has its own button */}
-              {STAGES.filter((sId) => sId !== "lost").map((sId) => (
+              {/* Closing deals asks for more, so it has its own buttons */}
+              {STAGES.filter((sId) => sId !== "lost" && sId !== "won").map((sId) => (
                 <button
                   key={sId}
                   type="button"
@@ -716,7 +718,7 @@ export default function PipelineBoard({
                       );
                     setSelectedDealIds([]);
                   }}
-                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line"
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line touch:min-h-10"
                 >
                   {STAGE_CONFIG[sId].label}
                 </button>
@@ -729,21 +731,28 @@ export default function PipelineBoard({
                 <button
                   type="button"
                   onClick={() => setBulkAction("next_step")}
-                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line"
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line touch:min-h-10"
                 >
                   ตั้งขั้นตอนถัดไป
                 </button>
                 <button
                   type="button"
                   onClick={() => setBulkAction("reschedule")}
-                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line"
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line touch:min-h-10"
                 >
                   เลื่อนวันปิด
                 </button>
                 <button
                   type="button"
+                  onClick={() => setBulkAction("won")}
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line touch:min-h-10"
+                >
+                  ปิดได้
+                </button>
+                <button
+                  type="button"
                   onClick={() => setBulkAction("lost")}
-                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-bad-soft hover:text-bad"
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-bad-soft hover:text-bad touch:min-h-10"
                 >
                   ปิดไม่ได้
                 </button>
@@ -755,7 +764,7 @@ export default function PipelineBoard({
                 type="button"
                 aria-label="ลบดีลที่เลือก"
                 onClick={() => setConfirmBulkDelete(true)}
-                className="rounded-md bg-bad-fill px-2.5 py-1 text-[13px] font-medium text-white transition-[filter] hover:brightness-110"
+                className="rounded-md bg-bad-fill px-2.5 py-1 text-[13px] font-medium text-white transition-[filter] hover:brightness-110 touch:min-h-10"
               >
                 ลบที่เลือก
               </button>
@@ -764,7 +773,7 @@ export default function PipelineBoard({
             <button
               type="button"
               onClick={() => setSelectedDealIds([])}
-              className="px-1 py-1 text-[13px] text-ink-3 hover:text-ink"
+              className="px-1 py-1 text-[13px] text-ink-3 hover:text-ink touch:min-h-10 touch:px-3"
             >
               ยกเลิก
             </button>
@@ -822,8 +831,8 @@ export default function PipelineBoard({
         />
       )}
 
-      {viewMode === "list" && (
-        <div className="hidden md:block">
+      {viewMode === "list" && isDesktop && (
+        <div>
           <DealTable
             deals={processedDeals}
             selectedIds={selectedDealIds}
@@ -835,12 +844,13 @@ export default function PipelineBoard({
         </div>
       )}
 
-      {viewMode === "kanban" && (
-        <div className="hidden md:block relative">
+      {viewMode === "kanban" && isDesktop && (
+        <div className="relative">
           <DragDropContext
             onDragStart={handleDragStart}
             onDragUpdate={handleDragUpdate}
             onDragEnd={handleDragEnd}
+            dragHandleUsageInstructions="กด Enter เพื่อเปิดดีล กดเว้นวรรคเพื่อหยิบการ์ด แล้วใช้ลูกศรย้าย"
           >
             <div
               ref={scrollRef}
@@ -899,10 +909,10 @@ export default function PipelineBoard({
                           >
                             <div className="px-3.5 pb-2.5 pt-3.5">
                               <div className="flex items-baseline justify-between gap-2">
-                                <h3 className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
+                                <h2 className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
                                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stage.dotColor }} />
                                   <span className="truncate">{stage.label}</span>
-                                </h3>
+                                </h2>
                                 {stageId === "lost" && !focusedStage && (
                                   <button type="button" onClick={() => setShowLost(false)} className="shrink-0 text-xs link">
                                     ย่อ
@@ -985,7 +995,7 @@ export default function PipelineBoard({
       )}
 
       {/* MOBILE LIST VIEW */}
-      <div className={cn("space-y-4 md:hidden", viewMode === "spotlight" && "hidden")}>
+      {!isDesktop && viewMode !== "spotlight" && <div className="space-y-4">
         {STAGES.map((stageId) => {
           const stage = STAGE_CONFIG[stageId];
           const stageDeals = dealsByStage[stageId] || [];
@@ -1000,9 +1010,9 @@ export default function PipelineBoard({
               <div className="flex items-center justify-between border-b border-line px-4 py-3">
                 <div className="flex items-center gap-2.5">
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stage.dotColor }} />
-                  <h3 className="text-sm font-semibold text-ink">
+                  <h2 className="text-sm font-semibold text-ink">
                     {stage.label}
-                  </h3>
+                  </h2>
                 </div>
                 <span className="text-[13px] tabular-nums text-ink-3">
                   {stageDeals.length} ดีล
@@ -1049,7 +1059,7 @@ export default function PipelineBoard({
                           {formatCurrency(deal.value)}
                         </p>
                         <p className="mt-0.5 text-xs tabular-nums text-ink-3">
-                          โอกาส {deal.probability ?? 0}%
+                          {deal.stage === "won" && deal.sheet_pending ? "รอลงไฟล์" : `โอกาส ${deal.probability ?? 0}%`}
                         </p>
                       </div>
                     </div>
@@ -1073,7 +1083,7 @@ export default function PipelineBoard({
             </div>
           );
         })}
-      </div>
+      </div>}
 
       {moveError && (
         <div
@@ -1084,7 +1094,7 @@ export default function PipelineBoard({
           <button
             type="button"
             onClick={() => setMoveError(null)}
-            className="text-xs underline underline-offset-2 cursor-pointer"
+            className="-my-2 px-2 py-2 text-[13px] font-medium underline underline-offset-2"
           >
             ปิด
           </button>
@@ -1100,6 +1110,7 @@ export default function PipelineBoard({
       <WinLossModal
         open={reasonModal.open}
         targetStage={reasonModal.targetStage}
+        deal={deals.find((d) => d.id === reasonModal.dealId)}
         onClose={closeReasonModal}
         onConfirm={submitReason}
       />
