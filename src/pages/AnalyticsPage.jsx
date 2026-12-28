@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import { Download } from 'lucide-react';
 import PageHeader from '../components/layout/PageHeader';
 import DateRangePicker from '../components/ui/DateRangePicker';
 import { Button } from '../components/ui/Button';
+import { PageSkeleton } from '../components/ui/Skeleton';
 import OverviewTab from '../components/analytics/OverviewTab';
 import FunnelTab from '../components/analytics/FunnelTab';
 import TeamTab from '../components/analytics/TeamTab';
@@ -69,11 +70,7 @@ export default function AnalyticsPage() {
   const intelligence = useMemo(() => buildPipelineIntelligence(deals, { monthlyGoal: target, wonThisMonth: soldThisMonth, now: new Date() }), [deals, target, soldThisMonth]);
 
   if (dealsLoading || teamLoading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-ink-3">
-        <Loader2 className="animate-spin" size={18} /> กำลังรวมตัวเลข
-      </div>
-    );
+    return <PageSkeleton shape="report" />;
   }
 
   const change = report.previousWonValue > 0 ? Math.round(((report.wonValue - report.previousWonValue) / report.previousWonValue) * 100) : null;
@@ -129,7 +126,7 @@ export default function AnalyticsPage() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={cn('-mb-px whitespace-nowrap border-b-2 py-2.5 text-sm transition-colors', tab === id ? 'border-brand font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink')}
+            className={cn('-mb-px min-w-6 whitespace-nowrap border-b-2 py-2.5 text-sm transition-colors touch:min-h-11 touch:min-w-11', tab === id ? 'border-brand font-medium text-ink' : 'border-transparent text-ink-3 hover:text-ink')}
           >
             {label}
           </button>

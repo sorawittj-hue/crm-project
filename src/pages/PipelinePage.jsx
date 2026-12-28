@@ -19,6 +19,7 @@ import ImportDealsDialog from '../components/pipeline/ImportDealsDialog';
 import VoiceToDealModal from '../components/pipeline/VoiceToDealModal';
 
 import { Button } from '../components/ui/Button';
+import { PageSkeleton } from '../components/ui/Skeleton';
 import { downloadCsv } from '../utils/exportUtils';
 import { overdueByMonth, toISODate } from '../utils/workQueue';
 import { STAGE_LABELS } from '../lib/constants';
@@ -150,7 +151,7 @@ export default function PipelinePage() {
   ];
 
   if (isLoading) {
-    return <p className="flex h-[60vh] items-center justify-center gap-2 text-sm text-ink-3"><Loader2 className="animate-spin" size={18} /> กำลังโหลดดีล</p>;
+    return <PageSkeleton shape="board" />;
   }
   if (error) {
     return (
@@ -193,7 +194,7 @@ export default function PipelinePage() {
             </div>
             <div className="relative flex">
               <Button size="sm" className="rounded-r-none max-md:hidden" onClick={() => openQuickAdd()}><Plus size={16} /> ดีล</Button>
-              <Button size="sm" className="px-2 max-md:border max-md:border-line-strong max-md:bg-surface max-md:text-ink max-md:hover:bg-sunken md:rounded-l-none md:border-l md:border-white/30" aria-label="เพิ่มแบบอื่นและส่งออก" title="เพิ่มแบบอื่นและส่งออก" aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={() => setIsMenuOpen((v) => !v)}>
+              <Button size="sm" className="px-2 touch:min-w-11 max-md:border max-md:border-line-strong max-md:bg-surface max-md:text-ink max-md:hover:bg-sunken md:rounded-l-none md:border-l md:border-white/30" aria-label="เพิ่มแบบอื่นและส่งออก" title="เพิ่มแบบอื่นและส่งออก" aria-expanded={isMenuOpen} aria-haspopup="menu" onClick={() => setIsMenuOpen((v) => !v)}>
                 <ChevronDown size={16} className="max-md:hidden" /><MoreHorizontal size={18} className="md:hidden" />
               </Button>
               {isMenuOpen && (

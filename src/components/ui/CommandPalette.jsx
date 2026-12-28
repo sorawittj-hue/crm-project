@@ -45,7 +45,7 @@ export default function CommandPalette({ isOpen, onClose, deals = [], customers 
   const showTheme = !q || themeLabel.includes(q) || 'ธีม'.includes(q);
 
   return (
-    <Dialog open={isOpen} onOpenChange={(v) => !v && close()}>
+    <Dialog open={isOpen} onOpenChange={(v) => !v && close()} placement="top">
       <DialogContent showCloseButton={false} className="max-w-xl p-0">
         <DialogTitle className="sr-only">ค้นหา</DialogTitle>
         <Command shouldFilter={false} loop>

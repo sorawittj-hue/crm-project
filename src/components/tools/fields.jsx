@@ -1,12 +1,15 @@
 import { useId } from 'react';
+import MoneyInput from '../ui/MoneyInput';
 
-export function NumberField({ label, unit, hint, value, onChange, ...props }) {
+export function NumberField({ label, unit, hint, value, onChange, money, ...props }) {
   const id = useId();
+  const Control = money ? MoneyInput : 'input';
+  const kind = money ? {} : { type: 'number', inputMode: 'decimal', min: '0' };
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-ink-2">{label}</label>
       <div className="relative">
-        <input id={id} type="number" inputMode="decimal" min="0" value={value} onChange={(e) => onChange(e.target.value)} className="field h-11 pr-14 tabular-nums" {...props} />
+        <Control id={id} {...kind} value={value} onChange={(e) => onChange(e.target.value)} className="field h-11 pr-14 tabular-nums" {...props} />
         {unit && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-ink-3">{unit}</span>}
       </div>
       {hint && <p className="mt-1 text-xs text-ink-3">{hint}</p>}

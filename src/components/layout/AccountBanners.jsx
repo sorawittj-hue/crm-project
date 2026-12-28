@@ -37,7 +37,7 @@ export function TrialBanner() {
   const text = isExpired
     ? 'หมดช่วงทดลองใช้แล้ว ดูข้อมูลเดิมได้ แต่เพิ่มหรือแก้ไขไม่ได้จนกว่าจะอัปเกรด'
     : isGuestAccount
-      ? `โหมดทดลอง เหลือ ${timeLeft(msLeft)} ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น สมัครเพื่อเก็บถาวร`
+      ? <>โหมดทดลอง เหลือ {timeLeft(msLeft)}<span className="max-sm:hidden"> ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น สมัครเพื่อเก็บถาวร</span></>
       : `ทดลองใช้ฟรี เหลืออีก ${trialDaysLeft} วัน`;
 
   return (
@@ -60,7 +60,7 @@ export function TrialBanner() {
             sessionStorage.setItem('nova_banner_dismissed', '1');
             setDismissed(true);
           }}
-          className="rounded-md p-1 text-ink-3 hover:text-ink"
+          className="icon-btn -my-1 -mr-2"
         >
           <X size={16} />
         </button>

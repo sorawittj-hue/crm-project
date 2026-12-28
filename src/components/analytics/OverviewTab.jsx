@@ -102,7 +102,10 @@ function SalesChart({ history, target, hasFile }) {
       aside={<Legend items={[...parts, ...goal]} />}
     >
       <div className="h-60">
-        <SafeResponsiveContainer width="100%" height="100%">
+        <SafeResponsiveContainer
+          label={hasFile ? 'ยอดขาย 12 เดือนล่าสุด' : 'ปิดได้ 12 เดือนล่าสุด'}
+          table={{ head: ['เดือน', hasFile ? 'ยอดขาย' : 'ปิดได้', ...(hasFile ? ['จากดีล', 'ยอดอื่น'] : [])], rows: history.map((m) => [m.name, ...[m[value], ...(hasFile ? [m.fromDeals, m.other] : [])].map(formatCurrency)]) }}
+        >
           <BarChart data={history} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={axis} />
@@ -139,7 +142,10 @@ export default function OverviewTab({ report, fileHistory, intelligence, target 
           aside={<Legend items={[{ label: 'มูลค่าเต็ม', color: SOFT }, { label: 'คิดตามโอกาสปิด', color: BRAND }]} />}
         >
           <div className="h-60">
-            <SafeResponsiveContainer width="100%" height="100%">
+            <SafeResponsiveContainer
+              label="ที่คาดว่าจะปิด 6 เดือนข้างหน้า"
+              table={{ head: ['เดือน', 'ดีล', 'มูลค่าเต็ม', 'คิดตามโอกาสปิด'], rows: outlook.map((m) => [m.name, m.count, formatCurrency(m.open), formatCurrency(m.weighted)]) }}
+            >
               <BarChart data={outlook} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barGap={2}>
                 <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={axis} />
@@ -153,7 +159,7 @@ export default function OverviewTab({ report, fileHistory, intelligence, target 
           {(overdue.count > 0 || undated.count > 0) && (
             <p className="mt-3 text-[13px] text-ink-2">
               {overdue.count > 0 && (
-                <button type="button" onClick={() => navigate('/pipeline?board=overdue')} className="font-medium text-bad hover:underline">
+                <button type="button" onClick={() => navigate('/pipeline?board=overdue')} className="link relative font-medium text-bad">
                   เลยวันปิดแล้ว {overdue.count} ดีล {formatCurrency(overdue.value)}
                 </button>
               )}
@@ -202,7 +208,10 @@ export default function OverviewTab({ report, fileHistory, intelligence, target 
         aside={<Legend items={[{ label: 'วางแผนไว้', color: SOFT }, { label: 'ปิดได้จากแผน', color: BRAND }]} />}
       >
         <div className="h-52">
-          <SafeResponsiveContainer width="100%" height="100%">
+          <SafeResponsiveContainer
+            label="วันปิดที่ตั้งไว้เชื่อได้แค่ไหน"
+            table={{ head: ['เดือน', 'วางแผนไว้', 'ปิดได้จากแผน'], rows: history.map((m) => [m.name, formatCurrency(m.planned), formatCurrency(m.plannedWon)]) }}
+          >
             <BarChart data={history} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barGap={2}>
               <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
               <XAxis dataKey="name" axisLine={false} tickLine={false} tick={axis} />

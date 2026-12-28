@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Building2, KanbanSquare, Loader2, RotateCcw, Trash2 } from 'lucide-react';
+import { Building2, KanbanSquare, RotateCcw, Trash2 } from 'lucide-react';
 import { useAccessGuard } from '../../hooks/useAccessGuard';
 import { useTrash, useTrashAction } from '../../hooks/useTrash';
 import { formatCurrency, formatThaiDateTime } from '../../lib/formatters';
 import { Button } from '../ui/Button';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { Section } from './parts';
+import { RowsSkeleton } from '../ui/Skeleton';
 
 /** Deleted deals and customers. They stay here until restored or removed for good. */
 export function TrashSection() {
@@ -20,7 +21,7 @@ export function TrashSection() {
       note="ดีลและลูกค้าที่ลบไป เก็บไว้จนกว่าจะลบถาวร"
       action={items.length > 1 && <Button variant="ghost" size="sm" className="text-bad" onClick={() => guard(() => setRemoving(items))}>ลบถาวรทั้งหมด</Button>}
     >
-      {isLoading && <Loader2 className="mx-auto my-6 animate-spin text-ink-3" size={20} />}
+      {isLoading && <RowsSkeleton />}
       {isError && <p className="text-sm text-bad">โหลดถังขยะไม่ได้ <button type="button" className="font-medium underline" onClick={() => refetch()}>ลองใหม่</button></p>}
       {!isLoading && !isError && !items.length && <p className="text-sm text-ink-3">ถังขยะว่าง</p>}
       {items.length > 0 && (

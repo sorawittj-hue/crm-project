@@ -135,6 +135,16 @@ const DealCard = memo(
       <div ref={ref} {...draggableProps}>
         <article
           {...dragHandleProps}
+          // The handle says it is a button, which would hide the real buttons inside from a screen reader
+          role={dragHandleProps ? "group" : undefined}
+          aria-roledescription={dragHandleProps ? "การ์ดที่ลากได้" : undefined}
+          aria-label={`${name} ${formatCurrency(deal.value)}`}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.target !== e.currentTarget) return;
+            // The panel takes the focus at once, and the rest of this key press would land on its first button
+            e.preventDefault();
+            openDeal();
+          }}
           onClick={openDeal}
           className={cn(
             "group relative select-none rounded-xl border bg-surface px-3 pb-2.5 pt-3 transition-shadow cursor-grab active:cursor-grabbing",
@@ -148,10 +158,10 @@ const DealCard = memo(
           <div className="flex items-start gap-2.5">
             <CompanyTile name={name} size="sm" className="mt-0.5" />
             <div className="min-w-0 flex-1">
-              <h4 className="line-clamp-2 text-sm font-medium leading-snug text-ink">
+              <h3 className="line-clamp-2 text-sm font-medium leading-snug text-ink">
                 {isPinned && <Star size={12} fill="currentColor" className="-mt-0.5 mr-1 inline text-chart" aria-hidden="true" />}
                 {name}
-              </h4>
+              </h3>
               {deal.company && deal.title && deal.title !== deal.company && (
                 <p className="truncate text-[13px] text-ink-3">{deal.title}</p>
               )}

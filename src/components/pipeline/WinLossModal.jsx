@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import ConfettiFX from '../ui/ConfettiFX';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../ui/Dialog';
 import Field from '../ui/Field';
+import MoneyInput from '../ui/MoneyInput';
 import { LOST_REASON_OPTIONS } from './closeReasons';
 
 const WIN_REASONS = ['ราคาดีกว่าคู่แข่ง', 'ความสัมพันธ์ที่ดีกับลูกค้า', 'ตอบเร็วและเป็นมืออาชีพ', 'สินค้าตรงความต้องการ', 'สาธิตสินค้าแล้วถูกใจ'];
@@ -32,7 +33,7 @@ function CloseForm({ isWon, deal, onClose, onConfirm }) {
     <form onSubmit={submit} className="mt-5 space-y-4">
       {isWon && (
         <div className="grid grid-cols-2 gap-3">
-          <Field label="ยอดที่ขายได้จริง (บาท)" type="number" min="0" step="any" required value={value} onChange={(e) => setValue(e.target.value)} />
+          <Field label="ยอดที่ขายได้จริง (บาท)" as={MoneyInput} required value={value} onChange={(e) => setValue(e.target.value)} />
           <Field label="วันที่ปิด" type="date" required max={toISODate(new Date())} value={date} onChange={(e) => setDate(e.target.value)} />
         </div>
       )}

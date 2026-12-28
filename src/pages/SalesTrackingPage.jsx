@@ -11,7 +11,9 @@ import SheetPickDialog from '../components/sales/SheetPickDialog';
 import SheetWork from '../components/sales/SheetWork';
 import QuickWinModal from '../components/pipeline/QuickWinModal';
 import { Button } from '../components/ui/Button';
+import MoneyInput from '../components/ui/MoneyInput';
 import PaceLine from '../components/ui/PaceLine';
+import { PageSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../hooks/useAuth';
 import { useDeals } from '../hooks/useDeals';
 import { useMonthlySales, useUpsertMonthlySale } from '../hooks/useSales';
@@ -81,10 +83,12 @@ export default function SalesTrackingPage() {
   const { user } = useAuth();
   const { isGuestAccount } = useSubscription();
   const { data: profile } = useMyProfile(user?.id);
-  const { data: deals = EMPTY } = useDeals();
-  const { data: records = EMPTY } = useMonthlySales(year);
+  const { data: deals = EMPTY, isLoading: dealsLoading } = useDeals();
+  const { data: records = EMPTY, isLoading: recordsLoading } = useMonthlySales(year);
   const upsertSale = useUpsertMonthlySale();
-  const { data: sheet, rows: readings, fileName, readAt } = useSalesSheet(year);
+  const { data: sheet, rows: readings, fileName, readAt, settled } = useSalesSheet(year);
+  // Zeroes would look like real figures
+  const loading = dealsLoading || recordsLoading || !(settled || isGuestAccount);
 
   const check = useSheetCheck(year);
 
@@ -158,7 +162,7 @@ export default function SalesTrackingPage() {
               <option key={y} value={y}>ปี {y + 543}</option>
             ))}
           </select>
-          {!sheet && !isGuestAccount && <Button variant="outline" size="sm" onClick={() => guard(() => setPicking(true))}><FileSpreadsheet size={15} /> เชื่อมไฟล์ Excel</Button>}
+          {!sheet && !loading && !isGuestAccount && <Button variant="outline" size="sm" onClick={() => guard(() => setPicking(true))}><FileSpreadsheet size={15} /> เชื่อมไฟล์ Excel</Button>}
         </div>}
       />
 
@@ -168,6 +172,7 @@ export default function SalesTrackingPage() {
       </div>
       <SheetLinkDialog open={picking} onOpenChange={setPicking} onLinked={setYear} />
 
+      {loading ? <PageSkeleton shape="sales" title={false} /> : <>
       <section className="grid items-end gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="hero p-6">
           <p className="text-[13px] text-ink-2">ยอดสะสมปี {year + 543}</p>
@@ -188,7 +193,7 @@ export default function SalesTrackingPage() {
           )}
           {lastYearToDate > 0 && <p className="mt-1 text-[13px] text-ink-2">ช่วงเดียวกันปีก่อน {formatCurrency(lastYearToDate)} {total >= lastYearToDate ? 'เพิ่มขึ้น' : 'ลดลง'} {Math.abs(percent(total, lastYearToDate) - 100)}%</p>}
         </div>
-        <dl className="grid grid-cols-2 gap-x-10 gap-y-7 self-center">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-7 self-center sm:gap-x-10">
           {quarters.map((q) => (
             <div key={q.label}>
               <dt className="flex justify-between text-[13px] text-ink-3">
@@ -219,7 +224,13 @@ export default function SalesTrackingPage() {
           </div>
         </div>
         <div className="h-64">
-          <SafeResponsiveContainer width="100%" height="100%">
+          <SafeResponsiveContainer
+            label={`${view === 'month' ? 'ยอดรายเดือน' : 'ยอดสะสม'} ปี ${year + 543}`}
+            table={{
+              head: ['เดือน', 'ยอด', 'เป้า'],
+              rows: shown.slice(0, passed).map((m) => [m.full, ...(view === 'month' ? [m.amount, m.target] : [m.cumulative, m.goal]).map(formatFullCurrency)]),
+            }}
+          >
             {view === 'month' ? (
               <ComposedChart data={shown} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
@@ -290,11 +301,8 @@ export default function SalesTrackingPage() {
                             save(m.month, Math.max(0, Number(draft) || 0));
                           }}
                         >
-                          <input
+                          <MoneyInput
                             autoFocus
-                            type="number"
-                            min="0"
-                            step="any"
                             aria-label={`ยอดขายเดือน${m.full}`}
                             value={draft}
                             onChange={(e) => setDraft(e.target.value)}
@@ -351,6 +359,7 @@ export default function SalesTrackingPage() {
       </section>
 
       {sheet && <DailyChanges rows={readings} who={who} />}
+      </>}
       <SheetPickDialog month={sorting} onClose={() => setSorting(null)} onAdd={(sale) => { setSorting(null); setAdding(sale); }} />
       {adding && <QuickWinModal open initial={adding} onOpenChange={(open) => !open && setAdding(null)} />}
     </div>

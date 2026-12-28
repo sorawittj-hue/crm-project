@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Loader2, Settings } from 'lucide-react';
+import { Download, Settings } from 'lucide-react';
 import PageHeader from '../components/layout/PageHeader';
 import MemberPanel from '../components/team/MemberPanel';
 import { Button } from '../components/ui/Button';
+import { PageSkeleton } from '../components/ui/Skeleton';
 import PaceLine from '../components/ui/PaceLine';
 import Tag from '../components/ui/Tag';
 import { useAuth } from '../hooks/useAuth';
@@ -57,7 +58,7 @@ function MemberRow({ member, max, onOpen }) {
 export default function TeamPage() {
   const { user } = useAuth();
   const { data: profile, isLoading: profileLoading } = useMyProfile(user?.id);
-  if (profileLoading) return <Loader2 className="mx-auto my-20 animate-spin text-ink-3" size={22} />;
+  if (profileLoading) return <PageSkeleton />;
   if (profile?.role !== 'admin') {
     return (
       <div className="card mx-auto mt-10 max-w-md p-8 text-center">
@@ -107,7 +108,7 @@ function Overview() {
         )}
       />
 
-      {isLoading && <Loader2 className="mx-auto my-20 animate-spin text-ink-3" size={22} />}
+      {isLoading && <PageSkeleton title={false} />}
       {isError && (
         <div className="card p-8 text-center text-sm">
           <p className="text-bad">โหลดข้อมูลทีมไม่ได้</p>

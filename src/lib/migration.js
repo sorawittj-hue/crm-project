@@ -1,8 +1,9 @@
 import { addActivity } from '../services/apiActivities';
 import { createCustomer } from '../services/apiCustomers';
 import { addDeal } from '../services/apiDeals';
+import { addEmailTemplate } from '../services/apiEmailTemplates';
 import { mockActivities, mockCustomers, mockDeals } from './mockData';
-import { endLocalTrial, isLocalTrialActive, localActivities, localCustomers, localDeals } from './localDb';
+import { endLocalTrial, isLocalTrialActive, localActivities, localCustomers, localDeals, localTemplates } from './localDb';
 
 const SAMPLE_IDS = new Set([...mockCustomers, ...mockDeals, ...mockActivities].map((r) => r.id));
 const ownRecords = (records) => records.filter((r) => !SAMPLE_IDS.has(r.id));
@@ -16,16 +17,17 @@ export function ownTrialData() {
     customers: ownRecords(localCustomers.list()),
     deals: ownRecords(localDeals.list()),
     activities: ownRecords(localActivities.list()),
+    templates: localTemplates.list(),
   };
 }
 
 let running = null;
 
 async function migrate() {
-  const { customers, deals, activities } = ownTrialData();
+  const { customers, deals, activities, templates } = ownTrialData();
   const customerIds = new Map();
   const dealIds = new Map();
-  const moved = { customers: 0, deals: 0, activities: 0, failed: 0 };
+  const moved = { customers: 0, deals: 0, activities: 0, templates: 0, failed: 0 };
 
   const save = async (kind, work) => {
     try {
@@ -52,6 +54,9 @@ async function migrate() {
     // An activity on a sample deal has nothing to belong to in the account
     if (a.deal_id && !dealIds.has(a.deal_id)) continue;
     await save('activities', () => addActivity({ ...a, created_by: undefined, deal_id: dealIds.get(a.deal_id) || null, customer_id: customerIds.get(a.customer_id) || null }));
+  }
+  for (const { name, subject, body, category } of [...templates].reverse()) {
+    await save('templates', () => addEmailTemplate({ name, subject, body, category }));
   }
 
   endLocalTrial();

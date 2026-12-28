@@ -15,7 +15,7 @@ export default function RepDrilldown({ member, onClose }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose?.()} className="max-w-xl">
-      <DialogContent className="flex max-h-[85dvh] flex-col overflow-hidden p-0">
+      <DialogContent className="p-0">
         <div className="border-b border-line p-5">
           <DialogTitle className="text-lg font-semibold text-ink">{member.name}</DialogTitle>
           <DialogDescription className="text-[13px] text-ink-3">{member.role || 'ทีมขาย'}</DialogDescription>

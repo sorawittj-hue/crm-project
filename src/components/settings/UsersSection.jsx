@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Loader2, MailCheck, Search, UserPlus } from 'lucide-react';
+import { ChevronDown, MailCheck, Search, UserPlus } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useAllProfiles, useUpdateProfileRole, useUpdateProfileSubscription } from '../../hooks/useUserProfiles';
 import { companyInitials } from '../../lib/companyMark';
@@ -11,6 +11,7 @@ import { Button } from '../ui/Button';
 import Tag from '../ui/Tag';
 import { AddUserDialog, ApprovedEmailsDialog, PasswordDialog, RemoveUserDialog, TransferDialog } from './userDialogs';
 import { Section } from './parts';
+import { RowsSkeleton } from '../ui/Skeleton';
 
 const FILTERS = [['all', 'ทั้งหมด'], ['pro', 'ใช้งานเต็ม'], ['trial', 'ทดลองใช้'], ['expired', 'หมดช่วงทดลอง'], ['suspended', 'ระงับ']];
 
@@ -62,7 +63,7 @@ export function UsersSection() {
         </select>
       </div>
 
-      {isLoading && <Loader2 className="mx-auto my-6 animate-spin text-ink-3" size={20} />}
+      {isLoading && <RowsSkeleton />}
       {isError && <p className="py-6 text-center text-sm text-bad">โหลดรายชื่อไม่ได้ ลองรีเฟรชหน้าอีกครั้ง</p>}
       {!isLoading && !isError && !shown.length && <p className="py-6 text-center text-sm text-ink-3">{profiles.length ? 'ไม่มีผู้ใช้ที่ตรงกับตัวกรอง' : 'ยังไม่มีผู้ใช้'}</p>}
 

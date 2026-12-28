@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { STAGE_COLORS, STAGE_LABELS } from '../../lib/constants';
 import { formatCurrency, formatThaiDate } from '../../lib/formatters';
 import { fetchMemberDeals } from '../../services/apiDeals';
 import { toISODate } from '../../utils/workQueue';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/Dialog';
 import Tag from '../ui/Tag';
+import { RowsSkeleton } from '../ui/Skeleton';
 
 const LIMIT = 100;
 
@@ -49,7 +49,7 @@ export default function MemberPanel({ member, onClose }) {
             </dl>
           </div>
           <div className="flex-1 overflow-y-auto px-5 pb-8">
-            {isLoading && <Loader2 className="mx-auto my-10 animate-spin text-ink-3" size={20} />}
+            {isLoading && <RowsSkeleton />}
             {isError && <p className="py-10 text-center text-sm text-bad">โหลดดีลไม่ได้ ปิดแล้วเปิดใหม่อีกครั้ง</p>}
             {!isLoading && !isError && !groups.length && <p className="py-10 text-center text-sm text-ink-3">ยังไม่มีดีลที่เปิดอยู่</p>}
             {groups.map(([label, rows]) => (

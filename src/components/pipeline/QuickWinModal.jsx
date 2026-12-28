@@ -10,6 +10,7 @@ import InFileField from '../sales/InFileField';
 import { Button } from '../ui/Button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../ui/Dialog';
 import Field from '../ui/Field';
+import MoneyInput from '../ui/MoneyInput';
 
 const empty = () => ({ title: '', company: '', value: '', date: toISODate(new Date()), description: '' });
 
@@ -40,14 +41,14 @@ export default function QuickWinModal({ open, onOpenChange, initial }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} confirmClose>
       <DialogContent className="p-5 md:p-6">
         <DialogTitle>บันทึกยอดที่ปิดแล้ว</DialogTitle>
         <DialogDescription className="mt-1">{field.shown ? 'สำหรับงานที่ไม่ได้ลงเป็นดีลไว้ก่อน' : 'นับเข้ายอดขายทันที ไม่ต้องสร้างดีลก่อน'}</DialogDescription>
         <form onSubmit={submit} className="mt-5 space-y-4">
           <Field label="ขายอะไร" required autoFocus value={form.title} onChange={set('title')} />
           <div className="grid grid-cols-2 gap-3">
-            <Field label="ยอดขาย (บาท)" type="number" min="0" step="any" required value={form.value} onChange={set('value')} />
+            <Field label="ยอดขาย (บาท)" as={MoneyInput} required value={form.value} onChange={set('value')} />
             <Field label="วันที่ปิด" type="date" required value={form.date} onChange={set('date')} />
           </div>
           <Field label="ลูกค้า" list="quick-win-companies" value={form.company} onChange={set('company')} />

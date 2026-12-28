@@ -1,8 +1,21 @@
 import { Children, cloneElement, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 
-export default function SafeResponsiveContainer({
-  children,
-}) {
+/** The same numbers for people who cannot see the chart. `table`: { head: [name, …], rows: [[name, …]] } */
+function ChartTable({ label, table }) {
+  return (
+    <table className="sr-only">
+      <caption>{label}</caption>
+      <thead><tr>{table.head.map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
+      <tbody>
+        {table.rows.map(([name, ...cells], i) => (
+          <tr key={i}><th scope="row">{name}</th>{cells.map((cell, n) => <td key={n}>{cell}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export default function SafeResponsiveContainer({ children, label, table }) {
   const containerRef = useRef(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
 
@@ -44,12 +57,17 @@ export default function SafeResponsiveContainer({
     return cloneElement(child, {
       width: size.width,
       height: size.height,
+      // One picture with a name. The arrow keys still move the tooltip.
+      ...(label && { role: 'img', 'aria-label': label }),
     });
   });
 
   return (
-    <div ref={containerRef} className="h-full w-full min-w-0 min-h-0">
-      {canRenderChart ? sizedChildren : null}
+    <div className="relative h-full min-h-0 w-full min-w-0">
+      <div ref={containerRef} className="h-full w-full">
+        {canRenderChart ? sizedChildren : null}
+      </div>
+      {table && <ChartTable label={label} table={table} />}
     </div>
   );
 }

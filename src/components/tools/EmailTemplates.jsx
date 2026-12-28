@@ -4,6 +4,7 @@ import { useAddEmailTemplate, useDeleteEmailTemplate, useEmailTemplates, useUpda
 import { useAccessGuard } from '../../hooks/useAccessGuard';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { Button } from '../ui/Button';
+import { RowsSkeleton } from '../ui/Skeleton';
 import { Textarea } from '../ui/Textarea';
 import { useToast } from '../ui/Toast';
 
@@ -17,6 +18,14 @@ const CATEGORIES = [
 ];
 const categoryLabel = (id) => (CATEGORIES.find(([key]) => key === id) || CATEGORIES.at(-1))[1];
 const BLANK = { name: '', subject: '', body: '', category: 'follow_up' };
+
+// Something to start from. Each opens in the form and is only stored when saved.
+const STARTERS = [
+  { name: 'ติดตามหลังเสนอราคา', category: 'follow_up', subject: 'สอบถามความคืบหน้าใบเสนอราคา {{company}}', body: 'เรียนคุณ {{name}}\n\nตามที่ได้ส่งใบเสนอราคามูลค่า {{value}} บาทไปก่อนหน้านี้ ไม่ทราบว่ามีข้อสงสัยหรืออยากปรับรายการไหนไหมครับ/คะ\n\nหากสะดวก รบกวนแจ้งช่วงเวลาที่โทรคุยได้ในสัปดาห์นี้\n\nขอบคุณครับ/ค่ะ' },
+  { name: 'นำส่งใบเสนอราคา', category: 'proposal', subject: 'ใบเสนอราคาสำหรับ {{company}}', body: 'เรียนคุณ {{name}}\n\nแนบใบเสนอราคาตามที่คุยกันไว้ ยอดรวม {{value}} บาท ราคานี้ยืนยันได้ตามวันที่ระบุในเอกสาร\n\nหากต้องการปรับจำนวนหรือสเปก แจ้งได้เลยครับ/ค่ะ\n\nขอบคุณครับ/ค่ะ' },
+  { name: 'แนะนำตัวครั้งแรก', category: 'introduction', subject: 'แนะนำตัวและขอเวลาพูดคุยกับ {{company}}', body: 'เรียนคุณ {{name}}\n\nผม/ดิฉันดูแลลูกค้าองค์กรด้านอุปกรณ์ไอที อยากขอเวลาประมาณ 15 นาที เพื่อสอบถามแผนงานของ {{company}} ในช่วงนี้\n\nสะดวกวันไหนแจ้งได้เลยครับ/ค่ะ\n\nขอบคุณครับ/ค่ะ' },
+  { name: 'ขอบคุณหลังได้รับคำสั่งซื้อ', category: 'closing', subject: 'ขอบคุณสำหรับคำสั่งซื้อจาก {{company}}', body: 'เรียนคุณ {{name}}\n\nได้รับคำสั่งซื้อเรียบร้อยแล้ว ขอบคุณที่ไว้วางใจครับ/ค่ะ จะแจ้งกำหนดส่งให้ทราบอีกครั้ง\n\nระหว่างนี้หากมีเรื่องไหนให้ช่วย ติดต่อได้ตลอดครับ/ค่ะ' },
+];
 
 function TemplateForm({ initial, saving, onSave, onCancel }) {
   const [form, setForm] = useState(initial);
@@ -49,11 +58,14 @@ export default function EmailTemplates() {
   const remove = useDeleteEmailTemplate();
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null); // 'new' or a template id
+  const [starter, setStarter] = useState(BLANK);
   const [copiedId, setCopiedId] = useState(null);
   const [deleting, setDeleting] = useState(null);
 
   const query = search.trim().toLowerCase();
   const shown = templates.filter((t) => !query || [t.name, t.subject, t.body, categoryLabel(t.category)].some((text) => (text || '').toLowerCase().includes(query)));
+
+  const start = (template) => guard(() => { setStarter(template); setEditing('new'); });
 
   const save = async (form) => {
     try {
@@ -75,7 +87,7 @@ export default function EmailTemplates() {
     }
   };
 
-  if (isLoading) return <p className="flex items-center justify-center gap-2 py-12 text-sm text-ink-3"><Loader2 size={16} className="animate-spin" /> กำลังโหลด</p>;
+  if (isLoading) return <RowsSkeleton />;
 
   return (
     <div className="space-y-4">
@@ -84,10 +96,10 @@ export default function EmailTemplates() {
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
           <input aria-label="ค้นหาแม่แบบ" placeholder="ค้นหาแม่แบบ" value={search} onChange={(e) => setSearch(e.target.value)} className="field pl-9" />
         </div>
-        <Button size="sm" onClick={() => guard(() => setEditing('new'))}><Plus size={15} /> เพิ่มแม่แบบ</Button>
+        <Button size="sm" onClick={() => start(BLANK)}><Plus size={15} /> เพิ่มแม่แบบ</Button>
       </div>
 
-      {editing === 'new' && <TemplateForm initial={BLANK} saving={add.isPending} onSave={save} onCancel={() => setEditing(null)} />}
+      {editing === 'new' && <TemplateForm initial={starter} saving={add.isPending} onSave={save} onCancel={() => setEditing(null)} />}
 
       {shown.length > 0 && (
         <ul className="divide-y divide-line border-t border-line">
@@ -115,8 +127,27 @@ export default function EmailTemplates() {
           ))}
         </ul>
       )}
-      {!shown.length && editing !== 'new' && (
-        <p className="py-10 text-center text-sm text-ink-3">{query ? `ไม่พบแม่แบบที่ตรงกับ “${search.trim()}”` : 'ยังไม่มีแม่แบบ เพิ่มอีเมลที่ส่งบ่อยไว้ จะได้ไม่ต้องพิมพ์ใหม่ทุกครั้ง'}</p>
+      {!shown.length && editing !== 'new' && query && (
+        <p className="py-10 text-center text-sm text-ink-3">ไม่พบแม่แบบที่ตรงกับ “{search.trim()}”</p>
+      )}
+      {!templates.length && !query && editing !== 'new' && (
+        <section>
+          <h2 className="text-[15px] font-semibold text-ink">ยังไม่มีแม่แบบ เริ่มจากตัวอย่างนี้ได้</h2>
+          <p className="mt-0.5 text-[13px] text-ink-3">เลือกแล้วแก้ให้เป็นสำนวนของคุณก่อนบันทึก</p>
+          <ul className="mt-3 divide-y divide-line border-y border-line">
+            {STARTERS.map((t) => (
+              <li key={t.name}>
+                <button type="button" onClick={() => start(t)} className="group flex w-full items-center gap-3 py-3 text-left">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-ink group-hover:underline">{t.name}</span>
+                    <span className="block truncate text-[13px] text-ink-3">{categoryLabel(t.category)} · {t.subject}</span>
+                  </span>
+                  <Plus size={16} className="shrink-0 text-ink-3 group-hover:text-ink" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <ConfirmDialog

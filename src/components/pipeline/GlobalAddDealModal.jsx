@@ -9,7 +9,9 @@ import { findCustomer } from '../../utils/findCustomer';
 import { addDays, toISODate } from '../../utils/workQueue';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/Dialog';
 import { Button } from '../ui/Button';
+import Field from '../ui/Field';
 import { Input } from '../ui/Input';
+import MoneyInput from '../ui/MoneyInput';
 import { Textarea } from '../ui/Textarea';
 
 const emptyForm = () => ({
@@ -73,9 +75,9 @@ export default function GlobalAddDealModal() {
   };
 
   return (
-    <Dialog open={isQuickAddOpen} onOpenChange={(v) => !v && close()}>
-      <DialogContent className="max-w-md">
-        <form onSubmit={submit} className="space-y-4 p-5">
+    <Dialog open={isQuickAddOpen} onOpenChange={(v) => !v && close()} confirmClose>
+      <DialogContent className="max-w-md p-5">
+        <form onSubmit={submit} className="space-y-4">
           <div>
             <DialogTitle>สร้างดีล</DialogTitle>
             <DialogDescription>ใส่แค่สี่ช่องนี้ก่อน รายละเอียดเติมทีหลังได้</DialogDescription>
@@ -89,7 +91,7 @@ export default function GlobalAddDealModal() {
           </div>
           <Input label="ชื่อดีล" value={form.title} onChange={set('title')} placeholder="เช่น เซิร์ฟเวอร์ 2 เครื่อง" />
           <div className="grid grid-cols-2 gap-3">
-            <Input label="มูลค่า (บาท)" type="number" inputMode="decimal" min="0" step="any" value={form.value} onChange={set('value')} placeholder="0" />
+            <Field as={MoneyInput} label="มูลค่า (บาท)" value={form.value} onChange={set('value')} placeholder="0" />
             <Input label="คาดว่าจะปิด" type="date" value={form.expected_close_date} onChange={set('expected_close_date')} />
           </div>
 

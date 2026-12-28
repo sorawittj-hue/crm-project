@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { useDeals } from '../hooks/useDeals';
 import { useTeam } from '../hooks/useTeam';
 import { useActivities } from '../hooks/useActivities';
@@ -11,6 +11,7 @@ import { useSalesSheet, useSheetMonth } from '../hooks/useSalesSheet';
 import { useSheetWork } from '../hooks/useSheetCheck';
 import { useAppStore } from '../store/useAppStore';
 import { Button } from '../components/ui/Button';
+import { PageSkeleton } from '../components/ui/Skeleton';
 import QuickWinModal from '../components/pipeline/QuickWinModal';
 import WorkQueue from '../components/today/WorkQueue';
 import TaskDialog from '../components/today/TaskDialog';
@@ -107,11 +108,7 @@ export default function CommandCenterPage() {
   }, [stats, sheet, lastSheet, scope, member, thisYear]);
 
   if (dealsQuery.isLoading || teamQuery.isLoading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-ink-3">
-        <Loader2 className="animate-spin" size={18} /> กำลังจัดคิววันนี้
-      </div>
-    );
+    return <PageSkeleton shape="today" />;
   }
   if (dealsQuery.isError || teamQuery.isError) {
     return (
@@ -165,7 +162,7 @@ export default function CommandCenterPage() {
         </div>
       </header>
 
-      <div className="grid items-start gap-x-14 gap-y-10 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-10 xl:grid-cols-[minmax(0,1fr)_340px]">
         <WorkQueue items={queue} doneToday={countDoneToday(visibleActivities, now)} />
         <div className="space-y-8 max-xl:grid max-xl:items-start max-xl:gap-8 max-xl:space-y-0 md:max-xl:grid-cols-2">
           <TargetPanel mine={scope === 'mine'} target={target} won={won} expected={expected} now={now} fromFile={Boolean(actual)} work={work} />

@@ -7,19 +7,19 @@ import PaceLine from '../ui/PaceLine';
 import Logo from './Logo';
 import { useNavGroups } from './navItems';
 
-function TargetMeter({ target, won, onOpen }) {
+function TargetMeter({ target, won, loading, onOpen }) {
   const hasTarget = Number(target) > 0;
   const percent = hasTarget ? Math.round((won / target) * 100) : 0;
   return (
     <button type="button" onClick={onOpen} className="block w-full rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-ink/[0.04]">
       <span className="flex items-baseline justify-between text-xs text-ink-3">
         เป้าเดือนนี้
-        <span className="text-[13px] font-medium tabular-nums text-ink">{hasTarget ? `${percent}%` : 'ยังไม่ตั้ง'}</span>
+        <span className="text-[13px] font-medium tabular-nums text-ink">{loading ? '' : hasTarget ? `${percent}%` : 'ยังไม่ตั้ง'}</span>
       </span>
-      <PaceLine percent={percent} className="mt-2 h-1" />
-      {hasTarget && (
+      <PaceLine percent={loading ? 0 : percent} className="mt-2 h-1" />
+      {(hasTarget || loading) && (
         <span className="mt-2 block text-xs tabular-nums text-ink-3">
-          {formatCurrency(won)} จาก {formatCurrency(target)}
+          {loading ? 'กำลังโหลด' : `${formatCurrency(won)} จาก ${formatCurrency(target)}`}
         </span>
       )}
     </button>
@@ -27,7 +27,7 @@ function TargetMeter({ target, won, onOpen }) {
 }
 
 /** The full menu: always open on wide screens, a drawer on phones (`onClose`), where it also holds the account. */
-export default function Sidebar({ user, displayName, planLabel, target, won, badges = {}, onNavigate, onClose, onSignOut }) {
+export default function Sidebar({ user, displayName, planLabel, target, won, loading, badges = {}, onNavigate, onClose, onSignOut }) {
   const navigate = useNavigate();
   const groups = useNavGroups();
   const go = (to) => {
@@ -74,7 +74,7 @@ export default function Sidebar({ user, displayName, planLabel, target, won, bad
       </nav>
 
       <div className="shrink-0 px-3 pb-4">
-        <TargetMeter target={target} won={won} onOpen={() => go('/sales')} />
+        <TargetMeter target={target} won={won} loading={loading} onOpen={() => go('/sales')} />
         {onClose && (
           <div className="mt-1 flex items-center gap-1 border-t border-line pt-2">
             <button
@@ -98,7 +98,7 @@ export default function Sidebar({ user, displayName, planLabel, target, won, bad
             </button>
           </div>
         )}
-        <p className="px-3 pt-2 text-[11px] text-ink-3">Dev by Sorawit Thunthakij</p>
+        <p className="px-3 pt-2 text-xs text-ink-3">Dev by Sorawit Thunthakij</p>
       </div>
     </div>
   );

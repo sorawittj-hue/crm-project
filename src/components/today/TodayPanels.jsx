@@ -98,7 +98,7 @@ export function AgendaPanel({ groups, now, onAddTask }) {
     setPendingOpenDeal(deal);
     navigate('/pipeline');
   };
-  const rowClass = 'flex w-full items-baseline gap-3 rounded-md py-1.5 text-left text-[13px] enabled:hover:underline';
+  const rowClass = 'flex w-full items-baseline gap-3 rounded-md py-1.5 text-left text-[13px] enabled:hover:underline touch:min-h-11 touch:items-center';
 
   return (
     <Panel title="7 วันข้างหน้า" aside={<button type="button" onClick={onAddTask} className="link">เพิ่มนัด</button>}>

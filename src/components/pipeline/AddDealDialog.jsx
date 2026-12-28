@@ -4,8 +4,9 @@ import { STAGES } from '../../lib/constants';
 import { findCustomer } from '../../utils/findCustomer';
 import { DEFAULT_STAGE_PROBABILITY } from '../../utils/salesIntelligence';
 import { Button } from '../ui/Button';
-import { Dialog, DialogContent, DialogFooter, DialogTitle } from '../ui/Dialog';
+import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
 import Field from '../ui/Field';
+import MoneyInput from '../ui/MoneyInput';
 
 function start(customer) {
   return {
@@ -80,7 +81,7 @@ function AddDealForm({ customer, customers, teamMembers, onSave, onClose }) {
           <datalist id="add-deal-companies">{customers.map((c) => <option key={c.id} value={c.company || c.name} />)}</datalist>
         </div>
         <Field label="ชื่อดีล" required value={form.title} onChange={set('title')} />
-        <Field label="มูลค่า (บาท)" type="number" min="0" step="any" required value={form.value} onChange={set('value')} />
+        <Field label="มูลค่า (บาท)" as={MoneyInput} required value={form.value} onChange={set('value')} />
         <Field label={['won', 'lost'].includes(form.stage) ? 'วันที่ปิด' : 'คาดว่าจะปิด'} type="date" value={form.expected_close_date} onChange={set('expected_close_date')} />
         <Field as="select" label="ขั้นตอน" value={form.stage} onChange={(e) => setForm((f) => ({ ...f, stage: e.target.value, probability: String(DEFAULT_STAGE_PROBABILITY[e.target.value]) }))}>
           {STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
@@ -105,10 +106,10 @@ function AddDealForm({ customer, customers, teamMembers, onSave, onClose }) {
       </fieldset>
       <Field as="textarea" rows={2} label="หมายเหตุ" value={form.description} onChange={set('description')} />
       {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
-      <DialogFooter>
+      <div className="form-actions">
         <Button variant="outline" onClick={onClose}>ยกเลิก</Button>
         <Button type="submit" disabled={saving}>{saving && <Loader2 size={15} className="animate-spin" />} สร้างดีล</Button>
-      </DialogFooter>
+      </div>
     </form>
   );
 }
@@ -116,7 +117,7 @@ function AddDealForm({ customer, customers, teamMembers, onSave, onClose }) {
 /** Every field at once. The four-field version is GlobalAddDealModal. */
 export default function AddDealDialog({ open, onClose, ...form }) {
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()} className="max-w-2xl">
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()} className="max-w-2xl" confirmClose>
       <DialogContent className="p-5 md:p-6">
         <DialogTitle>สร้างดีลแบบละเอียด</DialogTitle>
         {open && <AddDealForm onClose={onClose} {...form} />}

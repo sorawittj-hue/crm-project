@@ -5,7 +5,7 @@ import { useAccessGuard } from '../../hooks/useAccessGuard';
 import { useSubscription } from '../../hooks/useSubscription';
 import { STAGE_LABELS } from '../../lib/constants';
 import { formatCurrency, formatFullCurrency, formatThaiDate } from '../../lib/formatters';
-import { cn } from '../../lib/utils';
+import { cn, focusDialogItself } from '../../lib/utils';
 import { aiText, callGeminiAPI } from '../../services/ai';
 import { useAppStore } from '../../store/useAppStore';
 import { suggestTierUpgrade } from '../../utils/customerIntelligence';
@@ -120,15 +120,17 @@ function PanelBody({ customer, activities, onClose, onSave, onCreate, onRequestD
   return (
     <div className="flex h-full flex-col">
       <header className="shrink-0 border-b border-line px-5 pt-4 md:px-6">
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3 max-sm:flex-wrap">
           <CompanyTile name={customer.company || customer.name} size="lg" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 max-sm:basis-2/3">
             <DialogTitle className="text-xl leading-snug">{customer.company || customer.name}</DialogTitle>
             <p className="mt-0.5 truncate text-sm text-ink-3">{[customer.company && customer.name !== customer.company && customer.name, customer.industry, customer.tier].filter(Boolean).join(' · ')}</p>
           </div>
+          <div className="-mr-2 -mt-1 flex shrink-0 max-sm:order-first max-sm:-mb-2 max-sm:-mt-2 max-sm:basis-full max-sm:justify-end">
           {customer.phone && <a href={`tel:${customer.phone}`} aria-label="โทรออก" title={customer.phone} className="icon-btn"><Phone size={17} /></a>}
           {customer.email && <a href={`mailto:${customer.email}`} aria-label="ส่งอีเมล" title={customer.email} className="icon-btn"><Mail size={17} /></a>}
           <button type="button" onClick={onClose} aria-label="ปิดหน้าต่าง" className="icon-btn"><X size={18} /></button>
+          </div>
         </div>
         <dl className="mt-4 grid grid-cols-3 gap-3">
           {[
@@ -182,8 +184,8 @@ function PanelBody({ customer, activities, onClose, onSave, onCreate, onRequestD
 
 export default function CustomerPanel({ customer, onClose, ...rest }) {
   return (
-    <Dialog open={Boolean(customer)} onOpenChange={(open) => !open && onClose()} placement="right">
-      <DialogContent showCloseButton={false}>
+    <Dialog open={Boolean(customer)} onOpenChange={(open) => !open && onClose()} placement="right" confirmClose>
+      <DialogContent showCloseButton={false} onOpenAutoFocus={focusDialogItself}>
         {customer && <PanelBody key={customer.id} customer={customer} onClose={onClose} {...rest} />}
       </DialogContent>
     </Dialog>

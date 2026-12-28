@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { loadCustomFields } from '../../../utils/customFields';
 import { Button } from '../../ui/Button';
 import Field from '../../ui/Field';
+import MoneyInput from '../../ui/MoneyInput';
 
 const day = (value) => (value ? String(value).slice(0, 10) : '');
 const read = (deal) => ({
@@ -60,7 +61,7 @@ export default function EditTab({ deal, teamMembers, onUpdate, onDone }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="ชื่อดีล" className="sm:col-span-2" required value={form.title} onChange={set('title')} />
         <Field label="บริษัท" className="sm:col-span-2" value={form.company} onChange={set('company')} />
-        <Field label="มูลค่า (บาท)" type="number" min="0" step="any" value={form.value} onChange={set('value')} />
+        <Field label="มูลค่า (บาท)" as={MoneyInput} value={form.value} onChange={set('value')} />
         <Field label="โอกาสปิด (%)" type="number" min="0" max="100" value={form.probability} onChange={set('probability')} />
         <Field label="วันปิดที่ตั้งไว้" type="date" value={form.expected_close_date} onChange={set('expected_close_date')} />
         {isClosed && <Field label="วันปิดจริง" type="date" value={form.actual_close_date} onChange={set('actual_close_date')} />}
@@ -91,7 +92,7 @@ export default function EditTab({ deal, teamMembers, onUpdate, onDone }) {
         </fieldset>
       )}
 
-      <div className="flex justify-end gap-2">
+      <div className="form-actions">
         <Button variant="ghost" onClick={onDone}>ยกเลิก</Button>
         <Button type="submit" disabled={saving}>{saving ? 'กำลังบันทึก' : 'บันทึก'}</Button>
       </div>

@@ -18,8 +18,8 @@ export default function DealCalculator() {
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <div className="space-y-4">
-        <NumberField label="ราคาขาย" unit="บาท" value={value} onChange={setValue} placeholder="1000000" />
-        <NumberField label="ต้นทุน" unit="บาท" value={cost} onChange={setCost} placeholder="800000" />
+        <NumberField money label="ราคาขาย" unit="บาท" value={value} onChange={setValue} placeholder="1,000,000" />
+        <NumberField money label="ต้นทุน" unit="บาท" value={cost} onChange={setCost} placeholder="800,000" />
         <div className="grid grid-cols-2 gap-4">
           <NumberField label="โอกาสปิด" unit="%" max="100" value={probability} onChange={setProbability} />
           <NumberField label="ระยะโครงการ" unit="เดือน" min="1" value={months} onChange={setMonths} />
