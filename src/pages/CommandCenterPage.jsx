@@ -8,6 +8,7 @@ import { useDealWorkflow } from '../hooks/useDealWorkflow';
 import { useAuth } from '../hooks/useAuth';
 import { useMyProfile } from '../hooks/useUserProfiles';
 import { useSalesSheet, useSheetMonth } from '../hooks/useSalesSheet';
+import { useSheetWork } from '../hooks/useSheetCheck';
 import { useAppStore } from '../store/useAppStore';
 import { Button } from '../components/ui/Button';
 import QuickWinModal from '../components/pipeline/QuickWinModal';
@@ -78,6 +79,7 @@ export default function CommandCenterPage() {
   // Real sales from the linked file come before won deals. A single employee is only known by deals.
   const sheetMonth = useSheetMonth(now);
   const actual = member ? null : sheetMonth[scope];
+  const work = useSheetWork();
   const target = actual?.target || (scope === 'mine' ? personalTarget : member ? Number(member.goal) || 0 : teamTarget);
 
   const assignee = scope === 'mine' ? user?.id : member?.id;
@@ -130,8 +132,11 @@ export default function CommandCenterPage() {
   }
 
   const won = actual?.amount ?? sumValue(wonInMonth(visibleDeals, now));
+  // Won deals that are not in the file yet will be there by the end of the month
+  const waiting = actual ? work.months.find((m) => m.month === now.getMonth() + 1 && m.year === thisYear)?.waitingTotal || 0 : 0;
   const expected =
     won +
+    waiting +
     visibleDeals
       .filter((d) => isOpen(d) && inMonth(d.expected_close_date, now))
       .reduce((s, d) => s + ((Number(d.value) || 0) * (Number(d.probability) || 0)) / 100, 0);
@@ -163,7 +168,7 @@ export default function CommandCenterPage() {
       <div className="grid items-start gap-x-14 gap-y-10 xl:grid-cols-[minmax(0,1fr)_340px]">
         <WorkQueue items={queue} doneToday={countDoneToday(visibleActivities, now)} />
         <div className="space-y-8 max-xl:grid max-xl:items-start max-xl:gap-8 max-xl:space-y-0 md:max-xl:grid-cols-2">
-          <TargetPanel mine={scope === 'mine'} target={target} won={won} expected={expected} now={now} fromFile={Boolean(actual)} />
+          <TargetPanel mine={scope === 'mine'} target={target} won={won} expected={expected} now={now} fromFile={Boolean(actual)} work={work} />
           <AgendaPanel groups={agenda} now={now} onAddTask={() => guard(() => setDialog('task'))} />
         </div>
       </div>

@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button';
 import PaceLine from '../components/ui/PaceLine';
 import Tag from '../components/ui/Tag';
 import { useAuth } from '../hooks/useAuth';
+import { useSheetMonth } from '../hooks/useSalesSheet';
 import { useMyProfile, useTeamOverview } from '../hooks/useUserProfiles';
 import { companyInitials } from '../lib/companyMark';
 import { formatCurrency } from '../lib/formatters';
@@ -78,6 +79,12 @@ function Overview() {
   const shown = [...members].sort(SORTS[sort][1]);
   const max = Math.max(1, ...members.map((m) => m.won));
   const change = team.won - team.wonLastMonth;
+  // The linked file knows everyone's sales, also the ones without a deal
+  const { team: file } = useSheetMonth();
+  const target = file?.target || team.target;
+  const hero = file
+    ? { label: 'ยอดขายทั้งทีมเดือนนี้จากไฟล์', value: file.amount, percent: target > 0 ? Math.round((file.amount / target) * 100) : null }
+    : { label: 'ทั้งทีมปิดได้เดือนนี้', value: team.won, percent: team.percent };
 
   const exportCsv = () => downloadCsv(shown.map((m) => ({
     ชื่อ: m.name, อีเมล: m.email, ปิดได้เดือนนี้: m.won, จำนวนที่ปิดได้: m.wonCount, เป้าเดือนนี้: m.target, เดือนก่อน: m.wonLastMonth,
@@ -112,24 +119,24 @@ function Overview() {
         <>
           <section className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="hero p-6">
-              <p className="text-[13px] text-ink-2">ทั้งทีมปิดได้เดือนนี้</p>
-              <p className="number-display mt-1 text-[48px] text-ink">{formatCurrency(team.won)}</p>
-              {team.percent !== null && <PaceLine percent={team.percent} pace={monthPassed()} className="mt-5" />}
+              <p className="text-[13px] text-ink-2">{hero.label}</p>
+              <p className="number-display mt-1 text-[48px] text-ink">{formatCurrency(hero.value)}</p>
+              {hero.percent !== null && <PaceLine percent={hero.percent} pace={monthPassed()} className="mt-5" />}
               <p className="mt-3 text-[13px] text-ink-2">
-                {team.percent !== null && <><span className="font-medium tabular-nums text-brand-ink">{team.percent}%</span> ของเป้ารวม · </>}
-                {team.wonCount} ดีล{team.wonLastMonth > 0 && <> · {change >= 0 ? 'มากกว่า' : 'น้อยกว่า'}เดือนก่อนทั้งเดือน {formatCurrency(Math.abs(change))}</>}
+                {hero.percent !== null && <><span className="font-medium tabular-nums text-brand-ink">{hero.percent}%</span> ของเป้ารวม · </>}
+                {file && `ปิดในแอพ ${formatCurrency(team.won)} `}{team.wonCount} ดีล{!file && team.wonLastMonth > 0 && <> · {change >= 0 ? 'มากกว่า' : 'น้อยกว่า'}เดือนก่อนทั้งเดือน {formatCurrency(Math.abs(change))}</>}
               </p>
             </div>
             <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3">
               {[
-                ['เป้ารวม', team.target > 0 ? formatCurrency(team.target) : '–', team.target > 0 ? (team.withoutTarget > 0 ? `อีก ${team.withoutTarget} คนยังไม่ตั้ง` : '') : 'ยังไม่มีใครตั้ง'],
+                ['เป้ารวม', target > 0 ? formatCurrency(target) : '–', file?.target > 0 ? 'จากไฟล์ Excel' : team.target > 0 ? (team.withoutTarget > 0 ? `อีก ${team.withoutTarget} คนยังไม่ตั้ง` : '') : 'ยังไม่มีใครตั้ง'],
                 ['ดีลที่เปิดอยู่', formatCurrency(team.openValue), `${team.openCount} ดีล`],
                 ['เลยวันปิด', `${team.overdue} ดีล`, team.overdue ? 'ควรเลื่อนวันหรือปิด' : 'ไม่มีดีลค้าง'],
               ].map(([label, value, note]) => (
                 <div key={label}>
                   <dt className="text-[13px] text-ink-3">{label}</dt>
                   <dd className="number-display mt-1.5 text-[28px] text-ink">{value}</dd>
-                  {note && <p className="mt-1 text-xs text-ink-3">{note}</p>}
+                  {note && <dd className="mt-1 text-xs text-ink-3">{note}</dd>}
                 </div>
               ))}
             </dl>

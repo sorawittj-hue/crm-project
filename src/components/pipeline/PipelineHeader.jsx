@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { formatCurrency } from '../../lib/formatters';
 import PaceLine from '../ui/PaceLine';
 
@@ -18,7 +19,7 @@ const Stat = ({ label, value, note, children }) => (
 /** One line of context above the board: which month, how it is going, what is open. */
 export default function PipelineHeader({
   deals = [], selectedMonth, selectedYear, onMonthChange, onYearChange,
-  monthlyTotal, monthlyCount, monthlyTarget, fileMonth, lastMonthTotal, weightedPipelineValue = 0,
+  monthlyTotal, monthlyCount, monthlyTarget, fileMonth, waitingTotal = 0, lastMonthTotal, weightedPipelineValue = 0,
 }) {
   const today = new Date();
   const isCurrent = selectedMonth === today.getMonth() && selectedYear === today.getFullYear();
@@ -50,14 +51,19 @@ export default function PipelineHeader({
       </div>
 
       <dl className="grid flex-1 grid-cols-2 gap-x-8 gap-y-4 max-lg:w-full max-lg:flex-none sm:grid-cols-4">
-        <Stat label={`ปิดได้ ${monthlyCount} ดีล`} value={formatCurrency(monthlyTotal)} note={change === null ? null : <span title="เทียบเดือนก่อน">{change > 0 && '+'}{change}%<span className="max-xl:hidden"> จากเดือนก่อน</span></span>} />
         <Stat
-          label={fileMonth ? `ยอดจากไฟล์ เป้า ${formatCurrency(target)}` : `เทียบเป้า ${target > 0 ? formatCurrency(target) : ''}`}
+          label={fileMonth ? `ยอดขายจากไฟล์ เป้า ${formatCurrency(target)}` : `เทียบเป้า ${target > 0 ? formatCurrency(target) : ''}`}
           value={fileMonth ? formatCurrency(fileMonth.amount) : target > 0 ? `${progress}%` : 'ยังไม่ตั้ง'}
           note={fileMonth && target > 0 ? `${progress}%` : null}
         >
           {target > 0 && <PaceLine percent={progress} pace={isCurrent ? (today.getDate() / new Date(selectedYear, selectedMonth + 1, 0).getDate()) * 100 : null} className="mt-2 h-1 max-w-44" />}
         </Stat>
+        <Stat
+          label={`${fileMonth ? 'ดีลที่ปิดได้' : 'ปิดได้'} ${monthlyCount} ดีล`}
+          value={formatCurrency(monthlyTotal)}
+          note={waitingTotal > 0 ? <Link to="/sales" className="link">รอลงไฟล์ {formatCurrency(waitingTotal)}</Link>
+            : change === null ? null : <span title="เทียบเดือนก่อน">{change > 0 && '+'}{change}%<span className="max-xl:hidden"> จากเดือนก่อน</span></span>}
+        />
         <Stat label="ยังเปิดอยู่ทั้งหมด" value={formatCurrency(openValue)} note={`${open.length} ดีล`} />
         <Stat label="คิดตามโอกาสปิด" value={formatCurrency(weightedPipelineValue)} />
       </dl>

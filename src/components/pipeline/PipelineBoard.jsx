@@ -1,4 +1,4 @@
-import { buildCloseUpdates } from "../../hooks/useDealWorkflow";
+import { buildCloseUpdates } from "../../utils/closeDeal";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DragDropContext, Droppable } from "@hello-pangea/dnd";
@@ -83,7 +83,7 @@ export default function PipelineBoard({
   const [pinnedDealIds, setPinnedDealIds] = useState([]);
   const [selectedDealIds, setSelectedDealIds] = useState([]);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
-  const [bulkAction, setBulkAction] = useState(null); // 'lost' | 'reschedule' | 'next_step'
+  const [bulkAction, setBulkAction] = useState(null); // 'won' | 'lost' | 'reschedule' | 'next_step'
   const [aiModalDeal, setAiModalDeal] = useState(null);
   const [localDeals, setLocalDeals] = useState(deals);
 
@@ -493,13 +493,9 @@ export default function PipelineBoard({
     [localDeals, onUpdateDeal],
   );
 
-  const submitReason = (reason, closeDate, lostReason) => {
+  const submitReason = (answer) => {
     const deal = deals.find((d) => d.id === reasonModal.dealId);
-    const updates = buildCloseUpdates(deal || {}, reasonModal.targetStage, {
-      reason,
-      closeDate,
-      lostReason,
-    });
+    const updates = buildCloseUpdates(deal || {}, reasonModal.targetStage, answer);
     Promise.resolve(onUpdateDeal(reasonModal.dealId, updates))
       .then(() => {
         pendingMoveIdsRef.current.delete(reasonModal.dealId);
@@ -701,8 +697,8 @@ export default function PipelineBoard({
 
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[13px] text-ink-3">ย้ายไป:</span>
-              {/* Losing a deal needs a reason, so it has its own button */}
-              {STAGES.filter((sId) => sId !== "lost").map((sId) => (
+              {/* Closing deals asks for more, so it has its own buttons */}
+              {STAGES.filter((sId) => sId !== "lost" && sId !== "won").map((sId) => (
                 <button
                   key={sId}
                   type="button"
@@ -739,6 +735,13 @@ export default function PipelineBoard({
                   className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line"
                 >
                   เลื่อนวันปิด
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBulkAction("won")}
+                  className="rounded-md bg-sunken px-2.5 py-1 text-[13px] transition-colors hover:bg-line"
+                >
+                  ปิดได้
                 </button>
                 <button
                   type="button"
@@ -1049,7 +1052,7 @@ export default function PipelineBoard({
                           {formatCurrency(deal.value)}
                         </p>
                         <p className="mt-0.5 text-xs tabular-nums text-ink-3">
-                          โอกาส {deal.probability ?? 0}%
+                          {deal.stage === "won" && deal.sheet_pending ? "รอลงไฟล์" : `โอกาส ${deal.probability ?? 0}%`}
                         </p>
                       </div>
                     </div>
@@ -1100,6 +1103,7 @@ export default function PipelineBoard({
       <WinLossModal
         open={reasonModal.open}
         targetStage={reasonModal.targetStage}
+        deal={deals.find((d) => d.id === reasonModal.dealId)}
         onClose={closeReasonModal}
         onConfirm={submitReason}
       />

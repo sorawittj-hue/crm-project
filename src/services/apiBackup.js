@@ -2,9 +2,9 @@ import { supabase } from '../utils/supabase';
 import { fetchAllRows } from './sessionScope';
 
 // In restore order: a deal points to a customer, an activity to a deal
-const TABLES = ['customers', 'deals', 'activities', 'team_members', 'monthly_sales', 'sales_sheet_days', 'email_templates'];
+const TABLES = ['customers', 'deals', 'activities', 'team_members', 'monthly_sales', 'sales_sheet_days', 'sales_sheet_checks', 'email_templates'];
 // Matched by period instead of by id
-const PERIOD_KEYS = { monthly_sales: 'owner_id,year,month', sales_sheet_days: 'owner_id,year,day' };
+const PERIOD_KEYS = { monthly_sales: 'owner_id,year,month', sales_sheet_days: 'owner_id,year,day', sales_sheet_checks: 'owner_id,year' };
 const RESTORE_BATCH = 200;
 
 /** Everything the person owns, as one object. API keys of connected services are left out. */

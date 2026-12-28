@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarClock, Check, CheckCircle2, ChevronRight, Phone, X } from 'lucide-react';
 import { useAddActivity, useUpdateActivity } from '../../hooks/useActivities';
-import { buildCloseUpdates, useDealWorkflow } from '../../hooks/useDealWorkflow';
+import { useDealWorkflow } from '../../hooks/useDealWorkflow';
+import { buildCloseUpdates } from '../../utils/closeDeal';
 import { useAppStore } from '../../store/useAppStore';
 import { useToast } from '../ui/Toast';
 import { Button } from '../ui/Button';
@@ -259,13 +260,13 @@ export default function WorkQueue({ items, doneToday }) {
 
   const taskDone = (item) => guard(() => run(item, () => finishTasks(item), 'ปิดงานแล้ว'));
 
-  const closeDeal = (reason, closeDate, lostReason) => {
+  const closeDeal = (answer) => {
     const { item, stage } = closing;
     setClosing(null);
     run(
       item,
       async () => {
-        await updateDeal(item.deal.id, buildCloseUpdates(item.deal, stage, { reason, closeDate, lostReason }));
+        await updateDeal(item.deal.id, buildCloseUpdates(item.deal, stage, answer));
         await finishTasks(item);
       },
       stage === 'won' ? 'ปิดดีลได้แล้ว ยินดีด้วยครับ' : 'บันทึกผลแล้ว',
@@ -326,7 +327,7 @@ export default function WorkQueue({ items, doneToday }) {
               </Button>
             )}
             {overdueCount > 5 && (
-              <Button variant="ghost" size="sm" className="-mr-3 ml-auto" onClick={() => navigate('/pipeline?filter=overdue')}>
+              <Button variant="ghost" size="sm" className="-mr-3 ml-auto" onClick={() => navigate('/pipeline?board=overdue')}>
                 เคลียร์ {overdueCount} ดีลที่เลยกำหนดพร้อมกัน <ChevronRight size={15} />
               </Button>
             )}
@@ -334,7 +335,7 @@ export default function WorkQueue({ items, doneToday }) {
         </>
       )}
 
-      <WinLossModal open={Boolean(closing)} targetStage={closing?.stage} onClose={() => setClosing(null)} onConfirm={closeDeal} />
+      <WinLossModal open={Boolean(closing)} targetStage={closing?.stage} deal={closing?.item.deal} onClose={() => setClosing(null)} onConfirm={closeDeal} />
     </section>
   );
 }

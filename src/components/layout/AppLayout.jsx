@@ -17,6 +17,7 @@ import { useAutoBackup } from '../../hooks/useAutoBackup';
 import { useLiveSync } from '../../hooks/useLiveSync';
 import { usePreferencesSync } from '../../hooks/usePreferences';
 import { useSalesSheetSync, useSheetMonth } from '../../hooks/useSalesSheet';
+import { useSheetMatching } from '../../hooks/useSheetCheck';
 import { cn, parseYearMonth } from '../../lib/utils';
 import { matchShortcut } from '../../lib/shortcuts';
 import PageTransition from '../ui/PageTransition';
@@ -105,6 +106,7 @@ export default function AppLayout() {
     ready: dealsLoaded && activitiesLoaded && (isGuestAccount || sheetLoaded),
   });
   useSalesSheetSync();
+  useSheetMatching();
   useAutoBackup();
   useLiveSync();
   usePreferencesSync();

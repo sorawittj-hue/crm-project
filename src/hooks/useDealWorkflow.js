@@ -6,26 +6,6 @@ import { useAppStore } from '../store/useAppStore';
 import { buildAutoTaskForStage, loadAutoTaskSettings } from '../utils/autoTaskSettings';
 import { DEFAULT_STAGE_PROBABILITY } from '../utils/salesIntelligence';
 
-/** Fields to save when a deal is closed as won or lost. */
-export function buildCloseUpdates(deal, targetStage, { reason, closeDate, lostReason }) {
-  const isWon = targetStage === 'won';
-  const closedAt = closeDate ? new Date(`${closeDate}T12:00:00`).toISOString() : new Date().toISOString();
-  return {
-    stage: targetStage,
-    last_activity: new Date().toISOString(),
-    actual_close_date: closedAt,
-    // Reports group by the category; the written note stays in metadata
-    lost_reason: isWon ? null : lostReason || reason,
-    won_reason: isWon ? reason : null,
-    metadata: {
-      ...(deal.metadata || {}),
-      close_reason: reason,
-      ...(isWon ? { win_reason: reason } : {}),
-      closed_at: closedAt,
-    },
-  };
-}
-
 /**
  * One way to change a deal, whichever page the change comes from. A stage
  * change also sets the default probability and adds the automatic follow-up task.

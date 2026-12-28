@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../../store/useAppStore';
 import { STAGE_LABELS } from '../../lib/constants';
 import { formatCurrency, formatFullCurrency } from '../../lib/formatters';
@@ -21,7 +21,22 @@ const Panel = ({ title, aside, children, className }) => (
 );
 
 /** The one number to move this month, and what it takes per working day. */
-export function TargetPanel({ target, won, expected, now, mine, fromFile }) {
+/** What the linked sales file still needs from the person. */
+function FileLines({ work }) {
+  const extra = work.months.filter((m) => m.unexplained > 0);
+  const lines = [
+    work.waitingCount > 0 && [`รอลงไฟล์ ${work.waitingCount} ดีล`, work.waitingTotal],
+    extra.length > 0 && ['ในไฟล์ยังไม่รู้ว่าดีลไหน', extra.reduce((s, m) => s + m.unexplained, 0)],
+  ].filter(Boolean);
+  return lines.map(([label, value]) => (
+    <div key={label} className="flex justify-between gap-3">
+      <dt><Link to="/sales" className="link">{label}</Link></dt>
+      <dd className="font-medium tabular-nums text-ink">{formatFullCurrency(value)}</dd>
+    </div>
+  ));
+}
+
+export function TargetPanel({ target, won, expected, now, mine, fromFile, work }) {
   const navigate = useNavigate();
   if (!(target > 0)) {
     return (
@@ -54,6 +69,7 @@ export function TargetPanel({ target, won, expected, now, mine, fromFile }) {
           <dt className="text-ink-2">{fromFile ? 'ยอดจริงจากไฟล์' : 'ปิดได้แล้ว'}</dt>
           <dd className="font-medium tabular-nums text-ink">{formatFullCurrency(won)}</dd>
         </div>
+        {fromFile && <FileLines work={work} />}
         {remaining > 0 && (
           <div className="flex justify-between gap-3">
             <dt className="text-ink-2">ต้องปิดต่อวันทำการ</dt>

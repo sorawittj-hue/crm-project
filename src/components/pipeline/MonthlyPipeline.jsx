@@ -4,12 +4,14 @@ import DealDetailSidebar, { DealPanel } from './DealDetailSidebar';
 import { useTeam } from '../../hooks/useTeam';
 import PipelineHeader from './PipelineHeader';
 import PipelineBoard from './PipelineBoard';
+import OverdueBoard from './OverdueBoard';
 import RenewalsBoard from './RenewalsBoard';
 import { useCustomers } from '../../hooks/useCustomers';
 import { useSalesSheet } from '../../hooks/useSalesSheet';
+import { useSheetCheck } from '../../hooks/useSheetCheck';
 import { useAppStore } from '../../store/useAppStore';
-import { buildCloseUpdates } from '../../hooks/useDealWorkflow';
 import { parseYearMonth } from '../../lib/utils';
+import { buildCloseUpdates } from '../../utils/closeDeal';
 import { sheetMonths } from '../../utils/salesSheet';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import WinLossModal from './WinLossModal';
@@ -56,6 +58,7 @@ export default function MonthlyPipeline({
 
   const { data: sheet } = useSalesSheet(selectedYear);
   const fileMonth = sheetMonths(sheet, 'mine')?.[selectedMonth];
+  const fileCheck = useSheetCheck(selectedYear)?.months;
 
   // Open a specific deal when triggered from notification or dashboard
   useEffect(() => {
@@ -139,10 +142,10 @@ export default function MonthlyPipeline({
     setIsSidebarOpen(false);
   }, [confirmDeleteId, onDeleteDeal]);
 
-  const handleConfirmWinLoss = useCallback((reason, closeDate, lostReason) => {
+  const handleConfirmWinLoss = useCallback((answer) => {
     const { deal, targetStage } = winLossState;
     if (!deal) return;
-    onUpdateDeal(deal.id, buildCloseUpdates(deal, targetStage, { reason, closeDate, lostReason }));
+    onUpdateDeal(deal.id, buildCloseUpdates(deal, targetStage, answer));
     setWinLossState({ open: false, targetStage: null, deal: null });
     setIsSidebarOpen(false);
   }, [winLossState, onUpdateDeal]);
@@ -158,7 +161,7 @@ export default function MonthlyPipeline({
 
   return (
     <div className="space-y-5">
-      {viewMode !== 'renewals' && <PipelineHeader
+      {viewMode === 'pipeline' && <PipelineHeader
         deals={deals}
         selectedMonth={selectedMonth}
         selectedYear={selectedYear}
@@ -169,6 +172,7 @@ export default function MonthlyPipeline({
         totalDeals={totalDeals}
         monthlyTarget={monthlyTarget || 0}
         fileMonth={fileMonth?.amount != null && fileMonth.target > 0 ? fileMonth : null}
+        waitingTotal={fileCheck?.[selectedMonth].waitingTotal}
         lastMonthTotal={lastMonthTotal}
         atRiskValue={atRiskValue}
         atRiskCount={atRiskCount}
@@ -176,9 +180,10 @@ export default function MonthlyPipeline({
         onAddDeal={onAddDeal}
       />}
 
-      {/* PIPELINE BOARD OR RENEWALS BOARD */}
       <div className="min-h-[560px]">
-        {viewMode === 'renewals' ? (
+        {viewMode === 'overdue' ? (
+          <OverdueBoard deals={deals || []} onDealClick={handleDealClick} onBulkDealAction={onBulkDealAction} bulkProgress={bulkProgress} />
+        ) : viewMode === 'renewals' ? (
           <RenewalsBoard 
             deals={deals} 
             customers={customers} 
@@ -225,6 +230,7 @@ export default function MonthlyPipeline({
       <WinLossModal
         open={winLossState.open}
         targetStage={winLossState.targetStage}
+        deal={winLossState.deal}
         onClose={() => setWinLossState({ open: false, targetStage: null, deal: null })}
         onConfirm={handleConfirmWinLoss}
       />

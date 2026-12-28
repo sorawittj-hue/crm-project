@@ -192,6 +192,7 @@ const DealCard = memo(
               {formatCurrency(deal.value)}
             </strong>
             {!isClosed && <span className="text-xs tabular-nums text-ink-3 group-hover:invisible" title="โอกาสปิด">{prob}%</span>}
+            {deal.stage === "won" && deal.sheet_pending && <span className="text-xs text-ink-3 group-hover:invisible" title="ยังไม่ได้พิมพ์ลงไฟล์ Excel">รอลงไฟล์</span>}
             <span className="flex-1" />
             {!isClosed && activitiesLoaded && !isDragging && (
               <ActivityButton deal={deal} pending={pending} onUpdate={onUpdateDeal} />

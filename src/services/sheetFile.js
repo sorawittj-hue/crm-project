@@ -126,7 +126,8 @@ export async function unlinkSheetFile(userId) {
   await deleteSalesSheet();
   if (canFollowFile()) await store().removeItem(userId);
   show(EMPTY);
-  await queryClient.invalidateQueries({ queryKey: ['sales_sheet', userId] });
+  queryClient.removeQueries({ queryKey: ['sheet_checked', userId] });
+  await Promise.all([['sales_sheet', userId], ['deals', userId]].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 }
 
 /** Keeps the figures up to date while the app is open. Returns a function that stops it. */

@@ -8,7 +8,7 @@ const STAGES = ['lead', 'contact', 'proposal', 'negotiation', 'won', 'lost'];
 const EDITABLE = new Set([
   'title', 'company', 'customer_id', 'value', 'stage', 'probability', 'assigned_to', 'contact', 'contact_email',
   'contact_phone', 'description', 'source', 'priority', 'expected_close_date', 'actual_close_date', 'last_activity',
-  'next_step', 'tags', 'metadata', 'lost_reason', 'won_reason', 'is_recurring', 'renewal_date',
+  'next_step', 'tags', 'metadata', 'lost_reason', 'won_reason', 'is_recurring', 'renewal_date', 'sheet_pending',
 ]);
 
 const failed = (action, error) => {
@@ -77,6 +77,7 @@ function toRow(deal, userId) {
     next_step: deal.next_step || null,
     tags: deal.tags || [],
     metadata: deal.metadata || {},
+    sheet_pending: deal.stage === 'won' && Boolean(deal.sheet_pending),
   };
 }
 
@@ -110,6 +111,7 @@ export async function updateDeal({ id, ...updates }) {
     const row = Object.fromEntries(Object.entries(updates).filter(([key]) => EDITABLE.has(key)));
     if (row.contact_phone !== undefined) row.contact_phone = cleanPhone(row.contact_phone);
     if (row.stage === 'won' || row.stage === 'lost') row.actual_close_date ||= toISODate(new Date());
+    if (row.stage && row.stage !== 'won') row.sheet_pending = false;
     const { data, error } = await supabase.from('deals').update({ ...row, updated_at: new Date().toISOString() }).eq('id', id).select().maybeSingle();
     if (error) throw error;
     if (!data) throw new Error('ไม่พบดีลนี้ อาจถูกลบไปแล้ว');
@@ -117,6 +119,12 @@ export async function updateDeal({ id, ...updates }) {
   } catch (error) {
     throw failed('บันทึกดีลไม่ได้', error);
   }
+}
+
+/** Marks won deals as waiting to be typed into the sales file, or as already in it. */
+export async function setSheetPending(ids, pending) {
+  const { error } = await supabase.from('deals').update({ sheet_pending: pending }).in('id', ids);
+  if (error) throw failed('บันทึกดีลไม่ได้', error);
 }
 
 // ---- Trash ---------------------------------------------------------------------

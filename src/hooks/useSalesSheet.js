@@ -22,6 +22,17 @@ export function useSalesSheet(year, { enabled = true } = {}) {
   return { rows, data: rows[0]?.data || null, fileName: rows[0]?.file_name, readAt: rows[0]?.read_at, settled: query.isFetched };
 }
 
+/** December is often still being typed in after New Year. */
+export const lastYearCounts = (now) => now.getMonth() < 3;
+
+/** True when this account follows a sales file, so a won deal still has to be typed into it. */
+export function useFollowsSheet() {
+  const now = new Date();
+  const { data: current } = useSalesSheet(now.getFullYear());
+  const { data: before } = useSalesSheet(now.getFullYear() - 1, { enabled: lastYearCounts(now) });
+  return Boolean(current || before);
+}
+
 /** This month's real sales, `{ amount, target }` for me and for the team. Null when the file has none yet. */
 export function useSheetMonth(now = new Date()) {
   const { data, settled } = useSalesSheet(now.getFullYear());

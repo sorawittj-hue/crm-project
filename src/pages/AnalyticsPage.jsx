@@ -10,6 +10,7 @@ import SegmentsTab from '../components/analytics/SegmentsTab';
 import { useAuth } from '../hooks/useAuth';
 import { useCustomers } from '../hooks/useCustomers';
 import { useDeals } from '../hooks/useDeals';
+import { useSheetCheck } from '../hooks/useSheetCheck';
 import { useTeam } from '../hooks/useTeam';
 import { useMyProfile } from '../hooks/useUserProfiles';
 import { useAppStore } from '../store/useAppStore';
@@ -18,7 +19,7 @@ import { formatCurrency } from '../lib/formatters';
 import { cn } from '../lib/utils';
 import { downloadCsv } from '../utils/exportUtils';
 import { buildPipelineIntelligence } from '../utils/salesIntelligence';
-import { buildSalesReport, resolveRange } from '../utils/salesReport';
+import { addFileSales, buildSalesReport, resolveRange } from '../utils/salesReport';
 import { toISODate } from '../utils/workQueue';
 
 const EMPTY = [];
@@ -56,8 +57,16 @@ export default function AnalyticsPage() {
   const target = profile?.role === 'member' ? Number(profile.personal_target) || 0 : teamTarget;
 
   const range = useMemo(() => resolveRange(preset, new Date(), custom), [preset, custom]);
+  const thisYear = new Date().getFullYear();
+  const fileNow = useSheetCheck(thisYear)?.months;
+  const fileBefore = useSheetCheck(thisYear - 1)?.months;
   const report = useMemo(() => buildSalesReport({ deals, customers, team, range }), [deals, customers, team, range]);
-  const intelligence = useMemo(() => buildPipelineIntelligence(deals, { monthlyGoal: target, now: new Date() }), [deals, target]);
+  const fromFile = useMemo(() => {
+    const fileMonths = [...(fileBefore || EMPTY), ...(fileNow || EMPTY)];
+    return fileMonths.length ? addFileSales({ history: report.history, preset, range, fileMonths }) : null;
+  }, [report, preset, range, fileBefore, fileNow]);
+  const soldThisMonth = fromFile?.history.at(-1).sales;
+  const intelligence = useMemo(() => buildPipelineIntelligence(deals, { monthlyGoal: target, wonThisMonth: soldThisMonth, now: new Date() }), [deals, target, soldThisMonth]);
 
   if (dealsLoading || teamLoading) {
     return (
@@ -98,12 +107,14 @@ export default function AnalyticsPage() {
       />
 
       <dl className="grid grid-cols-2 gap-x-8 gap-y-7 lg:grid-cols-5">
-        <Figure
+        {fromFile && fromFile.total !== null ? (
+          <Figure label="ยอดขายจากไฟล์" value={formatCurrency(fromFile.total)} note={`ปิดได้ ${report.won.length} ดีล ${formatCurrency(report.wonValue)}`} />
+        ) : <Figure
           label="ปิดได้"
           value={formatCurrency(report.wonValue)}
           note={change === null ? `${report.won.length} ดีล` : `${change > 0 ? '+' : ''}${change}% จากช่วงก่อนหน้า`}
           tone={change === null ? null : change >= 0 ? 'text-good' : 'text-bad'}
-        />
+        />}
         <Figure label="อัตราปิดได้" value={report.winRate === null ? '–' : `${report.winRate}%`} note={closedCount ? `${report.won.length} จาก ${closedCount} ดีลที่จบแล้ว` : 'ยังไม่มีดีลที่จบ'} />
         <Figure label="มูลค่าเฉลี่ยต่อดีล" value={report.averageDeal === null ? '–' : formatCurrency(report.averageDeal)} note="เฉพาะที่ปิดได้" />
         <Figure label="ใช้เวลาปิด" value={report.medianDays === null ? '–' : `${report.medianDays} วัน`} note="ค่ากลาง ตั้งแต่สร้างดีล" />
@@ -126,7 +137,7 @@ export default function AnalyticsPage() {
       </div>
 
       <div className="[&>div>div:first-child>.section]:border-t-0 [&>div>div:first-child>.section]:pt-0 [&>div>.section:first-child]:border-t-0 [&>div>.section:first-child]:pt-0">
-      {tab === 'overview' && <OverviewTab report={report} intelligence={intelligence} target={target} />}
+      {tab === 'overview' && <OverviewTab report={report} fileHistory={fromFile?.history} intelligence={intelligence} target={target} />}
       {tab === 'funnel' && <FunnelTab report={report} />}
       {tab === 'team' && <TeamTab report={report} />}
       {tab === 'segments' && <SegmentsTab key={preset} report={report} target={target} />}

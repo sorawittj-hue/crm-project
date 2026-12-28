@@ -35,6 +35,26 @@ export function toISODate(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** True for a day in an earlier month than this one. No date counts as today. */
+export const isPastMonth = (value, now = new Date()) => Boolean(value) && toISODate(toLocalDay(value)).slice(0, 7) < toISODate(now).slice(0, 7);
+
+/** Open deals past their planned close date, grouped by that month, newest month first. */
+export function overdueByMonth(deals, now = new Date()) {
+  const groups = new Map();
+  for (const deal of deals) {
+    const days = calendarDaysBetween(now, deal.expected_close_date);
+    if (CLOSED.has(deal.stage) || days === null || days >= 0) continue;
+    const planned = toLocalDay(deal.expected_close_date);
+    const key = toISODate(planned).slice(0, 7);
+    const group = groups.get(key) || { key, year: planned.getFullYear(), month: planned.getMonth() + 1, deals: [] };
+    group.deals.push({ ...deal, daysLate: -days });
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .sort((a, b) => b.key.localeCompare(a.key))
+    .map((g) => ({ ...g, deals: g.deals.sort((a, b) => (Number(b.value) || 0) - (Number(a.value) || 0)) }));
+}
+
 export function addDays(date, days) {
   const d = new Date(date);
   d.setDate(d.getDate() + days);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildBulkDealChange, isBulkPayloadValid, toLocalMorningISO } from './bulkDealUpdates';
+import { beforeChange, buildBulkDealChange, isBulkPayloadValid, toLocalMorningISO } from './bulkDealUpdates';
 
 const NOW = '2026-12-12T03:00:00.000Z';
 
@@ -19,6 +19,22 @@ describe('buildBulkDealChange', () => {
       actual_close_date: NOW,
       metadata: { source: 'pdf', close_reason: 'no_response', closed_in_bulk: true },
     });
+  });
+
+  it('closes deals as won on their planned day, but never in the future', () => {
+    const change = (deal, payload) => buildBulkDealChange('won', deal, payload, NOW).updates;
+    const day = (updates) => new Date(updates.actual_close_date).toLocaleDateString('en-CA');
+    const late = { id: 'd1', expected_close_date: '2026-08-20', metadata: { source: 'pdf' } };
+    expect(change(late, { date: null, waiting: false })).toMatchObject({ stage: 'won', probability: 100, sheet_pending: false, lost_reason: null, metadata: { source: 'pdf' } });
+    expect(day(change(late, { date: null }))).toBe('2026-08-20');
+    expect(day(change(late, { date: '2026-12-01' }))).toBe('2026-12-01');
+    expect(day(change({ id: 'd2', expected_close_date: '2027-02-01' }, { date: null }))).toBe('2026-12-12');
+    expect(change(late, { date: null, waiting: true }).sheet_pending).toBe(true);
+  });
+
+  it('remembers what a change overwrote', () => {
+    const deal = { id: 'd1', stage: 'proposal', probability: 50, value: 10 };
+    expect(beforeChange(deal, { stage: 'lost', probability: 0, lost_reason: 'x' })).toEqual({ stage: 'proposal', probability: 50, lost_reason: null });
   });
 
   it('moves only the close date when rescheduling', () => {

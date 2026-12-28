@@ -318,7 +318,7 @@ export const buildPipelineIntelligence = (deals = [], options = {}) => {
   const wonThisMonth = normalizedDeals.filter((deal) =>
     deal.stage === 'won' && isCurrentMonth(deal.actual_close_date || deal.updated_at || deal.created_at, now)
   );
-  const currentMonthWonValue = sumDealValue(wonThisMonth);
+  const currentMonthWonValue = options.wonThisMonth ?? sumDealValue(wonThisMonth);
   const activePipelineValue = sumDealValue(activeDeals);
   const weightedPipelineValue = sumDealValue(activeDeals, 'weightedValue');
   const goalGap = Math.max(0, monthlyGoal - currentMonthWonValue);

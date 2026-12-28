@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Copy, Loader2, Trash2, X } from 'lucide-react';
 import { useAccessGuard } from '../../hooks/useAccessGuard';
 import { useDealActivities } from '../../hooks/useActivities';
+import { useFollowsSheet } from '../../hooks/useSalesSheet';
 import { useSubscription } from '../../hooks/useSubscription';
 import { formatFullCurrency, formatThaiDate } from '../../lib/formatters';
 import { STAGE_LABELS } from '../../lib/constants';
 import { cn } from '../../lib/utils';
 import { loadCustomFields } from '../../utils/customFields';
 import { quotesOf } from '../../utils/quote';
+import InFileField from '../sales/InFileField';
 import { Button } from '../ui/Button';
 import CompanyTile from '../ui/CompanyTile';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
@@ -27,7 +29,7 @@ const TABS = [['overview', 'ทำต่อ'], ['history', 'ประวัต�
 const CLONE_OMIT = new Set([
   'id', 'owner_id', 'actual_close_date', 'created_at', 'updated_at', 'last_activity', 'won_reason', 'lost_reason', 'metadata',
   '_agingDays', 'agingDays', 'focusScore', 'weightedValue', 'daysInactive', 'daysUntilClose', 'isActive', 'isAtRisk', 'recommendedAction',
-  'daysOpen', 'healthScore',
+  'daysOpen', 'healthScore', 'sheet_pending',
 ]);
 
 /** The whole deal. `inline` renders it inside a page instead of a dialog. */
@@ -39,6 +41,7 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
   const { canUsePremiumFeatures } = useSubscription();
   const { data: activities = [], isLoading } = useDealActivities(deal.id);
 
+  const followsSheet = useFollowsSheet();
   const isClosed = ['won', 'lost'].includes(deal.stage);
   const owner = teamMembers.find((m) => m.id === deal.assigned_to);
   const custom = loadCustomFields().filter((f) => deal.metadata?.custom_fields?.[f.key]);
@@ -89,6 +92,9 @@ export function DealPanel({ deal, inline, teamMembers, onUpdate, onClose, onRequ
           </div>
         </dl>
 
+        {deal.stage === 'won' && (
+          <div className="mt-3"><InFileField shown={followsSheet} checked={!deal.sheet_pending} onChange={(inFile) => save({ sheet_pending: !inFile })} /></div>
+        )}
         {isClosed ? (
           <div className="mt-3 flex items-center justify-between gap-3">
             <p className={cn('text-sm font-medium', deal.stage === 'won' ? 'text-good' : 'text-bad')}>
