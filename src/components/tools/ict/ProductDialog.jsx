@@ -25,7 +25,7 @@ export default function ProductDialog({ initial = {}, onSaved, onClose }) {
   const guess = form.name || form.spec ? guessKind({ name: form.name, brand: form.brand, spec: form.spec }) : 'other';
   const price = amount(form.price);
 
-  // A whole product page pasted into an empty form: sort it into its fields
+  // A product's whole description pasted into an empty form: sort it into its fields
   const paste = (e) => {
     const text = e.clipboardData.getData('text/plain');
     if (form.name || form.spec || text.trim().split('\n').length < 4) return;
@@ -82,7 +82,7 @@ export default function ProductDialog({ initial = {}, onSaved, onClose }) {
             <Field as={MoneyInput} label="ราคาขายก่อน VAT (บาท)" value={form.price} onChange={set('price')} hint={price ? `รวม VAT ${baht(withVat(price))} บาท` : undefined} />
           </div>
           <div>
-            <Field as="textarea" rows={8} maxLength={20000} label="สเปก" value={form.spec} onChange={set('spec')} onPaste={paste} placeholder="วางสเปก หรือคัดลอกหน้าเว็บสินค้าทั้งหน้ามาวาง ระบบแยกชื่อ รหัส และราคาให้" />
+            <Field as="textarea" rows={8} maxLength={20000} label="สเปก" value={form.spec} onChange={set('spec')} onPaste={paste} placeholder="วางสเปกหรือข้อความสินค้า ระบบแยกชื่อ รหัส และราคาให้" />
             <Button variant="outline" size="sm" className="mt-2" disabled={reading} onClick={() => file.current.click()}>
               {reading ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />} {reading ? 'กำลังอ่าน' : 'อ่านจาก datasheet'}
             </Button>

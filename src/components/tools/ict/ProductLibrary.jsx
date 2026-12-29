@@ -47,20 +47,20 @@ function report(result) {
   };
 }
 
-const WEBSITES = [
-  ['https://addin.co.th/', 'เว็บบริษัท', 'เปิดหน้าสินค้า กด Ctrl+A แล้ว Ctrl+C กลับมากด “เพิ่มสินค้า” แล้ววางในช่องสเปก ถ้ามีสิทธิ์หลังบ้าน เข้า Products แล้วกด Export ได้ทั้งเว็บในไฟล์เดียว'],
-  ['https://psref.lenovo.com/', 'Lenovo PSREF', 'เลือกรุ่น เปิดแท็บ Models กดปุ่ม Excel แล้วนำเข้าไฟล์นั้น ได้สเปกครบทุกรหัสที่ขายในไทย'],
-  ['https://www.dell.com/en-th', 'Dell', 'เปิดหน้ารุ่น คัดลอกส่วน Tech Specs แล้ววางในช่องสเปก'],
+const SOURCES = [
+  ['ใบราคาบริษัท', 'กด “นำเข้า” แล้วเลือกไฟล์ Excel หรือ CSV ใช้ไฟล์สินค้าที่ export จากระบบของบริษัทได้ด้วย'],
+  ['Lenovo', 'เลือกรุ่นใน PSREF เปิดแท็บ Models กดปุ่ม Excel แล้วนำเข้าไฟล์นั้น ได้สเปกครบทุกรหัสที่ขายในไทย', 'https://psref.lenovo.com/'],
+  ['ยี่ห้ออื่น', 'กด “เพิ่มสินค้า” แล้วเลือกไฟล์ datasheet หรือวางสเปกจากผู้ขาย'],
 ];
 
-/** Where the specs come from, and the shortest way to bring them in. */
-const FromWebsites = ({ open }) => (
+/** Where the specs come from, and the shortest way to bring them in. Only links to sites that welcome it. */
+const HowToFill = ({ open }) => (
   <details open={open} className="group">
-    <summary className="w-fit cursor-pointer rounded-lg py-1.5 text-sm font-medium text-ink">วิธีเอาสินค้าจากเว็บมาใส่คลัง</summary>
+    <summary className="w-fit cursor-pointer rounded-lg py-1.5 text-sm font-medium text-ink">วิธีเอาสินค้าเข้าคลัง</summary>
     <dl className="mt-1 divide-y divide-line border-y border-line text-sm">
-      {WEBSITES.map(([url, name, how]) => (
-        <div key={url} className="gap-4 py-3 sm:grid sm:grid-cols-[140px_minmax(0,1fr)]">
-          <dt><a href={url} target="_blank" rel="noreferrer" className="link inline-block leading-6">{name}</a></dt>
+      {SOURCES.map(([name, how, url]) => (
+        <div key={name} className="gap-4 py-3 sm:grid sm:grid-cols-[140px_minmax(0,1fr)]">
+          <dt className="leading-6 text-ink">{url ? <a href={url} target="_blank" rel="noreferrer" className="link inline-block">{name}</a> : name}</dt>
           <dd className="mt-1 leading-relaxed text-ink-2 sm:mt-0">{how}</dd>
         </div>
       ))}
@@ -154,7 +154,7 @@ export default function ProductLibrary({ children }) {
         </>
       )}
 
-      <FromWebsites open={!products.length} />
+      <HowToFill open={!products.length} />
 
       {editing && <ProductDialog initial={editing} onClose={() => setEditing(null)} />}
       <ConfirmDialog
