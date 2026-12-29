@@ -14,7 +14,7 @@ Developed by **Sorawit Thunthakij**
 | ลูกค้า | ผู้ติดต่อ ประวัติ สุขภาพความสัมพันธ์ นำเข้า CSV |
 | ยอดขาย / รายงาน | ยอดรายเดือน เทียบเป้า แนวโน้ม เหตุผลที่ปิดได้และไม่ได้ เชื่อมไฟล์ Excel ของทีมได้ |
 | ทีมขาย (ผู้ดูแล) | ยอด เป้า และดีลที่ค้างของทุกคนในหน้าเดียว |
-| เครื่องมือ | คำนวณ UPS, RAID และคู่มือเลือกฮาร์ดแวร์ |
+| เครื่องมือ | คำนวณ UPS, RAID คู่มือเลือกฮาร์ดแวร์ และเช็กสเปกกับเกณฑ์ราคากลาง ICT |
 | ตั้งค่า | บัญชี เป้า บริษัท ขั้นตอนดีล แจ้งเตือน สำรองข้อมูล ถังขยะ LINE / Telegram / Webhook สรุปทุกเช้า |
 
 แต่ละคนเห็นเฉพาะข้อมูลของตัวเอง ผู้ดูแลเห็นทั้งหมด การแยกข้อมูลบังคับที่ฐานข้อมูล (Row Level Security)
@@ -51,12 +51,14 @@ npm run dev                  # http://localhost:7777
 Run these in the Supabase SQL editor, in this order, on a new project:
 
 1. `supabase_schema_complete.sql`
-2. the other `supabase_*.sql` files that are older than the three below
+2. the other `supabase_*.sql` files that are not listed below
 3. `supabase_team_access_migration.sql`: accounts, approved emails, admin tools, row security
 4. `supabase_sales_sheet_migration.sql`: figures read from the team's Excel sales file
-5. `supabase_morning_digest_migration.sql`: the morning summary, sent every hour on the hour by `pg_cron` and `pg_net`
+5. `supabase_sheet_check_migration.sql`: which won deals are already in that file
+6. `supabase_ict_standards_migration.sql`: newer editions of the government ICT standard, uploaded from the Tools page
+7. `supabase_morning_digest_migration.sql`: the morning summary, sent every hour on the hour by `pg_cron` and `pg_net`
 
-Steps 3 to 5 can be run again safely.
+Steps 3 to 7 can be run again safely.
 
 Supabase settings to check:
 

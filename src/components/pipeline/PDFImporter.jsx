@@ -1,13 +1,10 @@
 import { useRef, useState } from 'react';
-import * as pdfjsLib from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { FileText, Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { callGeminiAPI } from '../../services/ai';
+import { readPdf } from '../../utils/readPdf';
 import { Button } from '../ui/Button';
 import DealDraftReview from './DealDraftReview';
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
 const SCHEMA = {
   type: 'OBJECT',
@@ -20,24 +17,9 @@ const SCHEMA = {
   required: ['company', 'value', 'title'],
 };
 
-async function readText(file) {
-  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-  const pages = [];
-  for (let i = 1; i <= pdf.numPages; i += 1) {
-    const content = await (await pdf.getPage(i)).getTextContent();
-    pages.push(content.items.map((item) => item.str).join(' '));
-  }
-  return pages.join('\n').trim();
-}
-
 async function readQuote(file) {
-  let text;
-  try {
-    text = await readText(file);
-  } catch {
-    throw new Error(`เปิด ${file.name} ไม่ได้ ไฟล์อาจเสียหรือมีรหัสผ่าน`);
-  }
-  if (!text) throw new Error(`${file.name} เป็นภาพสแกน ระบบอ่านได้เฉพาะ PDF ที่มีตัวหนังสือ`);
+  const pages = await readPdf(file);
+  const text = pages.map((items) => items.map((item) => item.text).join(' ')).join('\n').trim();
   const result = await callGeminiAPI(`อ่านใบเสนอราคานี้แล้วดึงข้อมูลออกมา ใช้เฉพาะสิ่งที่อยู่ในเอกสาร\n\n${text}`, SCHEMA);
   if (result?.disabled) throw new Error('AI ปิดอยู่ เปิดได้ในหน้าตั้งค่า');
   if (!result?.company && !result?.title) throw new Error('AI ยังอ่านไฟล์ไม่ได้ตอนนี้ ลองใหม่อีกครั้ง');
