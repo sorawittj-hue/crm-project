@@ -5,6 +5,7 @@ export const HARDWARE_DB = {
     categories: [
       {
         id: 'office',
+        ict: 'notebook',
         label: 'General Office & Executive',
         desc: 'เน้นแบตเตอรี่อึด น้ำหนักเบา สำหรับงานเอกสารและประชุมออนไลน์',
         specs: {
@@ -18,6 +19,7 @@ export const HARDWARE_DB = {
       },
       {
         id: 'creator',
+        ict: 'notebook',
         label: 'Content Creator / Video Editing',
         desc: 'งานตัดต่อวิดีโอ 4K+, กราฟิก 3D และเรนเดอร์',
         specs: {
@@ -32,6 +34,7 @@ export const HARDWARE_DB = {
       },
       {
         id: 'cad',
+        ict: 'desktop',
         label: 'CAD, Engineering & Data Science',
         desc: 'โปรแกรม AutoCAD, SolidWorks, การเทรน ML ขนาดเล็ก',
         specs: {
@@ -51,6 +54,7 @@ export const HARDWARE_DB = {
     categories: [
       {
         id: 'virtualization',
+        ict: 'server',
         label: 'Virtualization & HCI Node',
         desc: 'รองรับ VMware, Proxmox, Nutanix Clusters',
         specs: {
@@ -65,6 +69,7 @@ export const HARDWARE_DB = {
       },
       {
         id: 'ai_training',
+        ict: 'server',
         label: 'AI Training & Big Data Node',
         desc: 'เซิร์ฟเวอร์เฉพาะทางสำหรับฝึกสอน AI องค์กร และประมวลผลข้อมูลมหาศาล',
         specs: {
@@ -80,6 +85,7 @@ export const HARDWARE_DB = {
       },
       {
         id: 'smb',
+        ict: 'server',
         label: 'SMB File & Print / Edge Server',
         desc: 'สำหรับออฟฟิศสาขา หรือธุรกิจขนาดเล็ก',
         specs: {
@@ -99,6 +105,7 @@ export const HARDWARE_DB = {
     categories: [
       {
         id: 'ap',
+        ict: 'ap',
         label: 'Wi-Fi 7 Access Points',
         desc: 'กระจายสัญญาณความเร็วสูง ทะลุทะลวง รองรับคนหนาแน่น',
         specs: {
@@ -113,6 +120,7 @@ export const HARDWARE_DB = {
       },
       {
         id: 'switch_access',
+        ict: 'switch',
         label: 'Multi-Gig Access / Edge Switch',
         desc: 'เชื่อมต่อพนักงานและจุดกระจายสัญญาณไร้สาย',
         specs: {
@@ -127,6 +135,7 @@ export const HARDWARE_DB = {
       },
       {
         id: 'firewall',
+        ict: 'firewall',
         label: 'Next-Gen Firewall (NGFW)',
         desc: 'รักษาความปลอดภัยเกตเวย์ ป้องกัน Ransomware และ AI Threats',
         specs: {

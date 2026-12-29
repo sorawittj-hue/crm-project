@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, Copy, Lightbulb } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { useToast } from '../ui/Toast';
@@ -74,6 +75,11 @@ export default function SpecGuide({ data, groups }) {
           {profile.proTip && (
             <p className="mt-4 flex gap-3 rounded-xl bg-sunken p-4 text-sm leading-relaxed text-ink-2">
               <Lightbulb size={18} className="mt-0.5 shrink-0 text-warn" /> {profile.proTip}
+            </p>
+          )}
+          {profile.ict && (
+            <p className="mt-4 text-sm text-ink-2">
+              ขายหน่วยงานรัฐ? <Link to={`/tools?tool=ict&view=list&kind=${profile.ict}`} className="link">ดูราคากลางและสเปกขั้นต่ำตามเกณฑ์ ICT</Link>
             </p>
           )}
           <p className="mt-3 text-xs text-ink-3">ข้อมูลอ้างอิงกลางปี 2026 ราคาเป็นค่าประมาณ ตรวจสอบกับผู้จำหน่ายก่อนเสนอลูกค้า</p>

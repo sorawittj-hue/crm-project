@@ -1,14 +1,18 @@
+import { Suspense, lazy } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Battery, Calculator, Cloud, HardDrive, Laptop, Mail } from 'lucide-react';
+import { Battery, Calculator, ClipboardCheck, Cloud, HardDrive, Laptop, Mail } from 'lucide-react';
 import PageHeader from '../components/layout/PageHeader';
 import DealCalculator from '../components/tools/DealCalculator';
 import EmailTemplates from '../components/tools/EmailTemplates';
 import RaidCalculator from '../components/tools/RaidCalculator';
 import SpecGuide from '../components/tools/SpecGuide';
 import UPSCalculator from '../components/tools/UPSCalculator';
+import { RowsSkeleton } from '../components/ui/Skeleton';
 import { HARDWARE_DB } from '../data/hardwareGuide';
 import { SOFTWARE_DB } from '../data/softwareGuide';
 import { cn } from '../lib/utils';
+
+const IctTool = lazy(() => import('../components/tools/ict/IctTool'));
 
 const HARDWARE_GROUPS = [['laptop', 'โน้ตบุ๊กและเวิร์กสเตชัน'], ['server', 'เซิร์ฟเวอร์'], ['network', 'เครือข่าย']];
 const SOFTWARE_GROUPS = [['cloud', 'คลาวด์'], ['cybersecurity', 'ความปลอดภัย'], ['backup', 'สำรองข้อมูล'], ['virtualization', 'Virtualization']];
@@ -18,6 +22,7 @@ const TOOLS = [
   { key: 'roi', icon: Calculator, title: 'คำนวณกำไรดีล', hint: 'กำไร margin และราคาที่ควรตั้ง', render: () => <DealCalculator /> },
   { key: 'ups', icon: Battery, title: 'คำนวณ UPS', hint: 'ขนาดเครื่องและแบตเตอรี่ที่ต้องใช้', render: () => <UPSCalculator /> },
   { key: 'raid', icon: HardDrive, title: 'คำนวณ RAID', hint: 'เทียบพื้นที่และความทนทานทุกระดับ', render: () => <RaidCalculator /> },
+  { key: 'ict', icon: ClipboardCheck, title: 'เช็กสเปก ICT', hint: 'เทียบสินค้ากับเกณฑ์ราคากลางคอมพิวเตอร์ของกระทรวงดิจิทัลฯ', render: () => <Suspense fallback={<RowsSkeleton rows={6} />}><IctTool /></Suspense> },
   { key: 'hardware', icon: Laptop, title: 'คู่มือเลือกฮาร์ดแวร์', hint: 'PC เซิร์ฟเวอร์ และเครือข่าย ตามลักษณะงาน', render: () => <SpecGuide data={HARDWARE_DB} groups={HARDWARE_GROUPS} /> },
   { key: 'software', icon: Cloud, title: 'คู่มือซอฟต์แวร์และคลาวด์', hint: 'คลาวด์ ความปลอดภัย สำรองข้อมูล และ VM', render: () => <SpecGuide data={SOFTWARE_DB} groups={SOFTWARE_GROUPS} /> },
 ];
