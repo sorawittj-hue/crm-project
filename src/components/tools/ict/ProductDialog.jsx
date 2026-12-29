@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { useSaveProduct } from '../../../hooks/useProducts';
 import { KIND_LABEL } from '../../../utils/ictCheck';
-import { guessKind, withVat } from '../../../utils/products';
+import { guessKind, readProductPage, withVat } from '../../../utils/products';
 import { DOCUMENT_TYPES } from '../../../utils/readDocument';
 import { Button } from '../../ui/Button';
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '../../ui/Dialog';
@@ -24,6 +24,16 @@ export default function ProductDialog({ initial = {}, onSaved, onClose }) {
   const set = (key) => (e) => { setError(''); setForm((f) => ({ ...f, [key]: e.target.value })); };
   const guess = form.name || form.spec ? guessKind({ name: form.name, brand: form.brand, spec: form.spec }) : 'other';
   const price = amount(form.price);
+
+  // A whole product page pasted into an empty form: sort it into its fields
+  const paste = (e) => {
+    const text = e.clipboardData.getData('text/plain');
+    if (form.name || form.spec || text.trim().split('\n').length < 4) return;
+    const page = readProductPage(text);
+    if (!page.name) return;
+    e.preventDefault();
+    setForm((f) => ({ ...f, name: page.name.slice(0, 300), spec: page.spec, code: f.code || page.code, price: f.price || page.price || '' }));
+  };
 
   const readFile = async (e) => {
     const picked = e.target.files?.[0];
@@ -47,7 +57,7 @@ export default function ProductDialog({ initial = {}, onSaved, onClose }) {
     if (!form.name.trim()) return setError('ใส่ชื่อรุ่น');
     if (url && !/^https?:\/\//i.test(url)) return setError('ลิงก์ต้องขึ้นต้นด้วย https://');
     try {
-      const saved = await save.mutateAsync({ ...(initial.id && { id: initial.id }), name: form.name.trim(), code: form.code.trim(), brand: form.brand.trim(), kind: form.kind || guess, price, url, spec: form.spec.trim() });
+      const saved = await save.mutateAsync({ ...(initial.id && { id: initial.id }), name: form.name.trim(), code: form.code.trim(), brand: form.brand.trim(), kind: form.kind || guess, price, url, spec: form.spec.trim(), source: initial.source });
       onSaved?.(saved);
       onClose();
     } catch (err) {
@@ -72,7 +82,7 @@ export default function ProductDialog({ initial = {}, onSaved, onClose }) {
             <Field as={MoneyInput} label="ราคาขายก่อน VAT (บาท)" value={form.price} onChange={set('price')} hint={price ? `รวม VAT ${baht(withVat(price))} บาท` : undefined} />
           </div>
           <div>
-            <Field as="textarea" rows={8} maxLength={20000} label="สเปก" value={form.spec} onChange={set('spec')} placeholder="วางสเปกทั้งหมด บรรทัดละเรื่อง ยิ่งครบยิ่งเทียบได้แม่น" />
+            <Field as="textarea" rows={8} maxLength={20000} label="สเปก" value={form.spec} onChange={set('spec')} onPaste={paste} placeholder="วางสเปก หรือคัดลอกหน้าเว็บสินค้าทั้งหน้ามาวาง ระบบแยกชื่อ รหัส และราคาให้" />
             <Button variant="outline" size="sm" className="mt-2" disabled={reading} onClick={() => file.current.click()}>
               {reading ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />} {reading ? 'กำลังอ่าน' : 'อ่านจาก datasheet'}
             </Button>

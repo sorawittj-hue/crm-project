@@ -6,14 +6,14 @@ import { downloadCsv } from '../../utils/exportUtils';
 import { Button } from './Button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from './Dialog';
 
-const MAX_BYTES = 5 * 1024 * 1024;
 
-function ImportForm({ title, note, unit, template, templateName, columnsError, parse, parseFile, fileTypes = '.csv,text/csv', fileLabel = 'CSV', onSave, describe, onClose }) {
+function ImportForm({ title, note, unit, template, templateName, columnsError, parse, parseFile, fileTypes = '.csv,text/csv', fileLabel = 'CSV', maxMb = 5, options, onSave, describe, onClose }) {
   const [file, setFile] = useState(null);
   const [parsed, setParsed] = useState(null); // { rows, skipped: [text], warnings: [text] }
   const [error, setError] = useState('');
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState(false);
   const { guard } = useAccessGuard();
   const rows = parsed?.rows || [];
 
@@ -24,13 +24,17 @@ function ImportForm({ title, note, unit, template, templateName, columnsError, p
     setError('');
     setParsed(null);
     setFile(picked);
-    if (picked.size > MAX_BYTES) return setError('ไฟล์ใหญ่เกิน 5 MB แบ่งเป็นหลายไฟล์แล้วลองใหม่');
+    if (picked.size > maxMb * 1024 * 1024) return setError(`ไฟล์ใหญ่เกิน ${maxMb} MB แบ่งเป็นหลายไฟล์แล้วลองใหม่`);
+    setReading(true);
+    await new Promise((resolve) => { setTimeout(resolve, 30); }); // A long list holds the page up: show that first
     let result;
     try {
       result = parseFile ? await parseFile(picked) : parse(await readCsvText(picked));
     } catch (err) {
+      setReading(false);
       return setError(err.message);
     }
+    setReading(false);
     return result.error ? setError(columnsError) : setParsed(result);
   };
 
@@ -57,9 +61,9 @@ function ImportForm({ title, note, unit, template, templateName, columnsError, p
       </DialogDescription>
 
       <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-5 hover:bg-sunken focus-within:outline focus-within:outline-2 focus-within:outline-brand-ink">
-        <Upload size={20} className="shrink-0 text-ink-3" />
-        <span className="min-w-0 truncate text-sm text-ink">{file ? file.name : `เลือกไฟล์ ${fileLabel}`}</span>
-        <input type="file" accept={fileTypes} className="sr-only" onChange={choose} disabled={busy} />
+        {reading ? <Loader2 size={20} className="shrink-0 animate-spin text-ink-3" /> : <Upload size={20} className="shrink-0 text-ink-3" />}
+        <span className="min-w-0 truncate text-sm text-ink">{reading ? 'กำลังอ่าน ' : ''}{file ? file.name : `เลือกไฟล์ ${fileLabel}`}</span>
+        <input type="file" accept={fileTypes} className="sr-only" onChange={choose} disabled={busy || reading} />
       </label>
       {error && <p role="alert" className="mt-3 text-[13px] text-bad">{error}</p>}
 
@@ -85,6 +89,8 @@ function ImportForm({ title, note, unit, template, templateName, columnsError, p
         </div>
       )}
 
+      {rows.length > 0 && options}
+
       <DialogFooter>
         <Button variant="outline" onClick={onClose} disabled={busy}>ยกเลิก</Button>
         <Button onClick={save} disabled={!rows.length || busy}>
@@ -100,6 +106,7 @@ function ImportForm({ title, note, unit, template, templateName, columnsError, p
  * Reads a CSV file, shows what will be added, then saves it.
  * `parse(text)` returns { rows, skipped, warnings } or { error }; `onSave(rows, onProgress)` returns the rows that failed.
  * For other kinds of file give `parseFile(file)` instead of `parse`, with `fileTypes` and `fileLabel`; an error it throws is shown.
+ * `options` is shown under the preview, for choices about how to save.
  */
 export default function CsvImportDialog({ open, onOpenChange, ...form }) {
   return (

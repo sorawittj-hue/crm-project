@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../components/ui/Toast';
 import { localProducts } from '../lib/localDb';
+import { mergeProduct } from '../utils/products';
 import { addProduct, deleteProducts, fetchProducts, importProducts, updateProduct } from '../services/apiProducts';
 import { useAuth } from './useAuth';
 import { useSubscription } from './useSubscription';
@@ -8,7 +9,7 @@ import { useSubscription } from './useSubscription';
 const KEY = ['products'];
 const byCode = (code) => (p) => p.code && p.code.toLowerCase() === code.toLowerCase();
 
-/** The product library: the person's own products and the company web shop's. */
+/** The product library: the person's own products and the company's. */
 export function useProducts() {
   const { user } = useAuth();
   const { isGuestAccount } = useSubscription();
@@ -52,11 +53,11 @@ export function useDeleteProducts() {
 /** Resolves to the products that could not be saved. */
 export function useImportProducts() {
   const { isGuestAccount } = useSubscription();
-  return useProductChange(async ({ products, onProgress }) => {
-    if (!isGuestAccount) return importProducts(products, onProgress);
+  return useProductChange(async ({ products, ...options }) => {
+    if (!isGuestAccount) return importProducts(products, options);
     products.forEach((product) => {
       const same = product.code && localProducts.list().find(byCode(product.code));
-      if (same) localProducts.update(same.id, product);
+      if (same) localProducts.update(same.id, mergeProduct(same, product));
       else localProducts.add({ source: 'own', ...product });
     });
     return [];

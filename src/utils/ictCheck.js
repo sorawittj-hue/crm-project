@@ -4,7 +4,7 @@
  * A line passes or fails only on something written in the product text. Anything else is left for a person ("ask").
  */
 import { CPU_MODELS } from '../data/cpuModels.js';
-import { MEASURES, WIFI_NAME, findCpus, findMention, normalize, readFacts, readMeasure } from './ictFacts.js';
+import { MEASURES, WIFI_NAME, countPorts, findCpus, findMention, normalize, readFacts, readMeasure } from './ictFacts.js';
 
 // ── What kind of product is it? ──────────────────────────────────────────────
 
@@ -219,8 +219,21 @@ const driveChecks = (spec, facts) => {
 };
 
 const gpuChecks = (spec, facts) => {
-  if (!/แสดงภาพ.*หน่วยความจำ|กราฟฟิก|graphics? processing/i.test(spec)) return [];
   const { gpu } = facts;
+  if (!/แสดงภาพ.*หน่วยความจำ|กราฟฟิก|graphics? processing/i.test(spec)) {
+    // As a customer writes it: "การ์ดจอแยก RTX 4060 8GB"
+    if (!/การ์ดจอ|graphics? card|\bRTX\b|\bGTX\b|Quadro/i.test(spec) || /ออนบอร์ด|on-?board|ในตัว|integrated/i.test(spec)) return [];
+    if (!gpu || gpu.model) return [ask('การ์ดจอแยก')];
+    if (gpu.value !== 'card') return [{ status: FAIL, offer: gpu.name, from: gpu.from }];
+    const need = needFacts(spec).gpu;
+    const model = (name) => name?.match(/\d{3,4}/)?.[0];
+    const offer = `${gpu.name}${gpu.gb ? ` ${gb(gpu.gb)}` : ''}`;
+    const wanted = Number(spec.match(/(\d+)\s*GB/)?.[1]) || 0;
+    if (wanted && gpu.gb && gpu.gb < wanted) return [{ status: FAIL, offer, from: gpu.from }];
+    if (wanted && !gpu.gb) return [{ status: ASK, offer, from: gpu.from, note: 'ไม่พบขนาดหน่วยความจำการ์ดจอ' }];
+    if (need?.value === 'card' && model(need.name) !== model(gpu.name)) return [{ status: ASK, offer, from: gpu.from, note: `TOR ระบุ ${need.name}` }];
+    return [{ status: PASS, offer, from: gpu.from }];
+  }
   if (!gpu) return [facts.cpu?.noGraphics ? { status: ASK, offer: facts.cpu.name, note: 'CPU รุ่นนี้ไม่มีกราฟิกในตัว ต้องมีการ์ดจอแยก' } : ask('กราฟิก')];
   const size = Number(spec.match(/(\d+)\s*GB/)?.[1]) || 0;
   if (gpu.value === 'card') {
@@ -241,13 +254,16 @@ const raidChecks = (spec, facts) => {
 
 const SPEED_NAME = { 100: '10/100 Mbps', 1000: 'Gigabit', 2500: '2.5 Gigabit', 5000: '5 Gigabit', 10000: '10 Gigabit', 25000: '25 Gigabit', 40000: '40 Gigabit', 100000: '100 Gigabit' };
 const lanChecks = (spec, facts) => {
-  if (!/network interface|ระบบเครือข่าย(?:พร้อม|\s*\()/i.test(spec)) return [];
+  const official = /network interface|ระบบเครือข่าย(?:พร้อม|\s*\()/i.test(spec);
+  // As a customer writes it: "LAN Gigabit 2 พอร์ต"
+  const free = !official && /\bLAN\b|RJ-?45|ethernet/i.test(spec) && !/wireless|ไร้สาย|สาย|cable|throughput|802\.3|\bPoE|power over/i.test(spec) ? needFacts(spec).lan[0] : null;
+  if (!official && !free) return [];
   const sfp = /SFP\+/.test(spec);
-  const need = sfp ? 10000 : /10\s*gigabit/i.test(spec) ? 10000 : /gigabit/i.test(spec) ? 1000 : /10\/100/.test(spec) ? 100 : 0;
-  const units = Number(spec.match(/จำนวน\s*(?:ไม่น้อยกว่า)?\s*(\d+)\s*ช่อง/)?.[1]) || 1;
+  const need = free ? free.value : sfp ? 10000 : /10\s*gigabit/i.test(spec) ? 10000 : /gigabit/i.test(spec) ? 1000 : /10\/100/.test(spec) ? 100 : 0;
+  const units = free ? free.count || 1 : Number(spec.match(/จำนวน\s*(?:ไม่น้อยกว่า)?\s*(\d+)\s*ช่อง/)?.[1]) || 1;
   const ports = facts.lan.filter((p) => (sfp ? p.sfpPlus : true));
-  if (!need || !ports.length) return [ask(sfp ? 'พอร์ต SFP+' : 'พอร์ตเครือข่าย')];
-  const fast = ports.filter((p) => p.value >= need);
+  if ((!need && !free) || !ports.length) return [ask(sfp ? 'พอร์ต SFP+' : 'พอร์ตเครือข่าย')];
+  const fast = ports.filter((p) => p.value >= need && (p.value || !ports.some((other) => other.value)));
   if (!fast.length) {
     const known = ports.find((p) => p.value);
     return [known ? { status: FAIL, offer: SPEED_NAME[known.value], from: known.from } : { ...ask('ความเร็วพอร์ต'), offer: 'LAN', from: ports[0].from, note: 'ไม่พบความเร็วพอร์ต' }];
@@ -255,7 +271,7 @@ const lanChecks = (spec, facts) => {
   const stated = fast.filter((p) => p.count);
   const total = stated.reduce((sum, p) => sum + p.count, 0);
   const bySpeed = new Map();
-  fast.forEach((p) => { const name = sfp ? 'SFP+' : SPEED_NAME[p.value]; bySpeed.set(name, (bySpeed.get(name) || 0) + p.count); });
+  fast.forEach((p) => { const name = sfp ? 'SFP+' : SPEED_NAME[p.value] || 'LAN'; bySpeed.set(name, (bySpeed.get(name) || 0) + p.count); });
   const offer = [...bySpeed].map(([name, n]) => (n ? `${name} ${n} ช่อง` : name)).join(' + ');
   const from = fast[0].from;
   if (total >= units || units === 1) return [{ status: PASS, offer, from }];
@@ -263,25 +279,50 @@ const lanChecks = (spec, facts) => {
 };
 
 const wifiChecks = (spec, facts) => {
-  const need = /802\.11/.test(spec) ? needFacts(spec).wifi?.value : 0;
+  const need = /802\.11|wi-?fi\s*\d/i.test(spec) ? needFacts(spec).wifi?.value : 0;
   if (!need) return [];
   if (!facts.wifi) return [ask(' Wi-Fi')];
   if (!facts.wifi.value) return [{ status: ASK, offer: 'Wi-Fi', from: facts.wifi.from, note: 'ไม่ได้ระบุมาตรฐาน 802.11' }];
+  if (/wi-?fi\s*6E/i.test(spec) && facts.wifi.value === 6 && !/6E/i.test(facts.wifi.from)) return [{ status: ASK, offer: WIFI_NAME[6], from: facts.wifi.from, note: 'ไม่พบว่าเป็น Wi-Fi 6E' }];
   return [{ status: facts.wifi.value >= need ? PASS : FAIL, offer: WIFI_NAME[facts.wifi.value], from: facts.wifi.from }];
 };
 
+const NOT_A_PORT = /keyboard|mouse|คีย์บอร์ด|แป้นพิมพ์|เมาส์|สาย|cable|flash|แฟลช|adapter|อะแดปเตอร์|\bdock|หูฟัง|headset|dongle/i;
+const usbCheck = (facts, { version = 0, units = 1, type = '' }) => {
+  const name = `USB${type && `-${type}`}`;
+  const ports = facts.usb.filter((p) => (!version || !p.version || p.version >= version) && (type !== 'C' || p.typeC) && (type !== 'A' || !p.typeC));
+  if (!ports.length) return ask(`พอร์ต ${name}`);
+  const total = ports.reduce((sum, p) => sum + p.value, 0);
+  const offer = `${name} ${total} ช่อง`;
+  if (total >= units) return { status: PASS, offer, from: ports[0].from };
+  return ports.every((p) => p.stated) ? { status: FAIL, offer, from: ports[0].from } : { status: ASK, offer: name, from: ports[0].from, note: 'ไม่พบจำนวนช่อง' };
+};
+/** "SD Card หรือ USB": either will do, which the features below look after. */
+const EITHER_PORT = /(?:หรือ|\bor)\s*(?:USB|HDMI|VGA|Display ?Port)/i;
 const usbChecks = (spec, facts) => {
   const found = spec.match(/แบบ (?:Parallel หรือ )?USB\s*(\d(?:\.\d)?)?.*?(?:ไม่น้อยกว่า|จำนวน)\s*(\d+)\s*ช่อง/) || spec.match(/แบบ USB\s*(\d(?:\.\d)?)?/);
-  if (!found) return [];
-  const version = Number(found[1]) || 0;
-  const units = Number(found[2]) || 1;
-  const ports = facts.usb.filter((p) => p.version == null || !p.version || p.version >= version);
-  if (!ports.length) return [ask('พอร์ต USB')];
-  const total = ports.reduce((sum, p) => sum + p.value, 0);
-  const offer = `USB ${total} ช่อง`;
-  if (total >= units) return [{ status: PASS, offer, from: ports[0].from }];
-  return [ports.every((p) => p.stated) ? { status: FAIL, offer, from: ports[0].from } : { status: ASK, offer: 'USB', from: ports[0].from, note: 'ไม่พบจำนวนช่อง' }];
+  if (found) return [usbCheck(facts, { version: Number(found[1]) || 0, units: Number(found[2]) || 1 })];
+  // As a customer writes it: "USB 3.0 3 ช่อง, USB-C 1 ช่อง"
+  if (NOT_A_PORT.test(spec) || EITHER_PORT.test(spec)) return [];
+  return needFacts(spec).usb.map((p) => usbCheck(facts, { version: /USB[\s-]*(?:Type[\s-]*)?[AC]?\s*\d/i.test(p.from) ? p.version || 0 : 0, units: p.value, type: p.typeC ? 'C' : p.typeA ? 'A' : '' }));
 };
+
+/** Names that come in versions, and how a datasheet writes them. "HDMI 2.1" is more than HDMI. */
+const VERSIONED = [['HDMI', 'HDMI'], ['DisplayPort', 'Display\\s?Port|\\bDP'], ['Bluetooth', 'Bluetooth|\\bBT'], ['TPM', '\\bTPM']]
+  .map(([label, names]) => [label, new RegExp(names, 'i'), new RegExp(`(?:${names})[^\\w\\n]{0,3}(?:v(?:er(?:sion)?)?\\.?|เวอร์ชั่?น|รุ่น)?\\s*(\\d\\.\\d)(?!\\d)`, 'gi')]);
+const PORT = /^(?:HDMI|DisplayPort)$/;
+const versionChecks = (spec, facts) => VERSIONED.flatMap(([label, name, version]) => {
+  if (!name.test(spec) || /สายสำหรับเชื่อมต่อ/.test(spec) || EITHER_PORT.test(spec)) return [];
+  const checks = [];
+  const need = Number([...spec.matchAll(version)][0]?.[1]) || 0;
+  if (need) checks.push(judge(`รุ่นของ ${label}`, facts.lines.flatMap(({ text }) => [...text.matchAll(version)].map((m) => ({ value: Number(m[1]), from: text }))), atLeast(need), (f) => `${label} ${f.value.toFixed(1)}`));
+  const units = PORT.test(label) ? countPorts(needFacts(spec), name).total : 1;
+  if (units > 1) {
+    const { total, stated, from } = countPorts(facts, name);
+    if (total) checks.push(total >= units ? { status: PASS, offer: `${label} ${total} ช่อง`, from } : { status: stated ? FAIL : ASK, offer: `${label} ${total} ช่อง`, from, note: stated ? '' : 'ไม่พบจำนวนช่อง' });
+  }
+  return checks;
+});
 
 const screenChecks = (spec, facts, kind) => {
   const checks = [];
@@ -415,7 +456,7 @@ const FEATURES = [
   // Not in the standard, but common in a TOR
   ['On-site', /on-?\s?site|ณ\s*(?:ที่ตั้ง|สถานที่|หน่วยงาน)|ถึงที่/i, /on-?\s?site|ณ\s*(?:ที่ตั้ง|สถานที่|หน่วยงาน)|ถึงที่/i],
   ['Energy Star', /energy\s?star/i], ['EPEAT', /\bEPEAT\b/i], ['มอก.', /มอก\b|มอก\.|มาตรฐานผลิตภัณฑ์อุตสาหกรรม/, /มอก|\bTISI?\b/i], ['TPM', /\bTPM\b/i, /\bTPM\b|\bf?TPM\s?2/i],
-  ['สแกนลายนิ้วมือ', /ลายนิ้วมือ|finger\s?print/i], ['จอสัมผัส', /(?:จอ|ระบบ|แบบ)\s*สัมผัส|touch\s?screen/i, /touch(?!\s?pad)|สัมผัส/i], ['ไฟใต้แป้นพิมพ์', /back-?lit|เรืองแสง|ไฟ(?:ส่อง)?(?:ใต้|ที่)แป้น/i, /back-?li(?:t|ght)|เรืองแสง|ไฟ(?:ส่อง)?(?:ใต้|ที่)แป้น/i],
+  ['แป้นพิมพ์ภาษาไทย', /(?:แป้นพิมพ์|คีย์บอร์ด|keyboard)[^,;]{0,20}(?:ไทย|thai)/i, /(?:แป้นพิมพ์|คีย์บอร์ด|keyboard|\bKB\b)[^\n]{0,40}(?:ไทย|thai|\bTH\b)/i], ['สแกนลายนิ้วมือ', /ลายนิ้วมือ|finger\s?print/i], ['จอสัมผัส', /(?:จอ|ระบบ|แบบ)\s*สัมผัส|touch\s?screen/i, /touch(?!\s?pad)|สัมผัส/i], ['ไฟใต้แป้นพิมพ์', /back-?lit|เรืองแสง|ไฟ(?:ส่อง)?(?:ใต้|ที่)แป้น/i, /back-?li(?:t|ght)|เรืองแสง|ไฟ(?:ส่อง)?(?:ใต้|ที่)แป้น/i],
   ['กันแสงสะท้อน', /(?:ลด|กัน|ป้องกัน)(?:การ)?(?:แสง)?สะท้อน|anti-?\s?glare/i],
   ['อีเมล', /จดหมายอิเล็กทรอนิกส์ \(Email\)/, /outlook|e-?mail|gmail/i], ['เอกสาร', /ประมวลคำ/, /\bword\b|docs|writer|เอกสาร/i], ['ตารางคำนวณ', /ตารางการคำนวณ/, /excel|sheets|calc|ตาราง/i], ['นำเสนอ', /การนำเสนอข้อมูล/, /powerpoint|slides|impress|presentation|นำเสนอ/i], ['จัดการจากส่วนกลาง', /แบบรวมศูนย์/, /admin (?:center|console)|central(?:ized)? manage|ส่วนกลาง/i],
 ];
@@ -491,7 +532,7 @@ export function unreadWords(spec, kind, standard, read = '') {
   const known = standardWords(standard, kind);
   const seen = squash(read);
   const numbers = new Set((read.replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number));
-  let text = spec.replace(/เช่น(?!.*อย่างน้อย).*$/s, ' ').replace(CPU_NAME, ' ');
+  let text = spec.replace(/เช่น(?!.*อย่างน้อย).*$/s, ' ').replace(CPU_NAME, ' ').replace(/USB[\s-]*Type[\s-]*([AC])\b/gi, 'USB-$1');
   FEATURES.forEach(([, need]) => { text = text.replace(need, ' '); });
   const words = [...text.matchAll(/(\d[\d,.]*\s*%?\s*)?([A-Za-z][\w+./-]*)/g)]
     .map(([, amount = '', word]) => ({ amount: amount.trim(), word: word.replace(/[./-]+$/, '') }))
@@ -504,7 +545,7 @@ export function unreadWords(spec, kind, standard, read = '') {
   return [...new Set(words.map(({ amount, word }) => (amount ? `${amount} ${word}` : word)))];
 }
 
-const READERS = [cpuChecks, ramChecks, driveChecks, gpuChecks, raidChecks, lanChecks, wifiChecks, usbChecks, screenChecks, printChecks, powerChecks, sizeChecks, measureChecks];
+const READERS = [cpuChecks, ramChecks, driveChecks, gpuChecks, raidChecks, lanChecks, wifiChecks, usbChecks, versionChecks, screenChecks, printChecks, powerChecks, sizeChecks, measureChecks];
 
 /** "มีช่อง LAN … หรือ สามารถใช้งานผ่านเครือข่ายไร้สาย …": either half will do. */
 const halves = (spec) => {
@@ -517,10 +558,11 @@ function checkPart(spec, facts, kind) {
   const checks = [...measured, ...featureChecks(spec, facts, measured.length)];
   if (!checks.length) return { status: ASK, offer: '', from: '', note: 'ข้อนี้ต้องดูจากเอกสารผู้ผลิต' };
   const missing = checks.map((c) => c.missing).filter(Boolean);
+  const offers = [...new Set(checks.map((c) => c.offer).filter(Boolean))];
   const notes = [...new Set([...checks.map((c) => c.note), missing.length ? `ไม่พบ ${missing.join(', ')} ในข้อความ` : ''].filter(Boolean))];
   return {
     status: checks.some((c) => c.status === FAIL) ? FAIL : checks.some((c) => c.status === ASK) ? ASK : PASS,
-    offer: [...new Set(checks.map((c) => c.offer).filter(Boolean))].join(' · '),
+    offer: offers.filter((offer) => !offers.some((other) => other.startsWith(`${offer} `))).join(' · '),
     bad: checks.filter((c) => c.status === FAIL).map((c) => c.note || c.offer).join(' · '),
     from: [...new Set(checks.map((c) => c.from).filter(Boolean))].slice(0, 3).join('\n'),
     note: notes.slice(0, 3).join(' · '),
