@@ -3,7 +3,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
-/** The words of each page with where they stand: [[{ text, x, y }]]. Throws a readable reason when there are none. */
+/** The words of each page with where they stand: [[{ text, x, y, width }]]. Throws a readable reason when there are none. */
 export async function readPdf(file) {
   let pages;
   try {
@@ -11,7 +11,7 @@ export async function readPdf(file) {
     pages = [];
     for (let i = 1; i <= pdf.numPages; i += 1) {
       const { items } = await (await pdf.getPage(i)).getTextContent();
-      pages.push(items.map((item) => ({ text: item.str, x: item.transform[4], y: item.transform[5] })));
+      pages.push(items.map((item) => ({ text: item.str, x: item.transform[4], y: item.transform[5], width: item.width })));
     }
     pdf.destroy();
   } catch {

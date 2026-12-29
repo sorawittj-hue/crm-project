@@ -22,7 +22,7 @@ const TOOLS = [
   { key: 'roi', icon: Calculator, title: 'คำนวณกำไรดีล', hint: 'กำไร margin และราคาที่ควรตั้ง', render: () => <DealCalculator /> },
   { key: 'ups', icon: Battery, title: 'คำนวณ UPS', hint: 'ขนาดเครื่องและแบตเตอรี่ที่ต้องใช้', render: () => <UPSCalculator /> },
   { key: 'raid', icon: HardDrive, title: 'คำนวณ RAID', hint: 'เทียบพื้นที่และความทนทานทุกระดับ', render: () => <RaidCalculator /> },
-  { key: 'ict', icon: ClipboardCheck, title: 'เช็กสเปก ICT', hint: 'เทียบสินค้ากับเกณฑ์ราคากลางคอมพิวเตอร์ของกระทรวงดิจิทัลฯ', render: () => <Suspense fallback={<RowsSkeleton rows={6} />}><IctTool /></Suspense> },
+  { key: 'ict', icon: ClipboardCheck, title: 'แกะ TOR และสเปก ICT', hint: 'บอกสเปกที่ผ่าน เลือกรุ่นที่เสนอได้ แล้วออกใบเสนอราคา', render: () => <Suspense fallback={<RowsSkeleton rows={6} />}><IctTool /></Suspense> },
   { key: 'hardware', icon: Laptop, title: 'คู่มือเลือกฮาร์ดแวร์', hint: 'PC เซิร์ฟเวอร์ และเครือข่าย ตามลักษณะงาน', render: () => <SpecGuide data={HARDWARE_DB} groups={HARDWARE_GROUPS} /> },
   { key: 'software', icon: Cloud, title: 'คู่มือซอฟต์แวร์และคลาวด์', hint: 'คลาวด์ ความปลอดภัย สำรองข้อมูล และ VM', render: () => <SpecGuide data={SOFTWARE_DB} groups={SOFTWARE_GROUPS} /> },
 ];

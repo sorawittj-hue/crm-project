@@ -12,6 +12,7 @@ const backup = {
     team_members: [{ id: 'me', owner_id: 'me' }, { id: 't1', owner_id: 'me' }],
     monthly_sales: [{ id: 'm1', owner_id: 'me', year: 2026, month: 1, amount: 5 }],
     sales_sheet_days: [{ id: 's1', owner_id: 'me', year: 2026, day: '2026-01-02', data: {} }],
+    products: [{ id: 'p1', owner_id: 'me', key: 'me:p81:824', name: 'DL365' }],
     settings: { monthly_target: 1 },
   },
 };
@@ -32,6 +33,7 @@ describe('prepareRestore', () => {
     expect(own.deals[0]).toMatchObject({ owner_id: 'you', customer_id: own.customers[0].id, assigned_to: 'you' });
     expect(own.activities[0]).toMatchObject({ deal_id: own.deals[0].id, customer_id: null, created_by: 'you' });
     expect(own.team_members).toHaveLength(1);
+    expect(own.products).toEqual([{ owner_id: 'you', key: 'you:p81:824', name: 'DL365' }]);
     expect(own.settings).toBeNull();
   });
 

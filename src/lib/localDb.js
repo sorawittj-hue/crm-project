@@ -1,4 +1,4 @@
-import { mockCustomers, mockDeals, mockActivities } from './mockData';
+import { mockCustomers, mockDeals, mockActivities, mockProducts } from './mockData';
 
 // ==============================
 // Session-scoped storage keys
@@ -30,6 +30,7 @@ const getSessionKeys = () => {
     ACTIVITIES: `nova_local_activities_${sid}`,
     TEMPLATES: `nova_local_templates_${sid}`,
     ICT: `nova_local_ict_${sid}`,
+    PRODUCTS: `nova_local_products_${sid}`,
   };
 };
 
@@ -56,6 +57,7 @@ export const startLocalTrial = () => {
   localStorage.setItem(keys.DEALS, JSON.stringify(mockDeals));
   localStorage.setItem(keys.CUSTOMERS, JSON.stringify(mockCustomers));
   localStorage.setItem(keys.ACTIVITIES, JSON.stringify(mockActivities));
+  localStorage.setItem(keys.PRODUCTS, JSON.stringify(mockProducts));
 };
 
 export const getTrialState = () => {
@@ -89,6 +91,7 @@ export const endLocalTrial = () => {
   localStorage.removeItem(keys.ACTIVITIES);
   localStorage.removeItem(keys.TEMPLATES);
   localStorage.removeItem(keys.ICT);
+  localStorage.removeItem(keys.PRODUCTS);
   // Also clear legacy keys
   localStorage.removeItem(GLOBAL_KEYS.TRIAL_STATE);
   localStorage.removeItem('nova_local_deals');
@@ -181,3 +184,4 @@ export const localCustomers = table('CUSTOMERS', 'cust');
 export const localActivities = table('ACTIVITIES', 'act');
 export const localTemplates = table('TEMPLATES', 'tpl');
 export const localStandards = table('ICT', 'ict');
+export const localProducts = table('PRODUCTS', 'prod');

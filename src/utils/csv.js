@@ -1,3 +1,14 @@
+/** The text of a CSV file, whichever way it was saved. */
+export async function readCsvText(file) {
+  const bytes = await file.arrayBuffer();
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    // Excel on a Thai Windows machine saves CSV as windows-874
+    return new TextDecoder('windows-874').decode(bytes);
+  }
+}
+
 /** Reads CSV text into rows of cells. Handles quotes, commas and line breaks inside quotes. */
 export function parseCsv(text) {
   const rows = [];

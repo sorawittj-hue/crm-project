@@ -9,6 +9,7 @@ const LIMIT = /(?:up\s*to|max(?:imum)?\.?|expandable|upgrad\w+|supports?|สู�
 export function normalize(text) {
   return String(text || '')
     .replace(/[\u00A0\u2007\u202F]/g, ' ')
+    .replace(/[๐-๙]/g, (digit) => digit.charCodeAt(0) - 0x0E50)
     .replace(/[®™©\u200B]/g, '')
     .replace(/\((?:R|TM)\)/g, '')
     .replace(/[×✕✖]/g, 'x')
@@ -364,6 +365,8 @@ export const MEASURES = [
   { id: 'mms', label: 'ความเร็วพิมพ์', near: /mm\/s|มิลลิเมตรต่อวินาที|ips\b|inch(?:es)? per second/i, unit: /(\d{1,4}(?:\.\d+)?)\s*(?:mm\s*(?:\/\s*s\w*|per second)|มิลลิเมตรต่อวินาที|(ips\b|inch(?:es)? per second))/gi, scale: (m) => (m[2] ? 25.4 : 1), suffix: 'มม./วินาที' },
   { id: 'widthMm', label: 'หน้ากว้าง', near: /width|กว้าง/i, unit: /(\d{2,3}(?:\.\d+)?)\s*(?:mm\b(?!\s*\/)|มิลลิเมตร(?!ต่อ))/gi, only: 'thermal', suffix: 'มม.' },
   { id: 'mhz', label: 'สัญญาณนาฬิกา', near: /MHz/i, unit: /(\d{1,2}(?:\.\d+)?)\s*MHz/gi, only: 'cardreader', suffix: 'MHz' },
+  { id: 'warranty', label: 'รับประกัน', near: /ประกัน|warranty|on-?site/i, unit: /(\d{1,2})\s*-?\s*(?:ปี|y(?:ea)?rs?\b|years?\b|Y\b)/gi, suffix: 'ปี' },
+  { id: 'weight', label: 'น้ำหนัก', near: /น้ำหนัก|weight|กิโลกรัม|(?<![a-z])kgs?\b/i, unit: /(\d{1,3}(?:\.\d+)?)\s*(?:kgs?\b|กก|กิโลกรัม)/gi, less: true, suffix: 'กก.' },
   { id: 'bays', label: 'ช่องใส่ดิสก์', near: /ติดตั้ง\s*hard\s*disk|\bbays?\b|drive slots/i, unit: /(\d{1,2})\s*(?:x\s*)?(?:[\d.]+"\s*)?(?:hot[\s-]?\w+\s*)?(?:drive\s*)?(?:bays?\b|slots?\b|หน่วย)/gi, suffix: 'หน่วย' },
 ];
 

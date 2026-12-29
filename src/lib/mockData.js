@@ -136,3 +136,12 @@ export const mockActivities = [
   { id: 'act-39', type: 'meeting', title: 'Smart Building Demo — Bangkok', description: 'Demo ระบบ IoT sensor กับทีม Property Management Minor Hotels ที่ Anantara Bangkok — ประทับใจมาก', deal_id: 'deal-22', created_at: dd(5) },
   { id: 'act-40', type: 'note', title: 'Referral Lead from AIS', description: '💡 AIS แนะนำ TOT PCL มาติดต่อ — อาจเป็น deal ใหม่ 2M THB ให้ติดตามสัปดาห์หน้า', deal_id: 'deal-05', created_at: dd(1) },
 ];
+
+// ─── Products to offer against a TOR (invented models and prices, before VAT) ─
+export const mockProducts = [
+  { id: 'prod-01', source: 'own', code: 'DEMO-NB14-U5', brand: 'Demo', kind: 'notebook', price: 23900, url: '', name: 'Demo Notebook 14 Ultra 5', spec: 'Intel Core Ultra 5 125U\n16GB DDR5 5600 MT/s\n1TB PCIe NVMe SSD\nจอ 14" FHD (1920 x 1080)\nกล้อง 1080p\nUSB-C 2 ช่อง, USB-A 2 ช่อง, HDMI, RJ-45 Gigabit LAN\nWi-Fi 6 + Bluetooth 5.3\nWindows 11 Pro\nน้ำหนัก 1.4 กก.\nรับประกัน 3 ปี On-site' },
+  { id: 'prod-02', source: 'own', code: 'DEMO-NB15-I5', brand: 'Demo', kind: 'notebook', price: 18900, url: '', name: 'Demo Notebook 15 Core i5', spec: 'Intel Core i5-1335U\n8GB DDR4\n512GB SSD\nจอ 15.6" FHD (1920 x 1080)\nกล้อง 720p\nUSB 3 ช่อง, HDMI, LAN Gigabit\nWi-Fi 6, Bluetooth\nWindows 11 Home\nรับประกัน 2 ปี' },
+  { id: 'prod-03', source: 'own', code: 'DEMO-PC-U5', brand: 'Demo', kind: 'desktop', price: 25900, url: '', name: 'Demo Desktop SFF Ultra 5', spec: 'Intel Core Ultra 5 225\n16GB DDR5\n1TB NVMe SSD\nจอ 23.8" FHD 1920x1080 100 Hz, HDMI, DisplayPort\nUSB 6 ช่อง\nGigabit LAN\nWi-Fi 6 + Bluetooth\nKeyboard + Mouse\nWindows 11 Pro\nรับประกัน 3 ปี On-site' },
+  { id: 'prod-04', source: 'own', code: 'DEMO-UPS-1K', brand: 'Demo', kind: 'ups', price: 2290, url: '', name: 'Demo UPS 1 kVA', spec: 'Output 1000 VA / 600 W\nBackup time 15 min\nรับประกัน 2 ปี' },
+  { id: 'prod-05', source: 'own', code: 'DEMO-LJ-40', brand: 'Demo', kind: 'laser', price: 8200, url: '', name: 'Demo Laser Printer ขาวดำ 40 ppm', spec: 'พิมพ์เลเซอร์ขาวดำ 40 ppm (A4)\n1200 x 1200 dpi\nDuplex อัตโนมัติ\nMemory 256 MB\nUSB 2.0, Gigabit LAN, Wi-Fi 802.11n\nถาดกระดาษ 250 แผ่น\nA4, Letter, Legal, Custom\nรับประกัน 1 ปี' },
+];

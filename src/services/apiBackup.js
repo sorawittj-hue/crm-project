@@ -2,9 +2,9 @@ import { supabase } from '../utils/supabase';
 import { fetchAllRows } from './sessionScope';
 
 // In restore order: a deal points to a customer, an activity to a deal
-const TABLES = ['customers', 'deals', 'activities', 'team_members', 'monthly_sales', 'sales_sheet_days', 'sales_sheet_checks', 'email_templates'];
-// Matched by period instead of by id
-const PERIOD_KEYS = { monthly_sales: 'owner_id,year,month', sales_sheet_days: 'owner_id,year,day', sales_sheet_checks: 'owner_id,year' };
+const TABLES = ['customers', 'deals', 'activities', 'team_members', 'monthly_sales', 'sales_sheet_days', 'sales_sheet_checks', 'email_templates', 'products'];
+// Matched by what they are about instead of by id
+const OTHER_KEYS = { monthly_sales: 'owner_id,year,month', sales_sheet_days: 'owner_id,year,day', sales_sheet_checks: 'owner_id,year', products: 'key' };
 const RESTORE_BATCH = 200;
 
 /** Everything the person owns, as one object. API keys of connected services are left out. */
@@ -33,7 +33,7 @@ export async function restoreWorkspaceData(backup, userId) {
   const own = prepareRestore(backup, userId);
   for (const table of TABLES) {
     const rows = own[table] || [];
-    const onConflict = PERIOD_KEYS[table] || 'id';
+    const onConflict = OTHER_KEYS[table] || 'id';
     for (let i = 0; i < rows.length; i += RESTORE_BATCH) {
       const { error } = await supabase.from(table).upsert(rows.slice(i, i + RESTORE_BATCH), { onConflict });
       if (error) throw new Error(`กู้คืน ${table} ไม่ได้: ${error.message}`);
@@ -62,7 +62,8 @@ export function prepareRestore(backup, userId, newId = () => crypto.randomUUID()
   for (const table of TABLES) {
     result[table] = (backup.data[table] || []).map((row) => {
       const copy = { ...row, id: mapId(row.id), owner_id: userId };
-      if (PERIOD_KEYS[table]) delete copy.id;
+      if (OTHER_KEYS[table]) delete copy.id;
+      if (table === 'products') copy.key = `${userId}:${String(row.key).split(':').slice(1).join(':')}`;
       for (const link of ['customer_id', 'deal_id', 'assigned_to']) if (link in copy) copy[link] = mapId(copy[link]);
       if (foreign && 'created_by' in copy) copy.created_by = userId;
       return copy;

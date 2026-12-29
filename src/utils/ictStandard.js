@@ -38,7 +38,9 @@ export function tidyThai(text) {
     .trim();
 }
 
-/** Puts the words of one PDF page back into lines, top to bottom. `items`: [{ text, x, y }] */
+const COLUMN_GAP = 9; // Points
+
+/** Puts the words of one PDF page back into lines, top to bottom. `items`: [{ text, x, y, width }] */
 export function pageLines(items) {
   const lines = [];
   [...items].filter((i) => i.text).sort((a, b) => b.y - a.y || a.x - b.x).forEach((item) => {
@@ -49,7 +51,11 @@ export function pageLines(items) {
   return lines
     .map(({ items: words }) => {
       words.sort((a, b) => a.x - b.x);
-      const raw = words.map((w) => w.text).join('');
+      const raw = words.map((w, i) => {
+        const before = words[i - 1];
+        const newColumn = before?.width > 0 && w.x - before.x - before.width > COLUMN_GAP;
+        return (newColumn ? ' ' : '') + w.text;
+      }).join('');
       return { text: tidyThai(raw), gapAfter: /\s$/.test(raw) };
     })
     .filter((l) => l.text);
@@ -96,7 +102,7 @@ const readHeading = (item) => {
 };
 
 /** The choices of "อย่างใดอย่างหนึ่ง ดังนี้" sometimes have a dash of their own. They belong to the line above. */
-const isChoiceOf = (above, text) => {
+export const isChoiceOf = (above, text) => {
   if (!above || !/อย่างใดอย่างหนึ่ง/.test(above)) return false;
   if (/หรือ$/.test(above)) return true;
   const subject = above.split('\n')[0].match(/^มี(.+?)\s*โดยมี/)?.[1];

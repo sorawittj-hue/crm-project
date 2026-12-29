@@ -1,23 +1,14 @@
 import { useState } from 'react';
 import { Loader2, Upload } from 'lucide-react';
 import { useAccessGuard } from '../../hooks/useAccessGuard';
+import { readCsvText } from '../../utils/csv';
 import { downloadCsv } from '../../utils/exportUtils';
 import { Button } from './Button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from './Dialog';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
-async function readText(file) {
-  const bytes = await file.arrayBuffer();
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    // Excel on a Thai Windows machine saves CSV as windows-874
-    return new TextDecoder('windows-874').decode(bytes);
-  }
-}
-
-function ImportForm({ title, note, unit, template, templateName, columnsError, parse, onSave, describe, onClose }) {
+function ImportForm({ title, note, unit, template, templateName, columnsError, parse, parseFile, fileTypes = '.csv,text/csv', fileLabel = 'CSV', onSave, describe, onClose }) {
   const [file, setFile] = useState(null);
   const [parsed, setParsed] = useState(null); // { rows, skipped: [text], warnings: [text] }
   const [error, setError] = useState('');
@@ -34,7 +25,12 @@ function ImportForm({ title, note, unit, template, templateName, columnsError, p
     setParsed(null);
     setFile(picked);
     if (picked.size > MAX_BYTES) return setError('ไฟล์ใหญ่เกิน 5 MB แบ่งเป็นหลายไฟล์แล้วลองใหม่');
-    const result = parse(await readText(picked));
+    let result;
+    try {
+      result = parseFile ? await parseFile(picked) : parse(await readCsvText(picked));
+    } catch (err) {
+      return setError(err.message);
+    }
     return result.error ? setError(columnsError) : setParsed(result);
   };
 
@@ -62,8 +58,8 @@ function ImportForm({ title, note, unit, template, templateName, columnsError, p
 
       <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-5 hover:bg-sunken focus-within:outline focus-within:outline-2 focus-within:outline-brand-ink">
         <Upload size={20} className="shrink-0 text-ink-3" />
-        <span className="min-w-0 truncate text-sm text-ink">{file ? file.name : 'เลือกไฟล์ CSV'}</span>
-        <input type="file" accept=".csv,text/csv" className="sr-only" onChange={choose} disabled={busy} />
+        <span className="min-w-0 truncate text-sm text-ink">{file ? file.name : `เลือกไฟล์ ${fileLabel}`}</span>
+        <input type="file" accept={fileTypes} className="sr-only" onChange={choose} disabled={busy} />
       </label>
       {error && <p role="alert" className="mt-3 text-[13px] text-bad">{error}</p>}
 
@@ -103,6 +99,7 @@ function ImportForm({ title, note, unit, template, templateName, columnsError, p
 /**
  * Reads a CSV file, shows what will be added, then saves it.
  * `parse(text)` returns { rows, skipped, warnings } or { error }; `onSave(rows, onProgress)` returns the rows that failed.
+ * For other kinds of file give `parseFile(file)` instead of `parse`, with `fileTypes` and `fileLabel`; an error it throws is shown.
  */
 export default function CsvImportDialog({ open, onOpenChange, ...form }) {
   return (
