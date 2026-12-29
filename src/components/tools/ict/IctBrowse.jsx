@@ -1,34 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Copy, Search } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import { kindOfItem, kindsIn, passingCpus } from '../../../utils/ictCheck';
+import { kindOfItem, kindsIn } from '../../../utils/ictCheck';
 import { Button } from '../../ui/Button';
 import { useToast } from '../../ui/Toast';
-
-const CPUS_SHOWN = 8; // Of each brand
-const priceOf = (item) => (item.price ? `${item.price.toLocaleString('th-TH')} บาท${item.per || ''}` : 'ไม่ระบุราคา');
-
-function Cpus({ item }) {
-  const [all, setAll] = useState(false);
-  const cpus = useMemo(() => passingCpus(item), [item]);
-  if (!cpus.length) return null;
-  const brands = [['Intel', 'intel'], ['AMD', 'amd']].map(([label, brand]) => [label, cpus.filter((c) => c.brand === brand)]).filter(([, list]) => list.length);
-  return (
-    <div className="mt-6">
-      <h4 className="text-[13px] font-medium text-ink-2">CPU รุ่นที่ผ่านข้อนี้</h4>
-      <dl className="mt-1 space-y-1 text-sm leading-relaxed">
-        {brands.map(([brand, list]) => (
-          <div key={brand} className="flex gap-3">
-            <dt className="w-10 shrink-0 text-ink-3">{brand}</dt>
-            <dd className="min-w-0 text-ink">{(all ? list : list.slice(0, CPUS_SHOWN)).map((c) => c.name).join(', ')}</dd>
-          </div>
-        ))}
-      </dl>
-      {brands.some(([, list]) => list.length > CPUS_SHOWN) && <button type="button" className="link mt-1.5 text-[13px]" onClick={() => setAll(!all)}>{all ? 'ย่อ' : `ดูทั้งหมด ${cpus.length} รุ่น`}</button>}
-      <p className="mt-1.5 text-xs text-ink-3">เฉพาะรุ่นที่ระบบรู้จัก รุ่นอื่นอาจผ่านได้เหมือนกัน</p>
-    </div>
-  );
-}
+import PassingCpus from './PassingCpus';
+import { priceOf } from './ictText';
 
 function Detail({ item, onBack, onCheck }) {
   const { success, error } = useToast();
@@ -56,7 +33,7 @@ function Detail({ item, onBack, onCheck }) {
         </ul>
       ) : <p className="mt-4 text-sm text-ink-2">เกณฑ์ข้อนี้กำหนดแค่ชื่อรายการกับราคา</p>}
       {item.note && <p className="mt-3 text-[13px] leading-relaxed text-ink-2">หมายเหตุ: {item.note}</p>}
-      <Cpus key={item.no} item={item} />
+      <PassingCpus key={item.no} item={item} className="mt-6" />
     </article>
   );
 }

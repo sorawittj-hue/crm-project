@@ -14,7 +14,7 @@ const RELATION = new RegExp(`<${PART}Relationship\\s([^>]*?)/?>`, 'g');
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 const fail = (code) => Object.assign(new Error(`xlsx: ${code}`), { code });
-const decode = (text) => text.replace(/&(#x?[\da-f]+|\w+);/gi, (whole, name) => {
+export const decode = (text) => text.replace(/&(#x?[\da-f]+|\w+);/gi, (whole, name) => {
   if (name[0] !== '#') return ENTITIES[name] ?? whole;
   return String.fromCodePoint(name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : Number(name.slice(1)));
 });
@@ -30,7 +30,7 @@ async function inflate(bytes) {
 }
 
 /** A function that returns the text of one file inside the zip, or '' when it is not there. */
-function openZip(buffer) {
+export function openZip(buffer) {
   const bytes = new Uint8Array(buffer);
   const view = new DataView(buffer);
   // A password or a company protection label turns the workbook into an encrypted container

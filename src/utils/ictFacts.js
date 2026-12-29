@@ -9,6 +9,7 @@ const LIMIT = /(?:up\s*to|max(?:imum)?\.?|expandable|upgrad\w+|supports?|สู�
 export function normalize(text) {
   return String(text || '')
     .replace(/[\u00A0\u2007\u202F]/g, ' ')
+    .replace(/[๐-๙]/g, (digit) => digit.charCodeAt(0) - 0x0E50)
     .replace(/[®™©\u200B]/g, '')
     .replace(/\((?:R|TM)\)/g, '')
     .replace(/[×✕✖]/g, 'x')
@@ -189,7 +190,11 @@ const readDrives = (line) => {
   const owned = all.filter((s) => s.owner === 'storage' && !s.limit);
   return owned.map((size) => {
     const i = all.indexOf(size);
-    const own = line.slice(i ? all[i - 1].end : 0, all[i + 1]?.start ?? line.length);
+    // Up to the separator next to its neighbour: "256GB SSD + 1TB HDD" must not lend one drive the other's type
+    const cut = (from, to) => from + Math.max(...[...line.slice(from, to).matchAll(/[+,;/]|และ/g)].map((m) => m.index), -1);
+    const before = i ? cut(all[i - 1].end, size.start) : -1;
+    const after = all[i + 1] ? cut(size.end, all[i + 1].start) : line.length;
+    const own = line.slice(i ? Math.max(before, all[i - 1].end) : 0, after >= size.end ? after : all[i + 1]?.start ?? line.length);
     return { value: size.gb, type: driveType(own) || driveType(line), rpm: readRpm(own), count: size.count || Number(own.match(/(?:^|[\s,(])(\d{1,2})\s*x\s+[A-Z]/i)?.[1] || (line.match(DRIVE_COUNT) || []).slice(1).find(Boolean) || 0) };
   });
 };
@@ -209,7 +214,7 @@ const readGpu = (line) => {
 
 const chunksOf = (line) => line.split(/[,;|]|\s\+\s|\s\/\s|\sand\s|\s*และ\s*/i).map((c) => c.trim()).filter(Boolean);
 const countIn = (chunk) => {
-  const plain = chunk.replace(/gen\s*\d(?:\s*x\s*\d)?/gi, '').replace(/USB\s*(?:\d(?:\.\d)?)/gi, 'USB');
+  const plain = chunk.replace(/gen\s*\d(?:\s*x\s*\d)?/gi, '').replace(/USB\s*(?:\d\.\d|\d(?!\d*\s*(?:ช่อง|พอร์ต|ports?)))/gi, 'USB');
   const found = plain.match(/(?:^|[\s(:])(\d{1,2})\s*x\s*(?=[A-Z(])/i) || plain.match(/x\s*(\d{1,2})(?![\d.]|\s*(?:GB?E|G\b|\d*GB))/i)
     || plain.match(/(?:^|[^\d./])(\d{1,3})\s*-?\s*(?:ports?|พอร์ต|ช่อง)/i) || plain.match(/^\s*(\d{1,2})\s+(?=USB|HDMI|RJ|LAN|GE\b|SFP|G)/i);
   if (found) return Number(found[1]);
@@ -217,21 +222,29 @@ const countIn = (chunk) => {
   return word ? { single: 1, dual: 2, quad: 4 }[word[1].toLowerCase()] : 0;
 };
 
-const readUsb = (line) => chunksOf(line)
-  .filter((c) => /\bUSB|Thunderbolt|Type-?C\b/i.test(c) && !/keyboard|mouse|คีย์บอร์ด|แป้นพิมพ์|เมาส์|adapter|power bank/i.test(c))
-  .map((c) => ({ value: Math.max(1, countIn(c)), stated: countIn(c) > 0, version: Number(c.match(/USB\s*(\d(?:\.\d)?)/i)?.[1] || c.match(/USB[\s-]?C?\s*(\d)/i)?.[1] || 0) || (/Thunderbolt|Type-?C/i.test(c) ? 3 : null) }));
+/** What stands in brackets describes the port before it and is not another port. */
+const joinBrackets = (line) => line.replace(/\([^()]*\)/g, (part) => part.replace(/[,;|]|\s[/+]\s|\sand\s|และ/gi, ' '));
+const readUsb = (line) => chunksOf(joinBrackets(line))
+  .filter((c) => /\bUSB|Thunderbolt|Type-?C\b/i.test(c) && !/^(?:with\b|USB\s*(?:PD|(?:up|down)stream)\b)/i.test(c) && !/keyboard|mouse|คีย์บอร์ด|แป้นพิมพ์|เมาส์|adapter|power bank/i.test(c))
+  .map((c) => ({ value: Math.max(1, countIn(c)), stated: countIn(c) > 0, typeC: /USB[\s-]?C\b|Type[\s-]?C|Thunderbolt/i.test(c), typeA: /USB[\s-]?A\b|Type[\s-]?A\b/i.test(c), version: Number(c.match(/USB\s*(\d\.\d|\d(?!\d*\s*(?:ช่อง|พอร์ต|ports?)))(?![\d.]*\s*Gbps)/i)?.[1] || c.match(/USB[\s-]?C\s*(\d)(?!\d*\s*(?:ช่อง|พอร์ต|ports?))/i)?.[1] || 0) || (/Thunderbolt|Type-?C/i.test(c) ? 3 : null) }));
+
+/** How many ports of one name: "2x HDMI", "HDMI 2 ช่อง". */
+export const countPorts = (facts, name) => {
+  const found = facts.lines.flatMap(({ text }) => chunksOf(joinBrackets(text)).filter((c) => name.test(c) && !/cable|สาย|adapter/i.test(c)).map((c) => ({ from: text, count: countIn(c) })));
+  return { total: found.reduce((sum, f) => sum + (f.count || 1), 0), stated: found.every((f) => f.count), from: found[0]?.from || '' };
+};
 
 const LAN_SPEEDS = [
   [100000, /\b100\s*G(?:bE|E|b|bps)?\b/i], [40000, /\b40\s*G(?:bE|E|b|bps)?\b/i], [25000, /\b25\s*G(?:bE|E|b|bps)?\b/i],
-  [10000, /\b10\s*G(?:b\s*E|E|b|bps|BASE-?\w+)?\b|\b10\s*Gigabit|SFP\+|10000\b/i], [5000, /(?<![\d.])5\s*G(?:bE|BASE-?T)\b/i], [2500, /\b2\.5\s*G(?:bE|E|b|bps|BASE-?T)?\b|\b2\.5\s*Gigabit/i],
-  [1000, /gigabit|\b1\s*G(?:bE|E|b|bps)?\b|\bGbE\b|\bGE\b|10\s*\/\s*100\s*\/\s*1000|10\/1000|1000\s*(?:BASE-?\w+|Mbps)|\bSFP\b/i],
+  [10000, /\b10\s*G(?:b\s*E|E|b|bps|BASE-?\w+)?\b|\b10\s*Gigabit|SFP\+|10000\b/i], [5000, /(?<![\d.])5\s*G(?:bE|BASE-?T)\b/i], [2500, /RTL8125|\bI22[56]\b|\b2\.5\s*G(?:bE|E|b|bps|BASE-?T)?\b|\b2\.5\s*Gigabit/i],
+  [1000, /gigabit|RTL81(?:11|68)|\bI21[0-9]\b|100\s*\/\s*1000|\b1\s*G(?:bE|E|b|bps)?\b|\bGbE\b|\bGE\b|10\s*\/\s*100\s*\/\s*1000|10\/1000|1000\s*(?:BASE-?\w+|Mbps|M\b)|\bSFP\b/i],
   [100, /10\s*\/\s*100\b|fast ethernet|100\s*(?:BASE-?\w+|Mbps)/i],
 ];
 const LAN_WORD = /\bLAN\b|ethernet|RJ-?45|\bNIC\b|network|เครือข่าย|\bports?\b|พอร์ต|\bG?bE\b|\bGE\b|SFP|10\s*\/\s*100|BASE-?T|gigabit/i;
 const readLan = (line) => {
   if (!LAN_WORD.test(line) || /throughput|switching capacity|forwarding/i.test(line)) return [];
   const plain = line.replace(/10\s*\/\s*100\s*\/\s*1000/g, '10/100/1000');
-  return chunksOf(plain).filter((c) => !/wi-?fi|wireless|802\.11|ไร้สาย|\bUSB\b(?!.*(?:LAN|RJ|ethernet))/i.test(c)).map((c) => {
+  return chunksOf(joinBrackets(plain.replace(/100\s*\/\s*1000/g, '100/1000'))).filter((c) => !/wi-?fi|wireless|802\.11|ไร้สาย|(?:\bUSB|Thunderbolt)(?!.*(?:LAN|RJ|ethernet))/i.test(c)).map((c) => {
     const speed = LAN_SPEEDS.find(([, pattern]) => pattern.test(c))?.[0] || (/RJ-?45|\bLAN\b|ethernet/i.test(c) ? 0 : null);
     if (speed == null) return null;
     const count = countIn(c.replace(/10\/100\/1000|\b10\/100\b/g, 'GE').replace(/(?<![\d.])(?:[\d.]+\s*\/\s*)*\d+(?:\.\d+)?\s*G(?:bE|E|b|bps)?\b/gi, 'GE'))
@@ -251,7 +264,7 @@ export const WIFI_NAME = { 7: 'Wi-Fi 7 (802.11be)', 6: 'Wi-Fi 6 (802.11ax)', 5: 
 
 // ── Pictures: displays, cameras, print resolution ────────────────────────────
 
-const NAMED_SIZE = [[/\b(?:UHD|4K)\b/i, 3840, 2160], [/\b2\.8K\b/i, 2880, 1800], [/\bWQXGA\b|\b2\.5K\b/i, 2560, 1600], [/\bWQHD\b|\bQHD\b|\b2K\b/i, 2560, 1440], [/\bWUXGA\b/i, 1920, 1200], [/\bFHD\b|full\s?HD|\b1080p\b/i, 1920, 1080], [/\bHD\+/i, 1600, 900], [/\bHD\b(?!\s*Graphics)|\b720p\b/i, 1280, 720]];
+const NAMED_SIZE = [[/\bUHD\b(?!\s*Graphics)|\b4K\b/i, 3840, 2160], [/\b2\.8K\b/i, 2880, 1800], [/\bWQXGA\b|\b2\.5K\b/i, 2560, 1600], [/\bWQHD\b|\bQHD\b|\b2K\b/i, 2560, 1440], [/\bWUXGA\b/i, 1920, 1200], [/\bFHD\b|full\s?HD|\b1080p\b/i, 1920, 1080], [/\bHD\+/i, 1600, 900], [/\bHD\b(?!\s*Graphics)|\b720p\b/i, 1280, 720]];
 const CAMERA = /camera|webcam|กล้อง/i;
 const pixels = (text) => {
   const exact = matches(text, /(\d{3,4})\s*x\s*(\d{3,4})(?!\s*(?:dpi|mm))/gi).map((m) => [Number(m[1]), Number(m[2])]).filter(([w]) => w >= 640);
@@ -266,12 +279,16 @@ const sides = (line) => {
 };
 const INCH = /(?<![\d.])(\d{1,2}(?:\.\d{1,2})?)\s*(?:"|นิ้ว|-?\s?inch(?:es)?\b|-?in\b(?!\s*1))/gi;
 const SCREEN = /display|monitor|screen|panel|จอ|\bFHD\b|\bWUXGA\b|\bIPS\b|\bLED\b|\bLCD\b|\bnits\b|notebook|laptop|โน้?ต|tablet|\biPad\b|\bTab\b|แท็[บป]/i;
+/** Width x depth x height is the machine, not its screen. */
+const OUTSIDE = /[\d.]+\s*x\s*[\d./]+\s*x\s*[\d./]+/gi;
 const readInches = (line) => {
   const { screen } = sides(line);
   if (/\b(?:HDD|SSD|SATA|SAS|bays?|rack|print|label|LFF|SFF)\b|ตู้/i.test(screen) && !SCREEN.test(screen)) return [];
-  return matches(screen, INCH).map((m) => Number(m[1])).filter((n) => n >= 7 && n <= 65 && !(n === 19 && /rack|ตู้/i.test(line))).slice(0, 1).map((value) => ({ value }));
+  return matches(screen.replace(OUTSIDE, ''), INCH).map((m) => Number(m[1])).filter((n) => n >= 7 && n <= 65 && !(n === 19 && /rack|ตู้/i.test(line))).slice(0, 1).map((value) => ({ value }));
 };
-const readPixels = (line) => (/dpi/i.test(line) ? [] : pixels(sides(line).screen).map((value) => ({ value })));
+/** "HDMI 2.1, up to 4K/60Hz" is what the port can drive, not the screen. */
+const DRIVES = /(?:up to|supports?|max(?:imum)?|รองรับ(?:สูงสุด|ถึง)?|สูงสุด)[^,;|]*(?:\b[458]K\b|\d{3,4}\s*x\s*\d{3,4})[^,;|]*/gi;
+const readPixels = (line) => (/dpi/i.test(line) ? [] : pixels(/HDMI|display ?port|thunderbolt|USB-?C|graphics/i.test(line) ? sides(line).screen.replace(DRIVES, '') : sides(line).screen).map((value) => ({ value })));
 const megapixels = (text) => {
   const mp = matches(text, /(\d{1,3}(?:\.\d+)?)\s*-?\s*(?:MP\b|megapixels?|ล้านพิกเซล|M(?=\s*(?:AF|FF|pixel)))/gi).map((m) => Number(m[1]));
   if (mp.length) return mp;
@@ -339,6 +356,8 @@ const readSheets = (line) => {
 export const MEASURES = [
   { id: 'npu', label: 'NPU', near: /\bNPU\b|neural/i, unit: /(\d{1,3}(?:\.\d+)?)\s*TOPS/gi, suffix: 'TOPS' },
   { id: 'hz', label: 'Refresh rate', near: /refresh|\d\s*Hz\b/i, unit: /(?<!50\s*[-/]\s*)(?<![\d.])(\d{2,3})\s*Hz/gi, suffix: 'Hz' },
+  { id: 'nits', label: 'ความสว่างจอ', near: /\d\s*nits?\b|cd\s*\/\s*m/i, unit: /(\d{2,4})\s*(?:nits?\b|cd\s*\/\s*m)/gi, suffix: 'nits' },
+  { id: 'wh', label: 'แบตเตอรี่', near: /\d\s*Whr?\b/i, unit: /(\d{2,3}(?:\.\d+)?)\s*(?:Wh\b|Whr\b)/gi, suffix: 'Wh' },
   { id: 'contrast', label: 'Contrast', near: /contrast|:\s*1\b/i, unit: /(\d{3,7})\s*:\s*1(?!\d)/g, suffix: ':1' },
   { id: 'eps', label: 'Events per second', near: /EPS|events? per second/i, unit: /(\d+(?:\.\d+)?)\s*(k)?\s*(?:EPS\b|events? per second)/gi, scale: (m) => (m[2] ? 1000 : 1), suffix: 'eps' },
   { id: 'ngfw', label: 'NGFW throughput', near: /NGFW|next[\s-]?gen/i, unit: /(\d+(?:\.\d+)?)\s*(G|M)(?:bps|b\/s|bit)/gi, scale: (m) => (/m/i.test(m[2]) ? 0.001 : 1), suffix: 'Gbps' },
@@ -364,6 +383,8 @@ export const MEASURES = [
   { id: 'mms', label: 'ความเร็วพิมพ์', near: /mm\/s|มิลลิเมตรต่อวินาที|ips\b|inch(?:es)? per second/i, unit: /(\d{1,4}(?:\.\d+)?)\s*(?:mm\s*(?:\/\s*s\w*|per second)|มิลลิเมตรต่อวินาที|(ips\b|inch(?:es)? per second))/gi, scale: (m) => (m[2] ? 25.4 : 1), suffix: 'มม./วินาที' },
   { id: 'widthMm', label: 'หน้ากว้าง', near: /width|กว้าง/i, unit: /(\d{2,3}(?:\.\d+)?)\s*(?:mm\b(?!\s*\/)|มิลลิเมตร(?!ต่อ))/gi, only: 'thermal', suffix: 'มม.' },
   { id: 'mhz', label: 'สัญญาณนาฬิกา', near: /MHz/i, unit: /(\d{1,2}(?:\.\d+)?)\s*MHz/gi, only: 'cardreader', suffix: 'MHz' },
+  { id: 'warranty', label: 'รับประกัน', near: /ประกัน|warranty|on-?site/i, unit: /(\d{1,2})\s*-?\s*(?:ปี|y(?:ea)?rs?\b|years?\b|Y\b)/gi, suffix: 'ปี' },
+  { id: 'weight', label: 'น้ำหนัก', near: /น้ำหนัก|weight|กิโลกรัม|(?<![a-z])kgs?\b/i, unit: /(\d{1,3}(?:\.\d+)?)\s*(?:kgs?\b|กก|กิโลกรัม)/gi, less: true, suffix: 'กก.' },
   { id: 'bays', label: 'ช่องใส่ดิสก์', near: /ติดตั้ง\s*hard\s*disk|\bbays?\b|drive slots/i, unit: /(\d{1,2})\s*(?:x\s*)?(?:[\d.]+"\s*)?(?:hot[\s-]?\w+\s*)?(?:drive\s*)?(?:bays?\b|slots?\b|หน่วย)/gi, suffix: 'หน่วย' },
 ];
 

@@ -56,6 +56,7 @@ Run these in the Supabase SQL editor, in this order, on a new project:
 4. `supabase_sales_sheet_migration.sql`: figures read from the team's Excel sales file
 5. `supabase_sheet_check_migration.sql`: which won deals are already in that file
 6. `supabase_ict_standards_migration.sql`: newer editions of the government ICT standard, uploaded from the Tools page
+7. `supabase_products_migration.sql`: product library used to answer a customer's TOR (own products, plus the company's that an admin imports for everyone)
 7. `supabase_morning_digest_migration.sql`: the morning summary, sent every hour on the hour by `pg_cron` and `pg_net`
 
 Steps 3 to 7 can be run again safely.
